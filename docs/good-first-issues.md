@@ -127,7 +127,7 @@ was written because one tool reported "covers 2 of 3 kinds" as a pass. Whether t
 classification is obvious for the other seven is an open question, and getting it wrong in
 either direction changes verdicts.
 
-**Work.** Take the eight instruments in `docs/instruments.md`. For each, list the claims it
+**Work.** Take the eight tools in `docs/instruments.md`. For each, list the claims it
 makes today (or would make) and classify each as finding or gate, with the sentence that
 decides it. Then take two of them and write both readings, showing where the verdict differs.
 `twice` (an interval result) and `undone` (a catch rate over a corpus) are the interesting
