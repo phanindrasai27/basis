@@ -57,6 +57,26 @@ vendors the record verbatim, on `basis/1`. Five more are bridged by example emit
 all. `docs/instruments.md` has one row per tool with what it would take; nothing in this
 repository claims an integration that does not exist.
 
+## The family it belongs to
+
+`basis` and `precedent` are one pair, and neither is much use alone.
+
+- **basis** is the record: a claim, the checks behind it, the coverage it has, the blind spot it
+  leaves, and one of three answers - `holds`, `refuted`, `incomplete`. One reader answers across
+  every tool that writes in the format.
+- **precedent** is the harness that fills and checks the record: it freezes one turn where an
+  agent was wrong as a case, replays the case on every change, and writes what happened as a
+  claim in that format.
+
+What the pair does not do: decide whether an answer is correct. Neither is a correctness oracle.
+The checks compare an answer to the passage the case was built on, so they notice a regression and
+cannot certify a new answer. `precedent` is valid while the corpus is frozen; when the corpus
+moves, a red means "this case is out of date" until someone re-captures it, and it says so rather
+than guessing.
+
+The walkthrough runs the pair on a public trace from an agent that is not ours, and lists the six
+places where the path still does not work.
+
 ## What this is not
 
 - Not a test runner, an eval framework, or a dashboard. It decides nothing about whether a
