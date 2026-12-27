@@ -1,0 +1,91 @@
+==============================================================================
+the loop: one change, six repositories, one answer
+==============================================================================
+subject  github-talker chunker, 723514e (before) -> c3b9e0d (the fix) -> 261fdb2 (main)
+corpus   undone, 170 files, indexed by the chunker under test
+
+-- basis citation ----------------------------------------------------------
+  before the fix   590 of 600 chunks are the text at their cited lines   (10 wrong)
+      packets/rev-vuejs_core-11ec51aa/record.md:184-188  quotes 3000 of 3138 chars
+      packets/rev-vuejs_core-11ec51aa/record.md:185-189  quotes 3000 of 3138 chars
+      packets/rev-vuejs_core-11ec51aa/record.md:186-190  quotes 3000 of 3136 chars
+  after the fix    459 of 461 chunks are the text at their cited lines   (2 wrong)
+      packets/rev-vuejs_core-11ec51aa/record.md:188-188  quotes 3000 of 3105 chars
+      packets/rev-vuejs_core-219d83bd/record.md:169-169  quotes 3000 of 4805 chars
+  control swarmtest       92 of  92 exact
+  control github-talker  106 of 106 exact
+
+-- basis truncation ----------------------------------------------------------
+  undone     2 of 461 chunks quote less than their range; 1910 characters are in no chunk at all
+      packets/rev-vuejs_core-219d83bd/record.md   89.1% of the file indexed (1805 of 16654 characters dropped)
+      packets/rev-vuejs_core-11ec51aa/record.md   99.5% of the file indexed (105 of 20719 characters dropped)
+  cadence    1 of 623 chunks quote less than their range; 100232 characters are in no chunk at all
+      core/src/main/resources/catalog.json    2.9% of the file indexed (100232 of 103233 characters dropped)
+
+-- github-talker's own tests ----------------------------------------------
+  npm test  27 pass, 0 fail  (exit 0)
+
+-- trueline gate ------------------------------------------------------------
+  paired  arm C  no question changed state
+  arm C  bm25           recall@5 0.93 -> 0.70   -0.22   FAIL
+  paired  arm C  6 broke, 0 recovered of 6 questions that changed state  p=0.016 (alpha 0.05)  distinguishable from noise
+  6 of 46 dev questions regressed, 2 causes:
+  make demo-gate  exit 0 (the make target passes when the gate fails as it must)
+
+-- cadence validate.py -----------------------------------------------------
+  ok: 23 protocols, 0 warning(s)   exit 0
+
+-- basis read ----------------------------------------------------------------
+  refuted   citation-before                     590/600  chunks    every quoted chunk is the text at the lines it cites (10 of 600 are not)
+  refuted   citation-after                      459/461  chunks    every quoted chunk is the text at the lines it cites (2 of 461 are not)
+  supported citation-control-swarmtest           92/92   chunks    every quoted chunk is the text at the lines it cites
+  supported citation-control-github-talker      106/106  chunks    every quoted chunk is the text at the lines it cites
+  refuted   no-text-dropped-undone              459/461  chunks    the index carries every character it cites (1910 characters in 2 chunk(s) are in no chunk at all)
+  refuted   no-text-dropped-cadence             622/623  chunks    the index carries every character it cites (100232 characters in 1 chunk(s) are in no chunk at all)
+  supported project-suite-passes                 27/27   tests     the project's own test suite passes (27 pass, 0 fail)
+  refuted   retrieval-regression                 40/46   dev questions the corpus change did not make retrieval worse (6 of 46 dev questions broke)
+  supported protocol-library-well-formed         23/23   protocols the protocol library is well formed (23 protocols, 0 warnings)
+  refuted   kept-tests-kill-a-mutation           10/11   kept tickets every kept test that the harness can mutate kills at least one injected change (10 of 11 did; toylib.safe_div killed 0 of 3)
+  supported reviewer-catches-reverts             21/64   reverted changes read a reviewer reading the diff catches reverted changes (21 of 64)
+  supported android-unit-tests                  159/159  tests     the app builds and its unit tests pass (159 tests, 0 failing)
+
+  12 claims: 6 supported, 6 refuted, 0 unproven -> refuted
+  does the set prove the change did the right thing? no
+  not attempted, and named rather than dropped:
+    mutation kill for toylib.normalize: the harness has no supported mutation for that function
+    citation-before: every quoted chunk is the text at the lines it cites (10 of 600 are not)
+      basis citation --index index-old-undone.json at 723514efa3359f1f3c833b1008a2657b1d62b896; exit 1
+    citation-after: every quoted chunk is the text at the lines it cites (2 of 461 are not)
+      basis citation --index index-new-undone.json at c3b9e0d2bce795ac5c2099c74689e1dc8795cd58; exit 1
+    no-text-dropped-undone: the index carries every character it cites (1910 characters in 2 chunk(s) are in no chunk at all)
+      basis truncation over undone (c3b9e0d); exit 1
+    no-text-dropped-cadence: the index carries every character it cites (100232 characters in 1 chunk(s) are in no chunk at all)
+      basis truncation over cadence (c3b9e0d); exit 1
+    retrieval-regression: the corpus change did not make retrieval worse (6 of 46 dev questions broke)
+      make demo-gate in trueline (runs `trueline gate --folder demo/corpus-v2`); the gate exited 1
+    kept-tests-kill-a-mutation: every kept test that the harness can mutate kills at least one injected change (10 of 11 did; toylib.safe_div killed 0 of 3)
+      swarmtest/evidence/offline-demo.json (checked in): 12 merged, 1 quarantined
+  exit 1
+
+  what the set cannot see, in the repos' own words:
+    - a corpus that is wrong: the gate tests retrieval against the record, not the record against the world
+    - a dense-only regression on a machine with no embedding backend
+    - a passing test may still be weak in a way no supported mutation reaches
+    - a rate over this run's 121 of 122 fixtures, not over the 68-change corpus
+    - anything the tests do not assert
+    - behaviour on a device: these run on the JVM, not on Android
+    - mutation checks cover only the changes the harness tries
+    - only Python repositories: no Go, Rust, Java or TypeScript fixture
+    - the demo's tickets come from a scripted stand-in, not a model
+    - what the model would have answered had it seen the rest
+    - whether a line of advice is any good
+    - whether a paper supports the claim attached to it
+    - whether a tier is right for its summary
+    - whether a truncation is marked in the interface that shows it
+    - whether an answer is grounded: Grounding.kt is covered by one of these tests, not by this claim
+    - whether an answer reads well: no model runs, and docs/positioning.md says so
+    - whether the chunk contains the answer to the question it was retrieved for
+    - whether the citations the app renders match the lines they name
+    - whether the dropped text was worth indexing: a minified bundle and a data file are dropped by the same rule
+    - whether the file on disk is the file at the commit the citation points at
+    - whether the stated reason for a revert is accurate; nothing here reads a label

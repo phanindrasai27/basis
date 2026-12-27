@@ -1,0 +1,484 @@
+{
+ "format": "basis/2",
+ "claims": [
+  {
+   "id": "citation-before",
+   "subject": "github-talker chunker @ 723514e over undone",
+   "claim": "every quoted chunk is the text at the lines it cites (10 of 600 are not)",
+   "verdict": "refuted",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "basis citation --index index-old-undone.json at 723514efa3359f1f3c833b1008a2657b1d62b896; exit 1",
+   "emitted_by": "basis citation",
+   "coverage": {
+    "n": 590,
+    "of": 600,
+    "unit": "chunks"
+   },
+   "cannot_see": [
+    "whether the chunk contains the answer to the question it was retrieved for",
+    "whether the file on disk is the file at the commit the citation points at",
+    "whether a truncation is marked in the interface that shows it"
+   ],
+   "falsifier": "a chunk whose content differs from the text at its cited lines",
+   "evidence": {
+    "commit": "723514efa3359f1f3c833b1008a2657b1d62b896",
+    "prefix": 10,
+    "other": 0,
+    "by_file": {
+     "packets/rev-vuejs_core-11ec51aa/record.md": 5,
+     "packets/rev-vuejs_core-219d83bd/record.md": 5
+    },
+    "failures": [
+     {
+      "id": "packets/rev-vuejs_core-11ec51aa/record.md#16",
+      "kind": "prefix",
+      "file": "packets/rev-vuejs_core-11ec51aa/record.md",
+      "start": 184,
+      "end": 188,
+      "quoted_chars": 3000,
+      "range_chars": 3138
+     },
+     {
+      "id": "packets/rev-vuejs_core-11ec51aa/record.md#17",
+      "kind": "prefix",
+      "file": "packets/rev-vuejs_core-11ec51aa/record.md",
+      "start": 185,
+      "end": 189,
+      "quoted_chars": 3000,
+      "range_chars": 3138
+     },
+     {
+      "id": "packets/rev-vuejs_core-11ec51aa/record.md#18",
+      "kind": "prefix",
+      "file": "packets/rev-vuejs_core-11ec51aa/record.md",
+      "start": 186,
+      "end": 190,
+      "quoted_chars": 3000,
+      "range_chars": 3136
+     },
+     {
+      "id": "packets/rev-vuejs_core-11ec51aa/record.md#19",
+      "kind": "prefix",
+      "file": "packets/rev-vuejs_core-11ec51aa/record.md",
+      "start": 187,
+      "end": 191,
+      "quoted_chars": 3000,
+      "range_chars": 3136
+     },
+     {
+      "id": "packets/rev-vuejs_core-11ec51aa/record.md#20",
+      "kind": "prefix",
+      "file": "packets/rev-vuejs_core-11ec51aa/record.md",
+      "start": 188,
+      "end": 192,
+      "quoted_chars": 3000,
+      "range_chars": 3197
+     },
+     {
+      "id": "packets/rev-vuejs_core-219d83bd/record.md#17",
+      "kind": "prefix",
+      "file": "packets/rev-vuejs_core-219d83bd/record.md",
+      "start": 165,
+      "end": 169,
+      "quoted_chars": 3000,
+      "range_chars": 4838
+     },
+     {
+      "id": "packets/rev-vuejs_core-219d83bd/record.md#18",
+      "kind": "prefix",
+      "file": "packets/rev-vuejs_core-219d83bd/record.md",
+      "start": 166,
+      "end": 170,
+      "quoted_chars": 3000,
+      "range_chars": 4838
+     },
+     {
+      "id": "packets/rev-vuejs_core-219d83bd/record.md#19",
+      "kind": "prefix",
+      "file": "packets/rev-vuejs_core-219d83bd/record.md",
+      "start": 167,
+      "end": 171,
+      "quoted_chars": 3000,
+      "range_chars": 4836
+     },
+     {
+      "id": "packets/rev-vuejs_core-219d83bd/record.md#20",
+      "kind": "prefix",
+      "file": "packets/rev-vuejs_core-219d83bd/record.md",
+      "start": 168,
+      "end": 172,
+      "quoted_chars": 3000,
+      "range_chars": 4836
+     },
+     {
+      "id": "packets/rev-vuejs_core-219d83bd/record.md#21",
+      "kind": "prefix",
+      "file": "packets/rev-vuejs_core-219d83bd/record.md",
+      "start": 169,
+      "end": 173,
+      "quoted_chars": 3000,
+      "range_chars": 4897
+     }
+    ]
+   },
+   "emitted_at": "2026-12-27T07:55:50+00:00"
+  },
+  {
+   "id": "citation-after",
+   "subject": "github-talker chunker @ c3b9e0d over undone",
+   "claim": "every quoted chunk is the text at the lines it cites (2 of 461 are not)",
+   "verdict": "refuted",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "basis citation --index index-new-undone.json at c3b9e0d2bce795ac5c2099c74689e1dc8795cd58; exit 1",
+   "emitted_by": "basis citation",
+   "coverage": {
+    "n": 459,
+    "of": 461,
+    "unit": "chunks"
+   },
+   "cannot_see": [
+    "whether the chunk contains the answer to the question it was retrieved for",
+    "whether the file on disk is the file at the commit the citation points at",
+    "whether a truncation is marked in the interface that shows it"
+   ],
+   "falsifier": "a chunk whose content differs from the text at its cited lines",
+   "evidence": {
+    "commit": "c3b9e0d2bce795ac5c2099c74689e1dc8795cd58",
+    "prefix": 2,
+    "other": 0,
+    "by_file": {
+     "packets/rev-vuejs_core-11ec51aa/record.md": 1,
+     "packets/rev-vuejs_core-219d83bd/record.md": 1
+    },
+    "failures": [
+     {
+      "id": "packets/rev-vuejs_core-11ec51aa/record.md#4",
+      "kind": "prefix",
+      "file": "packets/rev-vuejs_core-11ec51aa/record.md",
+      "start": 188,
+      "end": 188,
+      "quoted_chars": 3000,
+      "range_chars": 3105
+     },
+     {
+      "id": "packets/rev-vuejs_core-219d83bd/record.md#4",
+      "kind": "prefix",
+      "file": "packets/rev-vuejs_core-219d83bd/record.md",
+      "start": 169,
+      "end": 169,
+      "quoted_chars": 3000,
+      "range_chars": 4805
+     }
+    ]
+   },
+   "emitted_at": "2026-12-27T07:55:50+00:00"
+  },
+  {
+   "id": "citation-control-swarmtest",
+   "subject": "github-talker chunker @ c3b9e0d over swarmtest",
+   "claim": "every quoted chunk is the text at the lines it cites",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "basis citation --index index-new-swarmtest.json at c3b9e0d2bce795ac5c2099c74689e1dc8795cd58; exit 0",
+   "emitted_by": "basis citation",
+   "coverage": {
+    "n": 92,
+    "of": 92,
+    "unit": "chunks"
+   },
+   "cannot_see": [
+    "whether the chunk contains the answer to the question it was retrieved for",
+    "whether the file on disk is the file at the commit the citation points at",
+    "whether a truncation is marked in the interface that shows it"
+   ],
+   "falsifier": "a chunk whose content differs from the text at its cited lines",
+   "evidence": {
+    "commit": "c3b9e0d2bce795ac5c2099c74689e1dc8795cd58",
+    "prefix": 0,
+    "other": 0,
+    "by_file": {},
+    "failures": []
+   },
+   "emitted_at": "2026-12-27T07:55:50+00:00"
+  },
+  {
+   "id": "citation-control-github-talker",
+   "subject": "github-talker chunker @ c3b9e0d over github-talker",
+   "claim": "every quoted chunk is the text at the lines it cites",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "basis citation --index index-new-github-talker.json at c3b9e0d2bce795ac5c2099c74689e1dc8795cd58; exit 0",
+   "emitted_by": "basis citation",
+   "coverage": {
+    "n": 106,
+    "of": 106,
+    "unit": "chunks"
+   },
+   "cannot_see": [
+    "whether the chunk contains the answer to the question it was retrieved for",
+    "whether the file on disk is the file at the commit the citation points at",
+    "whether a truncation is marked in the interface that shows it"
+   ],
+   "falsifier": "a chunk whose content differs from the text at its cited lines",
+   "evidence": {
+    "commit": "c3b9e0d2bce795ac5c2099c74689e1dc8795cd58",
+    "prefix": 0,
+    "other": 0,
+    "by_file": {},
+    "failures": []
+   },
+   "emitted_at": "2026-12-27T07:55:50+00:00"
+  },
+  {
+   "id": "no-text-dropped-undone",
+   "subject": "github-talker chunker @ c3b9e0d over undone",
+   "claim": "the index carries every character it cites (1910 characters in 2 chunk(s) are in no chunk at all)",
+   "verdict": "refuted",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "basis truncation over undone (c3b9e0d); exit 1",
+   "emitted_by": "basis truncation",
+   "coverage": {
+    "n": 459,
+    "of": 461,
+    "unit": "chunks"
+   },
+   "cannot_see": [
+    "whether the dropped text was worth indexing: a minified bundle and a data file are dropped by the same rule",
+    "what the model would have answered had it seen the rest"
+   ],
+   "falsifier": "a chunk whose quoted text is shorter than the range it names",
+   "evidence": {
+    "chars_lost": 1910,
+    "files_hit": 2,
+    "worst": [
+     {
+      "file": "packets/rev-vuejs_core-219d83bd/record.md",
+      "file_chars": 16654,
+      "indexed_chars": 14847,
+      "lost_chars": 1805,
+      "chunks": 10,
+      "indexed_share": 0.891497538128978
+     },
+     {
+      "file": "packets/rev-vuejs_core-11ec51aa/record.md",
+      "file_chars": 20719,
+      "indexed_chars": 20612,
+      "lost_chars": 105,
+      "chunks": 11,
+      "indexed_share": 0.9948356580916068
+     }
+    ]
+   },
+   "emitted_at": "2026-12-27T07:55:50+00:00"
+  },
+  {
+   "id": "no-text-dropped-cadence",
+   "subject": "github-talker chunker @ c3b9e0d over cadence",
+   "claim": "the index carries every character it cites (100232 characters in 1 chunk(s) are in no chunk at all)",
+   "verdict": "refuted",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "basis truncation over cadence (c3b9e0d); exit 1",
+   "emitted_by": "basis truncation",
+   "coverage": {
+    "n": 622,
+    "of": 623,
+    "unit": "chunks"
+   },
+   "cannot_see": [
+    "whether the dropped text was worth indexing: a minified bundle and a data file are dropped by the same rule",
+    "what the model would have answered had it seen the rest"
+   ],
+   "falsifier": "a chunk whose quoted text is shorter than the range it names",
+   "evidence": {
+    "chars_lost": 100232,
+    "files_hit": 1,
+    "worst": [
+     {
+      "file": "core/src/main/resources/catalog.json",
+      "file_chars": 103233,
+      "indexed_chars": 3000,
+      "lost_chars": 100232,
+      "chunks": 1,
+      "indexed_share": 0.029060474848159018
+     }
+    ]
+   },
+   "emitted_at": "2026-12-27T07:55:50+00:00"
+  },
+  {
+   "id": "project-suite-passes",
+   "subject": "github-talker @ 261fdb2",
+   "claim": "the project's own test suite passes (27 pass, 0 fail)",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "npm test in github-talker @ 261fdb2; exit 0",
+   "emitted_by": "demo/run.py",
+   "coverage": {
+    "n": 27,
+    "of": 27,
+    "unit": "tests"
+   },
+   "cannot_see": [
+    "whether the citations the app renders match the lines they name",
+    "anything the tests do not assert"
+   ],
+   "falsifier": "a failing test in the suite",
+   "evidence": {
+    "exit_code": 0
+   },
+   "emitted_at": "2026-12-27T07:55:51+00:00"
+  },
+  {
+   "id": "retrieval-regression",
+   "subject": "trueline demo/corpus-v2",
+   "claim": "the corpus change did not make retrieval worse (6 of 46 dev questions broke)",
+   "verdict": "refuted",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "make demo-gate in trueline (runs `trueline gate --folder demo/corpus-v2`); the gate exited 1",
+   "emitted_by": "basis.emitters.from_trueline",
+   "coverage": {
+    "n": 40,
+    "of": 46,
+    "unit": "dev questions"
+   },
+   "cannot_see": [
+    "whether an answer reads well: no model runs, and docs/positioning.md says so",
+    "a corpus that is wrong: the gate tests retrieval against the record, not the record against the world",
+    "a dense-only regression on a machine with no embedding backend"
+   ],
+   "falsifier": "a dev question that passed on the baseline and no longer reaches the gold note",
+   "evidence": {
+    "exit_code": 1,
+    "paired_p": "0.016",
+    "first_cause": null
+   },
+   "emitted_at": "2026-12-27T07:55:52+00:00"
+  },
+  {
+   "id": "protocol-library-well-formed",
+   "subject": "cadence protocols/",
+   "claim": "the protocol library is well formed (23 protocols, 0 warnings)",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "python3 protocols/validate.py; exit 0",
+   "emitted_by": "basis.emitters.from_cadence",
+   "coverage": {
+    "n": 23,
+    "of": 23,
+    "unit": "protocols"
+   },
+   "cannot_see": [
+    "whether a tier is right for its summary",
+    "whether a paper supports the claim attached to it",
+    "whether a line of advice is any good"
+   ],
+   "falsifier": "a protocol whose citation resolves to nothing, or a dose with no basis",
+   "evidence": {
+    "exit_code": 0,
+    "warnings": 0
+   },
+   "emitted_at": "2026-12-27T07:55:52+00:00"
+  },
+  {
+   "id": "kept-tests-kill-a-mutation",
+   "subject": "swarmtest demo",
+   "claim": "every kept test that the harness can mutate kills at least one injected change (10 of 11 did; toylib.safe_div killed 0 of 3)",
+   "verdict": "refuted",
+   "kind": "artifact",
+   "mode": "gate",
+   "basis": "swarmtest/evidence/offline-demo.json (checked in): 12 merged, 1 quarantined",
+   "emitted_by": "basis.emitters.from_swarmtest",
+   "coverage": {
+    "n": 10,
+    "of": 11,
+    "unit": "kept tickets"
+   },
+   "cannot_see": [
+    "mutation checks cover only the changes the harness tries",
+    "a passing test may still be weak in a way no supported mutation reaches",
+    "the demo's tickets come from a scripted stand-in, not a model"
+   ],
+   "falsifier": "a kept test that survives every mutant the harness injects for its function",
+   "evidence": {
+    "planned": 13,
+    "merged": 12,
+    "quarantined": 1,
+    "kept_with_no_mutant": [
+     "toylib.normalize"
+    ],
+    "kept_that_killed_nothing": [
+     {
+      "ticket": "toylib.safe_div",
+      "mutants": 3
+     }
+    ]
+   },
+   "emitted_at": "2026-12-27T07:55:52+00:00"
+  },
+  {
+   "id": "reviewer-catches-reverts",
+   "subject": "undone corpus",
+   "claim": "a reviewer reading the diff catches reverted changes (21 of 64)",
+   "verdict": "supported",
+   "kind": "artifact",
+   "mode": "finding",
+   "basis": "undone/results/blind-run.md (checked in): 21 of 64 at temperature 0",
+   "emitted_by": "basis.emitters.from_undone",
+   "coverage": {
+    "n": 21,
+    "of": 64,
+    "unit": "reverted changes read"
+   },
+   "cannot_see": [
+    "only Python repositories: no Go, Rust, Java or TypeScript fixture",
+    "a rate over this run's 121 of 122 fixtures, not over the 68-change corpus",
+    "whether the stated reason for a revert is accurate; nothing here reads a label"
+   ],
+   "falsifier": "a reverted change the reviewer judged clean and the controls caught instead",
+   "evidence": {
+    "catch_rate": "21/64"
+   },
+   "emitted_at": "2026-12-27T07:55:52+00:00"
+  },
+  {
+   "id": "android-unit-tests",
+   "subject": "vault-bookmarks",
+   "claim": "the app builds and its unit tests pass (159 tests, 0 failing)",
+   "verdict": "supported",
+   "kind": "artifact",
+   "mode": "gate",
+   "basis": "vault-bookmarks/evidence/android-unit-tests.json: ./gradlew testDebugUnitTest assembleDebug at 627f511b3b",
+   "emitted_by": "basis.emitters.from_vault_evidence",
+   "coverage": {
+    "n": 159,
+    "of": 159,
+    "unit": "tests"
+   },
+   "cannot_see": [
+    "behaviour on a device: these run on the JVM, not on Android",
+    "whether an answer is grounded: Grounding.kt is covered by one of these tests, not by this claim"
+   ],
+   "falsifier": "a failing test or an APK that does not assemble at that commit",
+   "evidence": {
+    "commit": "627f511b3bc84fc73afdb1d7b23c46414737c738",
+    "suites": 27
+   },
+   "emitted_at": "2026-12-27T07:55:52+00:00"
+  }
+ ],
+ "not_attempted": [
+  {
+   "check": "mutation kill for toylib.normalize",
+   "reason": "the harness has no supported mutation for that function"
+  }
+ ]
+}

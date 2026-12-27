@@ -1,0 +1,108 @@
+# basis/1 → basis/2
+
+basis/1 had no way to tell two claims apart, and the one it could not tell apart is the one
+that lied. A `finding` reports a measured rate, so 21 of 64 is the result and the claim is
+supported when that is what the run produced. A `gate` asserts that every unit passes, so
+2 of 3 means the gate is incomplete. In basis/1 both were the same shape, `read()` looked
+only for refuted and unproven, and a gate over two thirds of its units printed
+`supported`, "claim holds", exit 0.
+
+That is the defect this whole family exists to catch, so the format changes rather than
+gaining a default that would have picked one meaning for every existing claim.
+
+## What changed
+
+1. **`mode` is required**: `finding` or `gate`.
+   A `gate` with `n < of` and `verdict: supported` is refused at validation. The error
+   names both legitimate fixes: narrow the claim to what was measured and make the coverage
+   match it, or mark it unproven. If `n < of` is the result itself, it is a finding.
+
+2. **`read()` returns a three-valued `state`**: `holds`, `refuted`, `incomplete`.
+   - `refuted`: a claim is false. Exit 1. Nothing outranks it.
+   - `incomplete`: something in the set is not proven - an unproven claim, or a check the
+     emitter declared unattempted. Exit 3.
+   - `holds`: every claim supported, at least one measured here, nothing unattempted.
+     Exit 0.
+   `holds` is kept as a boolean equal to `state == "holds"`, so old callers do not break,
+   but they are reading a narrower answer than `state`.
+
+3. **The set carries `not_attempted`**: a list of `{check, reason}` for checks the emitter
+   knows about and did not run. A claim that is never written leaves no trace in a set of
+   claims, which is how a conditional emitter turns an unproven into an invisible. The set
+   now records the omission, and it makes the state `incomplete`.
+
+4. **The verdict is about the claim as worded.** "The set covers two of three kinds" can
+   be supported at 2 of 2 of the kinds it names, with a separate completeness claim - "the
+   set covers all three kinds" - carrying the missing one as unproven. The gap stays
+   visible, the narrowed claim stops lying, and the set reports `incomplete` rather than a
+   false `holds`.
+
+## Migrating an emitter
+
+For each claim:
+
+- If `n < of` is the result you are reporting (a rate, a catch rate, a coverage figure
+  quoted as a finding), set `mode: "finding"`. Nothing else changes.
+- If the claim asserts that every unit passes, set `mode: "gate"`. If the run did not
+  exercise every unit, the claim is `unproven`; if some unit failed, it is `refuted`.
+- If you were reporting partial coverage as a pass, split it: one claim narrowed to what
+  was measured (supported, coverage matching), one completeness claim (unproven).
+- If you deliberately did not emit a claim because the check could not run, put it in
+  `not_attempted` with a reason instead of dropping it.
+- `dump(claims, path, not_attempted)` and `read(claims, not_attempted)` take the list;
+  `load(path)` returns `(claims, not_attempted)`.
+
+`load()` refuses a `basis/1` file and prints this page's short form. That is deliberate:
+a default would have silently chosen `finding` or `gate` for every claim already written,
+which is the class of error the field exists to prevent.
+
+## The delta for precedent
+
+`precedent` vendors `basis/record.py` verbatim, so its copy moves in the same change:
+
+| claim | now | what to do |
+|---|---|---|
+| `cases-pass` | gate | unchanged; `n < of` is a failing case, which is `refuted` |
+| `answer-supported` | gate | unchanged |
+| `expected-facts` | gate | unchanged |
+| `refusals-hold` | gate | emit it always. With no out-of-evidence case it is `unproven` (0 of 0), or move the check to `not_attempted` with the reason. Do not drop it silently |
+| `case-classes` | split | "the case set covers in-evidence and out-of-evidence cases" at 2 of 2 kinds it names, supported; plus "the case set covers all three kinds" at 2 of 3, unproven |
+
+With that, a two-of-three set reads `incomplete`, exit 3, and the missing kind is a named
+claim instead of a green line.
+
+## Two helpers, so the shapes cannot be got wrong quietly
+
+`basis/units.py` builds the two claims that go green by accident when an emitter types them
+by hand.
+
+`completeness(measured, defined, defined_by)` - a coverage claim whose denominator is the
+definition of the units, not the sample. It refuses an empty definition, a missing
+`defined_by`, a label that is not in the definition, and a unit repeated inside `defined`
+(a repeated unit raises the denominator without adding a unit). Repeats in `measured` are
+deduped instead of refused, because one entry per case is the natural call and two cases of
+one kind cover one kind; the duplicates are recorded in `evidence.deduped` so the reduction
+is visible. The denominator is `len(defined)`, so a fourth kind turns a three-of-three claim
+unproven without anyone editing the emitter.
+
+`gate(units, unit_name)` - a gate built from its units, each carrying `passed` and
+`evidence`. It refuses a unit with no evidence, a unit marked skipped (that belongs in
+`not_attempted`), and a gate over no units. The counts are computed from the units, so a
+case labelled "near-miss" with no trap cannot fill the class it names.
+
+Both are tested in `basis/tests/test_record.py::AccidentalGreen`.
+
+## What exit 3 means now
+
+The same thing it meant before, stated precisely: something in this set is not proven, and
+nothing in it is false. A caller that treats exit 3 as a build failure recreates the
+problem that made an honest emitter hide its gap. The CI recipe is:
+
+```sh
+basis read claims.json
+case $? in
+  0) echo "every claim holds" ;;
+  1) echo "a claim is refuted"; exit 1 ;;
+  3) echo "incomplete: the gap is named above"; ;;
+esac
+```
