@@ -174,6 +174,27 @@ The failing run is the one thing a public repository does not publish. *Blocks:*
 starts at a trace only you have, which is the honest answer but makes "try it in ten
 minutes" depend on the visitor having a failure to hand.
 
+### The step that is now first: point it at a run that graded itself
+
+`precedent propose` reads a run that carries its own verdict per item, which is what an eval
+harness publishes even when it publishes no failure:
+
+```console
+$ precedent propose /tmp/cog/eval/results-v2.jsonl --questions /tmp/cog/eval/questions.json
+propose  /tmp/cog/eval/results-v2.jsonl  JSONL  20 row(s), 20 graded, 0 not met
+  no failures to propose from: every item in this run was graded as met, so there
+  is no turn here to freeze. A case needs a failure. This is not an empty result
+  and not a broken tool: point propose at a run that has one, or use `precedent
+  scan` if a person corrected the agent in a transcript.
+```
+
+That is still a step rather than a wall: it names what the run is missing instead of showing an
+empty screen. A run with one failing row prints the question, the answer that was marked wrong,
+the gold if the run carries one, and the `precedent add` command that captures it. Where the
+columns are named differently, you say which is which with `--verdict-field` and `--gold-field`;
+the tool does not decide that `exact` probably means met. A run whose rows carry no verdict at all
+exits 3 and says so, which is the same distinction `scan` gets wrong above.
+
 **3. The obvious capture silently skips the check that matters.** Without
 `--must-contain Rosalind`, `precedent add` reports "no fact anchors: the fact check will be
 skipped, not passed", and the verdict does not change. The one check that would catch a
