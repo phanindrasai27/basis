@@ -63,13 +63,37 @@ which is the class of error the field exists to prevent.
 | claim | now | what to do |
 |---|---|---|
 | `cases-pass` | gate | unchanged; `n < of` is a failing case, which is `refuted` |
-| `answer-supported` | gate | unchanged |
-| `expected-facts` | gate | unchanged |
+| `answer-supported` | gate | narrowed: it now means every number in a cited sentence is in the passage it cites (see below) |
+| `case-facts` | gate | was `expected-facts`; renamed, same shape (see below) |
 | `refusals-hold` | gate | emit it always. With no out-of-evidence case it is `unproven` (0 of 0), or move the check to `not_attempted` with the reason. Do not drop it silently |
 | `case-classes` | split | "the case set covers in-evidence and out-of-evidence cases" at 2 of 2 kinds it names, supported; plus "the case set covers all three kinds" at 2 of 3, unproven |
 
 With that, a two-of-three set reads `incomplete`, exit 3, and the missing kind is a named
 claim instead of a green line.
+
+## Two claim names in precedent, changed after measurement (December 2026)
+
+Not a format change. The record reads both of these exactly as before; what changed is what
+the names claim, and the change came from measuring the checks rather than from reading them.
+`precedent/docs/research.md` has the experiments and the numbers.
+
+1. **`expected-facts` is now `case-facts`.** Same shape, same gate, same units. The old name
+   said the named facts are what makes an answer right, which measurement contradicts: given 20
+   questions each with a second correct answer written by someone who had never seen the tool,
+   the check passed that answer 1 time in 20, while catching 20 of 20 downvoted answers. It
+   answers whether an answer still carries the facts its case was recorded with. That is a
+   regression question and it is worth asking; it is not a correctness question.
+
+2. **`answer-supported` is narrowed to numbers.** It asserted that every cited sentence is in
+   the passage it cites. Its coverage half passed a sentence with its meaning inverted 44 times
+   out of 44, because every word of the sentence was in the passage, so "supported" was
+   reporting which words were present. The claim now gates one exact rule: every number in a
+   cited sentence appears in the passage that sentence cites (166 of 166 changed numbers caught
+   on real articles). The coverage rule survives as a separate check named `word-floor`, which
+   gates no claim and says in its own name what it measures.
+
+Both changes are in one place for a reader of the record: an emitter that still writes
+`expected-facts` is writing a claim whose name its own numbers do not support.
 
 ## Two helpers, so the shapes cannot be got wrong quietly
 
