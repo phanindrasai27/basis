@@ -50,7 +50,7 @@ gap, which is the whole problem.
 
 ## Status, honestly
 
-Of the eight instruments in this family, **one speaks basis today** - `precedent`, which
+Of the eight tools in this family, **one speaks basis today** - `precedent`, which
 vendors the record verbatim, on `basis/1`. Five more are bridged by example emitters in
 `basis/emitters.py`, which read output those tools already write. Two are not bridged at
 all. `docs/instruments.md` has one row per tool with what it would take; nothing in this

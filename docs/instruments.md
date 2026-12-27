@@ -1,8 +1,11 @@
 # Instruments
 
-One row per tool in this family. The point of this page is to be readable as a status
-report, not as a roadmap: a table that implies eight integrations when one exists would be
-the exact defect this record was built to catch.
+One row per tool in this family: eight tools are listed here, and seven of them are
+instruments. The eighth, `github-talker`, is listed because it is the subject of a check
+rather than one itself - it answers questions with citations and had no check of its own, so
+`basis.instruments.citation` runs over its chunker output. The point of this page is to be
+readable as a status report, not as a roadmap: a table that implies more integrations than
+exist would be the exact defect this record was built to catch.
 
 Columns:
 
