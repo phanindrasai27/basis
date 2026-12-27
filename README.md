@@ -47,6 +47,7 @@ gap, which is the whole problem.
 | `docs/instruments.md` | every tool in this family, what it answers, and whether it emits basis today |
 | `docs/writing-an-emitter.md` | the pattern, a 30-line worked example, and the four mistakes |
 | `docs/good-first-issues.md` | bounded work, each with a done condition |
+| `walkthrough/README.md` | six commands from a public agent trace to a verdict, and the six things that did not work |
 
 ## Status, honestly
 
