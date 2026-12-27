@@ -13,7 +13,7 @@ Columns:
 
 | tool | answers | emits basis | bridged here | what it would take |
 |---|---|---|---|---|
-| **precedent** (private) | does a captured agent failure still fail | **yes, `basis/1`** | n/a | move the vendored copy to `basis/2`: `mode` on five claims, `case-classes` split into covered + complete, `refusals-hold` emitted always or moved to `not_attempted` (`MIGRATION.md`) |
+| **precedent** | does a captured agent failure still fail | **yes, `basis/1`** | n/a | move the vendored copy to `basis/2`: `mode` on five claims, `case-classes` split into covered + complete, `refusals-hold` emitted always or moved to `not_attempted` (`MIGRATION.md`) |
 | **twice** | does a published repeat-run count agree with its reruns | no | no | its report already carries `verdict` (`reproduced` / `not-reproduced` / `underpowered`) and a `verdict_reason`; an emitter is a mapping, not a redesign: finding mode, `underpowered` → unproven, exit 2 → incomplete |
 | **trueline** | did a corpus change make retrieval worse | no | yes | `gate --json` has the regressed ids but not the dev-question denominator; add that one field, then the emitter stops parsing prose |
 | **undone** | would a reviewer or grader have stopped a reverted change | no | yes | `results/blind-run.md` is a table; a JSON summary from the same run would let the emitter stop parsing markdown |
