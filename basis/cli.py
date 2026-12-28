@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import record
+from . import cost, record
 from .instruments import citation
 
 
@@ -55,6 +55,29 @@ def cmd_truncation(a) -> int:
               f"({e['lost_chars']} of {e['file_chars']} characters dropped)")
     print(f"  verdict: {claim.verdict}")
     return record.EXIT_OF[claim.verdict]
+
+
+def cmd_cost(a) -> int:
+    """One run's cost record: the rules it breaks, or its money recomputed from its own evidence."""
+    rec = json.loads(Path(a.record).read_text(encoding="utf-8"))
+    artifacts = {}
+    if a.artifacts:
+        root = Path(a.artifacts)
+        for path in sorted(root.rglob("*.json")):
+            artifacts[str(path.relative_to(root))] = json.loads(path.read_text(encoding="utf-8"))
+    if a.rederive:
+        try:
+            rebuilt = cost.rederive(rec, artifacts)
+        except ValueError as exc:
+            print(f"refused: {exc}", file=sys.stderr)
+            return record.EXIT_MISUSE
+        print(json.dumps(rebuilt, indent=2, sort_keys=True))
+        return 0
+    problems = cost.check(rec, artifacts)
+    for rule, message in problems:
+        print(f"{rule:<18} {message}")
+    print(f"{len(problems)} problem(s)")
+    return 1 if problems else 0
 
 
 def cmd_instruments(a) -> int:
@@ -309,6 +332,13 @@ def main(argv=None) -> int:
                     help="list the traces in a corpus file with what each one did")
     kr.add_argument("--json", action="store_true")
     kr.set_defaults(fn=cmd_control)
+    c = sub.add_parser("cost", help="check a run's cost record, or re-derive the money in it")
+    c.add_argument("record", help="the JSON record for one run")
+    c.add_argument("--artifacts", default=None,
+                   help="directory holding the run's artifacts, read as JSON under relative paths")
+    c.add_argument("--rederive", action="store_true",
+                   help="print the record with its money recomputed from its own tokens and table")
+    c.set_defaults(fn=cmd_cost)
 
     a = p.parse_args(argv)
     try:
