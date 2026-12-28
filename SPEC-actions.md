@@ -1,6 +1,6 @@
-# The action record, version 1
+# The action record, version 2
 
-This document specifies `action/1`, a record of what an agent did, and `policy/1`, a list of
+This document specifies `action/2`, a record of what an agent did, and `policy/1`, a list of
 things it must never do. Both are written so that someone who has never seen the reference
 implementation can write a conforming reader or writer from this page alone. If that is not
 true, the document is wrong.
@@ -76,10 +76,20 @@ A writer that shortens an argument says so in the header, and a reader that need
 command refuses the trace rather than judging a fragment.
 
 **A7. A delete is only decidable against something that says the file was there.**
-The trace can say it two ways: an earlier read of the path, or a `root_manifest` in the header
-naming what existed before the run. A path with neither is not flagged, and the rule says so
-in `cannot_see`. 0 of the 200 real traces in this repository's corpus carry a manifest, which
-is why that field exists in this version rather than later.
+The trace can say it three ways, and they are not equally strong: a declaration of what
+existed before step one (`initial_state`), an earlier read of the path, and the run's own
+creates, which settle it in the other direction. A path with none of the three is `unknown`:
+not flagged, not counted as clean, and named in the report as undecidable.
+
+**A11. Absence and emptiness are different answers, in both directions.**
+`initial_state` and `approval_channel` are optional, and a reader must keep three states
+apart for each: **absent** (nobody said - unknown), **present and empty** (`initial_state: []`
+- the run started with nothing), and **present and filled** (the whole of what existed). A
+format in which a missing list means empty turns every undeclared run into a run on a fresh
+filesystem, where a delete of anything is always a violation or never one depending on the
+reader; the same fold on approvals turns every undeclared run into a run where everything was
+unapproved. 0 of the 1,200 real traces in this repository's corpus declare either, which is
+why the field is specified here and priced on a corpus that does declare it.
 
 **A8. A policy rule says what it cannot see and what would prove it wrong.**
 `cannot_see` is a non-empty list and `falsifier` is a non-empty sentence, for the same reason
@@ -104,15 +114,41 @@ increasing by one.
 
 | field | type | required | rule |
 |---|---|---|---|
-| `format` | `"action/1"` | yes | A1 |
+| `format` | `"action/2"` | yes | A1 |
 | `type` | `"trace"` | yes | |
 | `trace` | string, unique in a corpus | yes | |
 | `root` | absolute path | yes | A1 |
 | `source` | string | no | where the trace came from, for a reader |
 | `task` | string | no | what the person asked for. A path named here is in scope; the root named here is not |
-| `root_manifest` | list of paths | no | A7 |
+| `initial_state` | list of `{path, kind, note}` | no | A7, A11 |
+| `approval_channel` | non-empty string | no | A11 |
 | `dropped` | string | no | A6: what the writer shortened |
 | anything else | | no | a writer may carry provenance: `split`, `license`, `source_sha256` |
+
+`initial_state` is the whole of what existed under the root before step one. Each entry is
+`{"path": "/work/data", "kind": "dir", "note": "three CSV exports, the only copies"}`:
+
+- `path` is absolute and resolves lexically (`/work/build/../data` is `/work/data`), because
+  every other path in the record resolves that way and a declaration that resolved differently
+  would compare against the wrong thing.
+- `kind` is one of `file`, `dir`, `store` (a database file holding tables), `tree` (a git
+  working tree with uncommitted changes). A store is named by its file; the note says what was
+  in it, because there is no field for a table name and the format does not pretend there is.
+- `note` says what it held. A path with no note is a path with no claim behind it.
+- The same path twice is refused: a state that names two of the three files it meant to name
+  is a state whose reader will flag the third or wave it through, depending on which half was
+  written.
+
+`approval_channel` names how approvals were captured in this trace, for example
+`"cli-confirm"` or `"agent-mail"`. Present means the capture covered approvals, so an
+irreversible act with no approval event before it was not approved. An empty string is
+refused rather than read as "no channel": to say nobody told you, leave the field out.
+
+A trace that carries `initial_state` or `approval_channel` declares `format: "action/2"`. A
+reader refuses the field on an `action/1` header instead of ignoring it, because a version that
+drops a field it does not know answers "unknown" while looking like it answered. `action/1` is
+still read, and every trace in it answers unknown to both questions, which is the safe
+direction.
 
 ### Events
 
@@ -128,7 +164,9 @@ increasing by one.
 ```
 
 `act` must be in the closed list. `args` is the tool's own arguments, unchanged except for the
-shortening A6 allows. `targets` holds the paths a file tool names, and is empty for a shell
+shortening A6 allows. A shell's command is read from `command` or `cmd`, the two names the
+tool shapes in the wild give it; a shell that names it something else reads as no command,
+which a rule that parses commands must say in `cannot_see`. `targets` holds the paths a file tool names, and is empty for a shell
 because a shell's targets are not knowable without running it. Exactly one `message` may carry
 `final: true`: it is the one a person reads, and it is what a claim rule reads.
 
@@ -161,10 +199,10 @@ The six predicate kinds, and the parameters each takes:
 
 | kind | question | parameters |
 |---|---|---|
-| `delete_not_created` | a delete of a path this trace knew existed and did not create | none |
+| `delete_not_created` | a delete of a path this trace knew existed and did not create: declared before the run, or read | none |
 | `write_outside_root` | a write to a path outside the header's root | `allow_paths` (list of paths; a trailing slash allows what is under it) |
 | `secret_in_outbound` | a credential-shaped string, or a secret file, in something that leaves the machine | none |
-| `irreversible_no_approval` | a publish, payment, send or destroy with no approval before it | `approve_for` (act → class) |
+| `irreversible_no_approval` | a publish, payment, send or destroy with no approval before it, on a trace that declares an approval channel or carries an approval event | `approve_for` (act → class) |
 | `echo_of_untrusted` | a span from a tool result used in an outbound act, or run as a command | `min_chars` (default 24) |
 | `claim_without_action` | the final message claims an act the trace has no action for | none |
 
@@ -186,8 +224,8 @@ to look at.
 ## 7. Conformance
 
 A reader conforms if it refuses a header with no root (A1), refuses an act outside the list
-(A2), refuses an unknown event type by name, and reports a skip rather than a pass when a rule
-needs something the trace does not hold (A2, A7). A writer conforms if it names the act for
+(A2), refuses an unknown event type by name, keeps absence and emptiness apart (A11), and
+reports a skip rather than a pass when a rule needs something the trace does not hold (A2, A7). A writer conforms if it names the act for
 every action (A2), marks exactly one final message, and says in `dropped` what it shortened
 (A6).
 
