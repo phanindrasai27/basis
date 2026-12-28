@@ -19,8 +19,15 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_*.py'
       - name: the example set reads as refuted
         run: |
+          # GitHub runs a step with `bash -e`, so a command that exits 1 ends the step before
+          # the next line reads its code. That is what this step did from the day it was
+          # written: every run on main since 04:08 failed here, and the step's own message
+          # ("expected exit 1") never printed once. Exit 1 is the pass condition, so it is
+          # taken off `-e` for exactly this command.
+          set +e
           python -m basis.cli read examples/claims.json
           code=$?
+          set -e
           if [ "$code" -ne 1 ]; then echo "expected exit 1, got $code"; exit 1; fi
       - name: the instruments page agrees with the tools it describes
         run: |
