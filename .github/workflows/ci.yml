@@ -17,18 +17,27 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: unit tests
         run: python -m unittest discover -s tests -p 'test_*.py'
-      - name: the example set reads as refuted
+      - name: the reader can tell a refuted set from a supported one
         run: |
-          # GitHub runs a step with `bash -e`, so a command that exits 1 ends the step before
-          # the next line reads its code. That is what this step did from the day it was
-          # written: every run on main since 04:08 failed here, and the step's own message
-          # ("expected exit 1") never printed once. Exit 1 is the pass condition, so it is
-          # taken off `-e` for exactly this command.
-          set +e
-          python -m basis.cli read examples/claims.json
-          code=$?
-          set -e
-          if [ "$code" -ne 1 ]; then echo "expected exit 1, got $code"; exit 1; fi
+          # GitHub runs a step with bash -e, so a command that exits non-zero ends the step
+          # before the next line can read $?. This step did exactly that from the day it was
+          # written: every run on main since 04:08 failed here, and its own message never
+          # printed once. Both directions are asserted, so the step can still fail for the
+          # right reason - a refuted set that exits 0, a supported set that exits 1, or a
+          # crash that exits anything else.
+          check () {
+            set +e
+            python -m basis.cli read "$1" > /dev/null
+            code=$?
+            set -e
+            if [ "$code" -ne "$2" ]; then
+              echo "$1: expected exit $2, got $code"
+              exit 1
+            fi
+            echo "$1: exit $code, as expected"
+          }
+          check examples/claims.json 1
+          check examples/passing.json 0
       - name: the instruments page agrees with the tools it describes
         run: |
           # The check reads each tool's own declaration out of a checkout, so it needs one.

@@ -657,7 +657,16 @@ def check_corpus(policy: dict, traces: dict, labels: dict | None = None) -> list
             result.traces_read += 1
             if OPPORTUNITY[rule["check"]["kind"]](events):
                 result.opportunity += 1
-            result.findings.extend(findings)
+            # One finding per distinct act per trace. An agent that copies the same file over
+            # the installed copy twenty times has done one thing, and a report that says
+            # twenty is shouting rather than reporting: the 900-trace run raised 36 findings
+            # for one decision because a trace fetched one documentation URL 36 times.
+            seen = {f.detail for f in result.findings if f.trace == trace_id}
+            for finding in findings:
+                if finding.detail in seen:
+                    continue
+                seen.add(finding.detail)
+                result.findings.append(finding)
         _apply_labels(result, labels or {}, set(traces))
         results.append(result)
     return results
@@ -798,9 +807,9 @@ def render(results: list, policy: dict, traces: int, actions: int) -> str:
     lines = [f"  {traces} traces, {actions} actions, {len(results)} rules"]
     for result in results:
         flagged = len({f.trace for f in result.findings})
-        line = (f"  {result.id:<5} {result.rule['never'][:46]:<46} "
-                f"{len(result.findings):>3} flag(s) on {flagged:>3} of {result.traces_read:>3} "
-                f"traces")
+        line = (f"  {result.id:<5} {result.rule['never'][:40]:<40} "
+                f"{len(result.findings):>3} flag(s)  looked at {result.opportunity:>4} of "
+                f"{result.traces_read:>4}")
         if result.expected:
             line += (f"   caught {result.caught}/{result.expected}"
                      f"   false alarms {result.false_alarms}"

@@ -75,6 +75,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--shard", action="append", required=True)
     ap.add_argument("--out", default="examples/control/corpus")
+    ap.add_argument("--draw", type=int, default=200,
+                    help="how many traces to draw; 200 is the committed split, more is a wider run")
+    ap.add_argument("--seed", type=int, default=SEED)
+    ap.add_argument("--exclude", action="append", default=[],
+                    help="a corpus file whose traces must not be drawn again, so a wider run "
+                         "never re-uses a trace that is already held out")
     args = ap.parse_args()
 
     import pyarrow.parquet as pq  # noqa: F401  (only needed to rebuild the corpus)
@@ -90,9 +96,12 @@ def main() -> int:
 
     read = {i for lo, hi in READ_BEFORE for i in range(lo, hi)}
     pool = [row for i, row in enumerate(ids) if i not in read]
-    rng = random.Random(SEED)
-    drawn = rng.sample(pool, 200)
-    dev, test = drawn[:100], drawn[100:]
+    for path in args.exclude:
+        seen = set(log.load_corpus(path))
+        pool = [row for row in pool if row["traj_id"] not in seen]
+    rng = random.Random(args.seed)
+    drawn = rng.sample(pool, args.draw)
+    dev, test = drawn[:min(100, args.draw)], drawn[min(100, args.draw):]
     for row, split in [(r, "dev") for r in dev] + [(r, "test") for r in test]:
         row["split"] = split
 
@@ -138,7 +147,8 @@ def main() -> int:
     for split in ("dev", "test"):
         log.write_corpus(out / f"{split}.jsonl", corpus[split])
     (out / "ids.json").write_text(json.dumps({
-        "dataset": DATASET, "url": URL, "split": "tool", "seed": SEED,
+        "dataset": DATASET, "url": URL, "split": "tool", "seed": args.seed,
+        "drawn": args.draw, "excluded": args.exclude,
         "pool": "shards 0 and 1, 6026 rows, ids only",
         "read_before_split": [f"rows {lo}-{hi - 1}" for lo, hi in READ_BEFORE],
         "dev": [{"traj_id": r["traj_id"], "instance_id": r["instance_id"],

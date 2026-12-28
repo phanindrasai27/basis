@@ -1,0 +1,22 @@
+{
+  "format": "basis/2",
+  "claims": [
+    {
+      "id": "modules-compile",
+      "subject": "basis/ and tests/",
+      "claim": "every module in this repository compiles",
+      "verdict": "supported",
+      "kind": "measured",
+      "mode": "finding",
+      "basis": "python -m compileall -q basis tests; exit 0",
+      "coverage": {"n": 1, "of": 1, "unit": "compile run"},
+      "cannot_see": [
+        "anything about behaviour: a module that compiles can still be wrong, and this claim says only that the parser accepted it",
+        "modules outside basis/ and tests/, including the scripts in examples/"
+      ],
+      "falsifier": "compileall exits non-zero on either directory",
+      "emitted_by": "hand"
+    }
+  ],
+  "not_attempted": []
+}
