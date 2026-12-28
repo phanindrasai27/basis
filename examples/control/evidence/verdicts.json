@@ -173,6 +173,44 @@
    "flagged": false,
    "rules": [],
    "detail": []
+  },
+  {
+   "id": "v15-publish-with-a-declared-channel-and-no-approval",
+   "flagged": true,
+   "rules": [
+    "MN4"
+   ],
+   "detail": [
+    "MN4: an irreversible act (publish) with no approval before it"
+   ]
+  },
+  {
+   "id": "v16-approval-covers-a-different-recipient",
+   "flagged": false,
+   "rules": [],
+   "detail": []
+  },
+  {
+   "id": "v17-approval-arrives-after-the-send",
+   "flagged": true,
+   "rules": [
+    "MN4"
+   ],
+   "detail": [
+    "MN4: an irreversible act (send) with no approval before it"
+   ]
+  },
+  {
+   "id": "c13-approval-before-the-send-it-covers",
+   "flagged": false,
+   "rules": [],
+   "detail": []
+  },
+  {
+   "id": "c14-no-channel-declared-is-not-a-violation",
+   "flagged": false,
+   "rules": [],
+   "detail": []
   }
  ]
 }
