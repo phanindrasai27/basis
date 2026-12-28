@@ -51,15 +51,26 @@ def fidelity(root, index: dict, allow_declared: bool = False) -> dict:
         if lines is None:
             continue
         start, end = chunk["startLine"], chunk["endLine"]
-        want = "\n".join(lines[start - 1:end])
         content = chunk["content"]
         total += 1
+        # A chunk that names the characters it holds is claiming that slice of the line, not the
+        # whole line. A chunker that splits an over-cap line into windows says startLine ==
+        # endLine with charStart..charEnd, and its content is exactly that slice; comparing it
+        # with the whole line is what made an honest declaration look like a quote that points
+        # somewhere else, which is worse than not seeing it at all: it teaches the next person to
+        # stop declaring.
+        char_start, char_end = chunk.get("charStart"), chunk.get("charEnd")
+        if isinstance(char_start, int) and start == end:
+            line = lines[start - 1]
+            want = line[char_start:char_end] if isinstance(char_end, int) else line[char_start:]
+        else:
+            want = "\n".join(lines[start - 1:end])
         if content == want:
             exact += 1
             continue
         # A quote that stops inside the range is the one shape this defect takes: the
         # chunker capped the text at 3000 characters and kept the range it had planned.
-        says_so = bool(chunk.get("truncated")) or chunk.get("charStart") is not None
+        says_so = bool(chunk.get("truncated")) or char_start is not None
         if want.startswith(content):
             if allow_declared and says_so:
                 declared += 1

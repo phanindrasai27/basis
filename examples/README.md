@@ -28,3 +28,15 @@ $ echo $?
 The set is `refuted` because six claims are false, not because the run failed. That is the
 point of the record: the same run produced six green results and six red ones, and the red
 ones name the line, the file and the count.
+
+**Six refutations, five findings.** `citation-before` and `citation-after` are one chunker defect
+before and after its fix: 10 of 600 chunks quoted less than the range they cited at `723514e`,
+and 2 of 461 did at `c3b9e0d`. Both are correctly refuted as gates, and counting them as two
+independent failures would overstate what this set found.
+
+**This is a snapshot, and it has a date.** Every claim was measured on 27 December 2026, over the
+commits named in its own `basis` line: github-talker's chunker at `723514e` and `c3b9e0d`, undone
+at `66c17e2`, vault-bookmarks at `db71749`, the trueline demo corpus as it stood that day, and
+swarmtest's checked-in demo. A refuted claim here is a fact about that commit, not a claim about
+today; open the `basis` line before treating one as current. Where a claim has been re-measured
+since, the new measurement belongs in the claim, not in this paragraph.

@@ -83,12 +83,15 @@ def cmd_instruments(a) -> int:
 
 
 def cmd_read(a) -> int:
-    claims, not_attempted = record.load(a.claims)
+    paths = a.claims if isinstance(a.claims, list) else [a.claims]
+    claims, not_attempted = record.merge(paths)
     summary = record.read(claims, not_attempted)
+    summary["files"] = paths
     if a.json:
         print(json.dumps(summary, indent=1))
         return summary["exit"]
-    print(f"basis read  {a.claims}  ({summary['format']})")
+    shown = paths[0] if len(paths) == 1 else f"{len(paths)} files ({', '.join(paths)})"
+    print(f"basis read  {shown}  ({summary['format']})")
     print(f"  {summary['claims']} claims, {summary['measured']} measured here, "
           f"{summary['counts']['supported']} supported, {summary['counts']['refuted']} refuted, "
           f"{summary['counts']['unproven']} unproven  ->  {summary['state']}\n")
@@ -149,7 +152,8 @@ def main(argv=None) -> int:
     i.set_defaults(fn=cmd_instruments)
 
     r = sub.add_parser("read", help="read a set of claims as one answer")
-    r.add_argument("claims")
+    r.add_argument("claims", nargs="+",
+                   help="one or more basis/2 claim sets, read as one answer")
     r.add_argument("--json", action="store_true")
     r.set_defaults(fn=cmd_read)
 
