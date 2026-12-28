@@ -178,3 +178,11 @@ Control reads what an agent did against six prohibitions, on 200 real traces plu
 - **P8 met** (`undone/README.md`): "One command shows it, from a clone, with nothing installed:"
 
 Totals: 96 met, 3 claimed without measuring, 5 missing, out of 104 cells.
+
+## What this table cannot say
+
+Most of these cells are met, and that is what you get when the units are the tools that were built to satisfy these principles: a grid of the family's own instruments will mostly be green, because each one was written to a rule it already keeps. Read it as honesty per unit, not as coverage of the ladder.
+
+Decide is the clearest case. It scores eight of eight because a calculator that measures nothing can still state its limits, refuse a missing input, name the number that flips the verdict, carry its recipe and be tested in one command. Those are the things the principles ask for, and they are all satisfied by a page that is honest about measuring nothing. The grid is not saying the rung is instrumented; it is saying the rung does not lie about what it is.
+
+The unit that is not green says the opposite thing. The github-talker app has no evaluation of its own, and its cells are missing because nothing there can be run to check it. That is the only row where the grid reports an absence rather than a virtue, and it is worth more attention than the total.
