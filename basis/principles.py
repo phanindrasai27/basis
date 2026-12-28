@@ -149,7 +149,9 @@ class Grid:
                  "A missing cell is the only kind new evidence cannot contradict, so each one names the",
                  "paths where the thing would live. When one of those paths appears the grid exits 3,",
                  "incomplete rather than refuted: a rung shipping is the grid being out of date, not the",
-                 "grid being wrong, and the two deserve different exit codes.", "",
+                 "grid being wrong, and the two deserve different exit codes. Control and Optimize both",
+                 "shipped while this grid was first being built, and the rule fired on both within one",
+                 "afternoon: that is what it is for.", "",
                  "| unit | " + " | ".join(keys) + " |",
                  "|---|" + "---|" * len(keys)]
         mark = {"met": "met", "claimed": "claimed", "missing": "missing"}

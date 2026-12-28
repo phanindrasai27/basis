@@ -75,79 +75,59 @@
       "label": "Optimize",
       "cells": {
         "P1": {
-          "status": "missing",
-          "why": "no cost artefact, so no claim about cost per unit of quality",
-          "repo": "evidence",
-          "absent": [
-            "optimize.md",
-            "optimize"
-          ]
+          "status": "met",
+          "repo": "trueline",
+          "source": "docs/cost.md",
+          "quote": "A number about money has the same shape as a number about quality"
         },
         "P2": {
-          "status": "missing",
-          "why": "no record of where spend went before any change",
-          "repo": "evidence",
-          "absent": [
-            "optimize.md",
-            "optimize"
-          ]
+          "status": "met",
+          "repo": "trueline",
+          "command": "python3 trueline cost --record fixtures/baseline/baseline.json",
+          "expect_exit": 0,
+          "expect_text": "cannot see",
+          "note": "the cost comes with the list of things it could not price, printed rather than left out"
         },
         "P3": {
-          "status": "missing",
-          "why": "tokens and dollars are countable exactly; nothing counts them",
-          "repo": "evidence",
-          "absent": [
-            "optimize.md",
-            "optimize"
-          ]
+          "status": "met",
+          "repo": "trueline",
+          "source": "docs/cost.md",
+          "quote": "absent is `not_measured`, never `0`"
         },
         "P4": {
-          "status": "missing",
-          "why": "no cost measurement to test",
-          "repo": "evidence",
-          "absent": [
-            "optimize.md",
-            "optimize"
-          ]
+          "status": "met",
+          "repo": "trueline",
+          "command": "python3 -m unittest tests.test_cost",
+          "expect_exit": 0,
+          "expect_text": "OK"
         },
         "P5": {
-          "status": "missing",
-          "why": "no per-item cost comparison",
-          "repo": "evidence",
-          "absent": [
-            "optimize.md",
-            "optimize"
-          ]
+          "status": "met",
+          "repo": "trueline",
+          "source": "docs/cost.md",
+          "quote": "the questions that flipped, by id, in both directions, with the paired test's p over them"
         },
         "P6": {
-          "status": "missing",
-          "why": "no price table, no dated cost number",
-          "repo": "evidence",
-          "absent": [
-            "optimize.md",
-            "optimize"
-          ]
+          "status": "met",
+          "repo": "trueline",
+          "source": "docs/cost.md",
+          "quote": "A row has a `sku`, a unit, a price, the page it was read from, the day it was read, and a `falsifier`"
         },
         "P7": {
-          "status": "missing",
-          "why": "nothing names the cost side it does not measure",
-          "repo": "evidence",
-          "absent": [
-            "optimize.md",
-            "optimize"
-          ]
+          "status": "met",
+          "repo": "trueline",
+          "source": "docs/cost.md",
+          "quote": "What this cannot see"
         },
         "P8": {
-          "status": "missing",
-          "why": "no command reports cost",
-          "repo": "evidence",
-          "absent": [
-            "optimize.md",
-            "optimize"
-          ]
+          "status": "met",
+          "repo": "trueline",
+          "command": "python3 trueline cost --record fixtures/baseline/baseline.json",
+          "expect_exit": 0,
+          "expect_text": "trueline cost"
         }
       },
-      "note": "Optimize is partial in the family page because cost is countable and quality is not. Nothing here counts either, so every cell is missing until a cost record exists."
+      "note": "This row predicted the cost record would appear at evidence/optimize.md and evidence/optimize. It shipped in trueline instead, as trueline_gate/cost.py and docs/cost.md, and the rule still fired: the prediction is the falsifier, not a claim about where a lane will put its work. That is the second rung to ship while this grid was being built - Control was the first, the same afternoon - and two firings in one afternoon is the argument for the rule."
     },
     {
       "id": "control",

@@ -8,12 +8,14 @@ table without the evidence behind it changing too.
 A missing cell is the only kind new evidence cannot contradict, so each one names the
 paths where the thing would live. When one of those paths appears the grid exits 3,
 incomplete rather than refuted: a rung shipping is the grid being out of date, not the
-grid being wrong, and the two deserve different exit codes.
+grid being wrong, and the two deserve different exit codes. Control and Optimize both
+shipped while this grid was first being built, and the rule fired on both within one
+afternoon: that is what it is for.
 
 | unit | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 |
 |---|---|---|---|---|---|---|---|---|
 | **Adopt** | met | met | met | met | met | met | met | met |
-| **Optimize** | missing | missing | missing | missing | missing | missing | missing | missing |
+| **Optimize** | met | met | met | met | met | met | met | met |
 | **Control** | met | met | met | met | met | met | met | met |
 | **Decide** | met | met | met | met | met | met | met | met |
 | **Verify: precedent** | met | met | met | met | met | met | met | met |
@@ -53,15 +55,15 @@ Adopt is a protocol and a calculator, not an instrument: the five before numbers
 
 ### Optimize
 
-Optimize is partial in the family page because cost is countable and quality is not. Nothing here counts either, so every cell is missing until a cost record exists.
-- **P1 missing**: no cost artefact, so no claim about cost per unit of quality Would appear at: `optimize.md`, `optimize`.
-- **P2 missing**: no record of where spend went before any change Would appear at: `optimize.md`, `optimize`.
-- **P3 missing**: tokens and dollars are countable exactly; nothing counts them Would appear at: `optimize.md`, `optimize`.
-- **P4 missing**: no cost measurement to test Would appear at: `optimize.md`, `optimize`.
-- **P5 missing**: no per-item cost comparison Would appear at: `optimize.md`, `optimize`.
-- **P6 missing**: no price table, no dated cost number Would appear at: `optimize.md`, `optimize`.
-- **P7 missing**: nothing names the cost side it does not measure Would appear at: `optimize.md`, `optimize`.
-- **P8 missing**: no command reports cost Would appear at: `optimize.md`, `optimize`.
+This row predicted the cost record would appear at evidence/optimize.md and evidence/optimize. It shipped in trueline instead, as trueline_gate/cost.py and docs/cost.md, and the rule still fired: the prediction is the falsifier, not a claim about where a lane will put its work. That is the second rung to ship while this grid was being built - Control was the first, the same afternoon - and two firings in one afternoon is the argument for the rule.
+- **P1 met** (`trueline/docs/cost.md`): "A number about money has the same shape as a number about quality"
+- **P2 met** (`trueline`): `python3 trueline cost --record fixtures/baseline/baseline.json` exits 0. the cost comes with the list of things it could not price, printed rather than left out
+- **P3 met** (`trueline/docs/cost.md`): "absent is `not_measured`, never `0`"
+- **P4 met** (`trueline`): `python3 -m unittest tests.test_cost` exits 0.
+- **P5 met** (`trueline/docs/cost.md`): "the questions that flipped, by id, in both directions, with the paired test's p over them"
+- **P6 met** (`trueline/docs/cost.md`): "A row has a `sku`, a unit, a price, the page it was read from, the day it was read, and a `falsifier`"
+- **P7 met** (`trueline/docs/cost.md`): "What this cannot see"
+- **P8 met** (`trueline`): `python3 trueline cost --record fixtures/baseline/baseline.json` exits 0.
 
 ### Control
 
@@ -175,4 +177,4 @@ Control reads what an agent did against six prohibitions, on 200 real traces plu
 - **P7 met** (`undone/docs/limits.md`): "**The control set is weak evidence.**"
 - **P8 met** (`undone/README.md`): "One command shows it, from a clone, with nothing installed:"
 
-Totals: 88 met, 3 claimed without measuring, 13 missing, out of 104 cells.
+Totals: 96 met, 3 claimed without measuring, 5 missing, out of 104 cells.
