@@ -10,6 +10,9 @@ read:
 lint:
 	$(PY) -m compileall -q basis tests
 
+.PHONY: conformance
+conformance:
+	$(PY) -m unittest discover -s tests -p test_conformance.py -v
 instruments:
 	$(PY) -m basis.cli instruments --family-root ..
 

@@ -114,3 +114,17 @@ is for, and which to open first.
 ## License
 
 MIT. See `LICENSE`.
+
+## Checking an emitter
+
+Validate the output against [the draft 2020-12 schema](schema/basis-2.schema.json)
+and run `basis read` on it. The schema checks the record shape, nonnegative
+coverage, R1, R4 and R5. The reader also compares `n <= of`, checks partial
+gates (R2) and looks for exit evidence (R3). Emitters must ensure IDs are
+unique. Enable format checking in your validator to check timestamps.
+
+Run `make conformance` for the [five fixture pairs](conformance). The reader
+must exit 2 for each refusal. The valid zero-coverage example exits 3
+(unproven), and the other valid examples exit 0. If Python's `jsonschema`
+package with draft 2020-12 support is installed, the same command checks
+the schema against all ten inputs. Otherwise only that check is skipped.

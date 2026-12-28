@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "basis/2 claim set",
+  "type": "object",
+  "required": ["format", "claims"],
+  "properties": {
+    "format": {"const": "basis/2"},
+    "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+    "not_attempted": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["check", "reason"],
+        "properties": {"check": {"type": "string"}, "reason": {"type": "string"}}
+      }
+    }
+  },
+  "$defs": {
+    "nonblank": {"type": "string", "pattern": "\\S"},
+    "claim": {
+      "type": "object",
+      "required": ["id", "subject", "claim", "verdict", "kind", "mode", "basis",
+                   "coverage", "cannot_see", "falsifier", "emitted_by"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+        "subject": {"type": "string"},
+        "claim": {"type": "string"},
+        "verdict": {"enum": ["supported", "refuted", "unproven"]},
+        "kind": {"enum": ["measured", "artifact", "protocol", "hypothesis", "validated", "unchecked"]},
+        "mode": {"enum": ["finding", "gate"]},
+        "basis": {"type": "string"},
+        "coverage": {
+          "type": "object",
+          "required": ["n", "of", "unit"],
+          "properties": {
+            "n": {"type": "integer", "minimum": 0},
+            "of": {"type": "integer", "minimum": 0},
+            "unit": {"type": "string"}
+          }
+        },
+        "cannot_see": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/nonblank"}},
+        "falsifier": {"$ref": "#/$defs/nonblank"},
+        "emitted_by": {"type": "string"},
+        "evidence": {"type": "object"},
+        "emitted_at": {"type": "string", "format": "date-time"}
+      },
+      "if": {"properties": {"verdict": {"const": "supported"}}},
+      "then": {"properties": {"coverage": {"properties": {"of": {"minimum": 1}}}}}
+    }
+  }
+}

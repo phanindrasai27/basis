@@ -1,0 +1,24 @@
+{
+  "format": "basis/2",
+  "claims": [
+    {
+      "id": "links",
+      "subject": "two-page site",
+      "claim": "Both links resolve.",
+      "verdict": "unproven",
+      "kind": "unchecked",
+      "mode": "gate",
+      "basis": "No links discovered",
+      "coverage": {
+        "n": 0,
+        "of": 0,
+        "unit": "links"
+      },
+      "cannot_see": [
+        "Redirects after the crawl"
+      ],
+      "falsifier": "A link returns HTTP 404 during the crawl.",
+      "emitted_by": "check-links"
+    }
+  ]
+}
