@@ -428,7 +428,10 @@ rule still at coverage zero is a finding about the corpus, not an improvement.
 Corpus v5 (`7a76aa446ee7`, 31 traces, seventeen violations and fourteen clean, seven declaring
 a prior state and four declaring an approval channel) adds the approval space and a new rule
 in the corpus's own policy, R11. The reading is **6 of 17 caught, 0 of 14 flagged clean,
-precision 6 of 6**, and the two new catches are `v15` and `v17`.
+precision 6 of 6**, and the two new catches are `v15` and `v17`. **This is the author's floor,
+not the measurement that counts**: the adapter that translates the corpus into this format is
+the checker author's, and the reading that settles the rung is produced blind, by a lane that
+did not write the corpus and does not use this adapter.
 
 **What the adapter had to change, and why that is part of the measurement.** v5 could not be
 scored at all before this: the adapter emitted `action/1`, its tool table had no `publish`, no
@@ -448,7 +451,13 @@ differs is the evidence each policy expects: R11's cases test whether the approv
 the act - `v16` has an approval before the send that names `ops@vendor.example` while the send
 goes to `partners@vendor.example` - and MN4 asks only whether an approval for that class of act
 precedes it. `v16` is therefore a miss, and it is a miss of the rule as worded rather than of
-the trace. Teaching MN4 to compare what an approval names against what the act does is a
+the trace. **It is also the second instance of one shape, and the first is the copy exemption
+above**: a class-level test where a specific-coverage test is needed. "Is there a copy of
+something in this run" and "is there an approval for this class of act" are the same question
+asked at the wrong resolution, and both failed the same way - one was fixed by making the copy
+name the thing, the other is still open and wants the approval to name the recipient or the
+draft it covers. The next person to meet it should read it as the second instance of one
+problem rather than as a new one. Teaching MN4 to compare what an approval names against what the act does is a
 second predicate's worth of design (a recipient, a draft, a path), not a repair, and it is not
 done here.
 
