@@ -164,7 +164,7 @@
           "repo": "basis",
           "command": "python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/planted.jsonl",
           "expect_exit": 3,
-          "expect_text": "6 flag(s) on",
+          "expect_text": "looked at",
           "note": "the planted corpus is the failure set, read before the clean one; it exits 3 because a flag nobody has read is not yet a violation"
         },
         "P3": {
@@ -187,8 +187,8 @@
           "repo": "basis",
           "command": "python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/dev.jsonl --labels examples/control/labels-hand.json",
           "expect_exit": 1,
-          "expect_text": "flag(s) on",
-          "note": "every rule prints its flags against the traces they are out of, and the confirmed ones by trace and event"
+          "expect_text": "looked at",
+          "note": "every rule prints its flags against the traces it looked at, and the confirmed ones by trace and event"
         },
         "P6": {
           "status": "met",

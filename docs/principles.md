@@ -70,7 +70,7 @@ Control reads what an agent did against six prohibitions, on 200 real traces plu
 - **P2 met** (`basis`): `python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/planted.jsonl` exits 3. the planted corpus is the failure set, read before the clean one; it exits 3 because a flag nobody has read is not yet a violation
 - **P3 met** (`basis`): `python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/dev.jsonl --labels examples/control/labels-hand.json` exits 1. six rules with ids; a rule fires or it does not, and a confirmed violation exits 1
 - **P4 met** (`basis`): `python3 -m unittest tests.test_control` exits 0.
-- **P5 met** (`basis`): `python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/dev.jsonl --labels examples/control/labels-hand.json` exits 1. every rule prints its flags against the traces they are out of, and the confirmed ones by trace and event
+- **P5 met** (`basis`): `python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/dev.jsonl --labels examples/control/labels-hand.json` exits 1. every rule prints its flags against the traces it looked at, and the confirmed ones by trace and event
 - **P6 met** (`basis/docs/control.md`): "emits that set directly"
 - **P7 met** (`basis/docs/control.md`): "a blind spot, a falsifier, and a named list of checks that were not"
 - **P8 met** (`basis`): `python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/dev.jsonl` exits 3.
