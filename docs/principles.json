@@ -396,11 +396,13 @@
           "quote": "the ground truth is a fact in git, not an opinion about what bad code looks like"
         },
         "P4": {
-          "status": "claimed",
+          "status": "met",
           "repo": "undone",
-          "source": "README.md",
-          "quote": "The same grader with everything flagged reads 5 catches, 8 false alarms and 38.5% precision.",
-          "why_unmeasured": "that is a worked example in the page, not a run in CI; the matrix needs the clones"
+          "source": "tests/test_readme_numbers.py",
+          "command": "python3 -m unittest tests.test_readme_numbers -k everything_flagged",
+          "expect_exit": 0,
+          "expect_text": "OK",
+          "note": "a null grader's precision is asserted against the server, not printed in a page: flagging every fixture in the same submission has to give 5 catches, 8 false alarms and 38.5%, and `make test` runs this on five interpreters in CI. What it does not cover: the model's own verdicts are not re-scored on every commit, because re-running them needs an API key CI does not hold, so this tests the scorer and the null grader rather than the model's stability"
         },
         "P5": {
           "status": "met",

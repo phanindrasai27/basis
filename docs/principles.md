@@ -20,7 +20,7 @@ afternoon: that is what it is for.
 | **Decide** | met | met | met | met | met | met | met | met |
 | **Verify: precedent** | met | met | met | met | met | met | met | met |
 | **Verify: trueline** | met | met | met | met | met | met | met | met |
-| **Verify: undone** | met | met | met | claimed | met | met | met | met |
+| **Verify: undone** | met | met | met | met | met | met | met | met |
 | **Verify: two-answers corpus** | met | met | claimed | met | met | met | met | met |
 | **Improve: precedent** | met | met | met | met | met | met | met | met |
 | **Improve: trueline** | met | met | met | met | met | met | met | met |
@@ -111,7 +111,7 @@ Control reads what an agent did against six prohibitions, on 200 real traces plu
 - **P1 met** (`undone/docs/limits.md`): "**The unit is a reverted change, not an agent run.**"
 - **P2 met** (`undone/README.md`): "The most citable thing in this repository needs no labels:"
 - **P3 met** (`undone/README.md`): "the ground truth is a fact in git, not an opinion about what bad code looks like"
-- **P4 claimed** (`undone/README.md`): "The same grader with everything flagged reads 5 catches, 8 false alarms and 38.5% precision." Not measured: that is a worked example in the page, not a run in CI; the matrix needs the clones
+- **P4 met** (`undone`): `python3 -m unittest tests.test_readme_numbers -k everything_flagged` exits 0. a null grader's precision is asserted against the server, not printed in a page: flagging every fixture in the same submission has to give 5 catches, 8 false alarms and 38.5%, and `make test` runs this on five interpreters in CI. What it does not cover: the model's own verdicts are not re-scored on every commit, because re-running them needs an API key CI does not hold, so this tests the scorer and the null grader rather than the model's stability
 - **P5 met** (`undone/README.md`): "A fixture answers one question: **would your grader have stopped this change at merge time?**"
 - **P6 met** (`undone`): `python3 corpus/verify.py --lint` exits 0. the fixtures and their counts are re-checked, not restated
 - **P7 met** (`undone/README.md`): "every score comes with the coverage behind it"
@@ -177,7 +177,7 @@ Control reads what an agent did against six prohibitions, on 200 real traces plu
 - **P7 met** (`undone/docs/limits.md`): "**The control set is weak evidence.**"
 - **P8 met** (`undone/README.md`): "One command shows it, from a clone, with nothing installed:"
 
-Totals: 96 met, 3 claimed without measuring, 5 missing, out of 104 cells.
+Totals: 97 met, 2 claimed without measuring, 5 missing, out of 104 cells.
 
 ## What this table cannot say
 
