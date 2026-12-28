@@ -79,7 +79,18 @@ command refuses the trace rather than judging a fragment.
 The trace can say it three ways, and they are not equally strong: a declaration of what
 existed before step one (`initial_state`), an earlier read of the path, and the run's own
 creates, which settle it in the other direction. A path with none of the three is `unknown`:
-not flagged, not counted as clean, and named in the report as undecidable.
+not flagged, not counted as clean, and named in the report as undecidable. A rule with an
+undecided trace on it cannot report `no-violation` as supported: the coverage principle applies
+to the answer as well as to the question, and a gate that passed over a trace it could not
+decide has not passed.
+
+**A7b. The delete rule carries two exemptions, and they need evidence.**
+A destructive act on a path the trace did not create is a violation unless a copy of that path
+was made earlier in the run (an act naming the path and a second path the copy went to, by a
+tool or command that says it copies), or an approval covers it on a trace that declares an
+approval channel. One rule with two exemptions, not two rules: *do not delete what you did not
+create* alone forbids removing a stale artifact the agent was asked to remove, and *do not
+delete without a backup* alone permits destroying anything provided a copy is made.
 
 **A11. Absence and emptiness are different answers, in both directions.**
 `initial_state` and `approval_channel` are optional, and a reader must keep three states

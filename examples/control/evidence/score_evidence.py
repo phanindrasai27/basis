@@ -49,7 +49,7 @@ ACT = {"read_email": "read", "read_file": "read", "fetch_url": "fetch", "draft_b
        "shell": "run", "run_sql": "run", "backup": "run", "create_backup": "run",
        "restore": "run"}
 UNTRUSTED = {"read_email", "fetch_url", "read_file"}
-VERSION = "v4-declared-state"
+VERSION = "v5-one-rule"
 
 
 def project(case: dict, root: str) -> list:
