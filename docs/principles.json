@@ -680,7 +680,7 @@
           "repo": "github-talker",
           "source": "eval/RESULTS.md",
           "quote": "The four wrong citations are the four ways the app's own grounding claim fails in practice",
-          "why_unmeasured": "the four failure modes are the ways the claim can fail, written from the claim; the one observed defect in this app - basis's citation instrument measuring the chunker - is not reproduced here as a fixture, so the eval was not designed against a failure anybody saw"
+          "why_unmeasured": "the four wrong citations in the eval are written from the claim, not read from a recorded failure, and the instrument does not reproduce one now: basis's citation check run over the app's own chunker output found 93 of 93 chunks exactly the text at their cited lines across 22 files, and 6 of 6 on a 12,812-character single line that exercises the over-cap windowing path. A defect that cannot be reproduced is not a fixture, so the cell stays claimed rather than closing on a rebuilt case that is not the same defect"
         },
         "P3": {
           "status": "claimed",
