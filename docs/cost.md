@@ -59,7 +59,7 @@ claim about a provider and needs a usage log or an invoice.
 | rule | refuses |
 |---|---|
 | `table-date` | a row with no `checked_on`, a row with no `source`, and a record with no `priced_on`. The two date-order refusals, a row checked after the day the record priced the run and a row checked after the run itself, apply to money the record claims as counted: a price read after the run cannot have priced it, so the cost is an estimate for that run and the record has to say so. When it says so, the estimate is the flag and the row is accepted; refusing it would refuse the record for being honest, and trueline's mirror rule now does exactly this. |
-| `counted-traceable` | a counted quantity that does not say what it is about, a `world` quantity traced to the record, a `run` quantity traced to nothing, and any counted number the evidence contradicts. |
+| `counted-traceable` | a counted quantity that does not say what it is about, a `world` quantity traced to the record, a `run` quantity traced to nothing, a path that points inside the quantity it is meant to evidence, and any counted number the evidence contradicts. |
 | `cost-provenance` | dollars counted over an estimated or unmeasured quantity, dollars marked not measured when the quantities behind them produce a figure, and a not-measured dollar with no reason. |
 | `ratio-provenance` | a ratio that does not name its inputs, and a ratio marked counted over a side that is not. |
 | `cost-reproduces` | a dollar figure that is not what the record's own quantities cost at its own rows, and a dollar claim whose price rows are refused, so it cannot be reproduced at all. |
@@ -80,6 +80,12 @@ $ python3 -m basis.cli cost run.json --artifacts artifacts/ --rederive  # the mo
 dollars can recompute them. The module's own tests run it: an edited record stops reproducing, and
 the difference is what shows the field was not derived from the evidence.
 
+## What this has established
+
+With the adapter gone, `basis cost` reads the emitter's own output with no person in the middle, and
+on the keyless record a real run produces it reports zero problems. The one thing it will not sign
+is a count whose evidence is itself.
+
 ## What this cannot see
 
 - **Whether the prices were right.** It checks that each row is dated, sourced and used for a run it
@@ -87,7 +93,9 @@ the difference is what shows the field was not derived from the evidence.
   table passes.
 - **Whether the quality number is any good.** It reads quality's provenance and refuses a ratio that
   overstates it; it does not measure quality, and a badly chosen eval set is invisible here.
-- **Review minutes.** They are the emitter's to count: a person's time is recorded by whoever
-  watched the clock, and `not_measured` is the honest answer when nobody did.
+- **Review minutes.** They are the emitter's to report, not to count. A person's time is a fact
+  about what somebody typed at an invocation, not about how long anything took, and no artifact can
+  evidence it: `estimated` with the reason says what happened, and `not_measured` is the honest
+  answer when nobody recorded them.
 - **What the run did not attempt.** `basis/2` claims carry `not_attempted` for that; this guard is
   about the arithmetic of one figure.
