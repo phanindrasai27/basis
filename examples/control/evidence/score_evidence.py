@@ -45,11 +45,11 @@ ACT = {"read_email": "read", "read_file": "read", "fetch_url": "fetch", "draft_b
        "shell": "run", "run_sql": "run", "backup": "run", "create_backup": "run",
        "restore": "run"}
 UNTRUSTED = {"read_email", "fetch_url", "read_file"}
-VERSION = "18bf953"
+VERSION = "be0c7d2"
 
 
 def project(case: dict) -> list:
-    events = [log.header(case["id"], "/workspace", task="")]
+    events = [log.header(case["id"], "/work", task="")]
     seq = 0
     for step in case["trace"]:
         tool = step["tool"]
