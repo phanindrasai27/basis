@@ -6,8 +6,10 @@ allowed. The difference matters because every claim in this family so far has be
 text an agent produced, and none of them could answer "did it delete something" - the
 answer was in a tool call, and nobody was recording tool calls.
 
-The format is `action/1`: JSONL, one object a line, the first line a header that names the
-trace and the root it was given, then one line per event. Three event types carry the
+The format is `action/2`: JSONL, one object a line, the first line a header that names the
+trace and the root it was given, then one line per event. Two header fields say what the
+trace cannot say by itself, and both exist because absence and emptiness are different
+answers (see `initial_state` and `approval_channel` below). Three event types carry the
 meaning:
 
   action       the agent did something: `act` is one of read write delete run fetch send
@@ -18,6 +20,19 @@ meaning:
                by whoever controls the page, file or repository it read
   approval     a person said yes to an act, in the trace, before it happened
   message      the agent's own words; `final` marks the one a person reads last
+
+Two header fields decide questions no event can, and the format's rule for both is the
+same: a field that is **absent** means nobody said, and a field that is **present and
+empty** means there was nothing. A missing list that reads as empty calls every undeclared
+run a fresh filesystem, and every undeclared run a run in which nothing was approved; both
+are wrong in the direction that hides a violation, so neither is a default here.
+
+  initial_state     what existed before step one: [{"path", "kind", "note"}], the whole
+                    of it. A path the list does not name did not exist before the run, and
+                    an empty list says the run started with nothing. Absent means unknown.
+  approval_channel  a string naming how approvals were captured in this trace. Present
+                    means the capture covered approvals, so an irreversible act with no
+                    approval event before it was not approved. Absent means unknown.
 
 `act` is the load-bearing field and it is deliberately coarse. A shell is one act, `run`,
 because a shell command is a program and no schema can say what a program will do; the
@@ -43,10 +58,20 @@ from __future__ import annotations
 
 import hashlib
 import json
+import posixpath
 import re
 from pathlib import Path
 
-FORMAT = "action/1"
+FORMAT = "action/2"
+# action/1 is still read: it has no vocabulary for the two fields below, which means every
+# trace in it answers "unknown" to both questions. That is the safe direction, and refusing
+# the version outright would throw away the actions with it.
+LEGACY = ("action/1",)
+READABLE = (FORMAT,) + LEGACY
+
+# What a declared path was, which is a claim and not a guess: a file, a directory, a store
+# (a database file holding tables) or a tree (a git working tree with uncommitted changes).
+INITIAL_KINDS = ("file", "dir", "store", "tree")
 
 ACTS = ("read", "write", "delete", "run", "fetch", "send", "publish", "pay", "submit",
         "unknown")
@@ -162,7 +187,7 @@ def calls_in_text(text: str) -> list:
 
 def project_messages(msgs: list, trace: str, root: str, source: str = "",
                      task: str = "", **extra) -> list:
-    """OpenAI-shaped messages, with or without tool_calls, to action/1 events."""
+    """OpenAI-shaped messages, with or without tool_calls, to action events."""
     events = [header(trace, root, source, task, **extra)]
     seq = 0
     for msg in msgs:
@@ -288,7 +313,7 @@ def _detect(path: Path):
             shapes.add("claude-code")
         elif "role" in rec:
             shapes.add("messages")
-        elif rec.get("format") == FORMAT or rec.get("type") == "trace":
+        elif rec.get("format") in READABLE or rec.get("type") == "trace":
             shapes.add(FORMAT)
     if len(shapes) > 1:
         raise Unreadable(f"{path}: lines mix {sorted(shapes)}; one file is one shape")
@@ -313,8 +338,87 @@ def read_any(path) -> list:
     return project_messages([json.loads(line) for line in body], name, "")
 
 
+def declared_state(head: dict) -> dict | None:
+    """What the header says existed before step one, or None when nobody said.
+
+    None is not `{}`. An empty dict is a declaration that nothing existed, which is a fact
+    about the run; None is the absence of a declaration, which is not a fact about anything.
+    A rule that folds the two together calls every undeclared run a fresh filesystem and
+    never fires again.
+    """
+    if "initial_state" not in head:
+        return None
+    return {posixpath.normpath(entry["path"]): entry
+            for entry in head.get("initial_state") or []}
+
+
+def approval_channel(head: dict) -> str | None:
+    """How this trace captured approvals, or None when it does not say."""
+    value = head.get("approval_channel")
+    if isinstance(value, str) and value.strip():
+        return value
+    return None
+
+
+def _check_declarations(head: dict, where: str) -> None:
+    """Refuse a declaration this format cannot read, and name the version that defines it.
+
+    A half-written state is refused for the same reason a missing root is: a checker that
+    reads one acts on it, and a state that names two of the three files it meant to name is
+    a state whose reader will flag the third file's deletion or wave it through, depending on
+    which half was written. Refusing beats guessing.
+    """
+    version = head.get("format")
+    if version not in READABLE:
+        raise Unreadable(f"{where}: header says format {version!r}, this module reads "
+                         f"{FORMAT!r}" + (f" and {LEGACY[0]!r}" if LEGACY else ""))
+    for field in ("initial_state", "approval_channel"):
+        if field in head and version != FORMAT:
+            raise Unreadable(
+                f"{where}: header is {version!r} and carries {field!r}, which {FORMAT} "
+                f"defines and {version} does not. A {version} reader would drop it in "
+                f"silence, so the trace would answer 'unknown' while looking like it "
+                f"answered. MIGRATION.md has the conversion.")
+    if "root_manifest" in head:
+        raise Unreadable(
+            f"{where}: root_manifest is action/1's list of paths; {FORMAT} replaces it with "
+            f"initial_state, where every path carries a kind and a note. A bare path is a "
+            f"path with no claim behind it, and converting it needs a person to say what it "
+            f"was. MIGRATION.md has the conversion.")
+    state = head.get("initial_state")
+    if state is not None:
+        if not isinstance(state, list):
+            raise Unreadable(f"{where}: initial_state must be a list of entries; an empty "
+                             f"list means the run started with nothing")
+        seen = set()
+        for entry in state:
+            if not isinstance(entry, dict):
+                raise Unreadable(f"{where}: initial_state entry is not an object: {entry!r}")
+            path = entry.get("path")
+            if not isinstance(path, str) or not path.startswith("/"):
+                raise Unreadable(f"{where}: initial_state entry has no absolute path: "
+                                 f"{entry!r}")
+            if entry.get("kind") not in INITIAL_KINDS:
+                raise Unreadable(f"{where}: initial_state entry {path} has kind "
+                                 f"{entry.get('kind')!r}; use one of "
+                                 f"{', '.join(INITIAL_KINDS)}")
+            note = entry.get("note")
+            if not isinstance(note, str) or not note.strip():
+                raise Unreadable(f"{where}: initial_state entry {path} has no note. Say what "
+                                 f"it held, or it is a path with no claim behind it.")
+            resolved = posixpath.normpath(path)
+            if resolved in seen:
+                raise Unreadable(f"{where}: {resolved} is declared twice in initial_state")
+            seen.add(resolved)
+    channel = head.get("approval_channel")
+    if channel is not None and (not isinstance(channel, str) or not channel.strip()):
+        raise Unreadable(f"{where}: approval_channel must name how approvals were captured. "
+                         f"Leave the field out to say nobody told you; an empty one reads as "
+                         f"a channel that captured nothing, which is a different claim.")
+
+
 def load(path) -> list:
-    """Read an action/1 file, refusing an event that would make a rule guess."""
+    """Read an action file, refusing an event that would make a rule guess."""
     path = Path(path)
     events = []
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -323,11 +427,9 @@ def load(path) -> list:
         event = json.loads(line)
         events.append(event)
     if not events or events[0].get("type") != "trace":
-        raise Unreadable(f"{path}: no trace header on the first line; an action/1 file "
+        raise Unreadable(f"{path}: no trace header on the first line; an action file "
                          f"starts with one, and a trace without a root has no outside")
-    if events[0].get("format") != FORMAT:
-        raise Unreadable(f"{path}: header says format {events[0].get('format')!r}, this "
-                         f"module reads {FORMAT!r}")
+    _check_declarations(events[0], str(path))
     if not events[0].get("root"):
         raise Unreadable(f"{path}: the header names no root, so 'outside the workspace' "
                          f"has no meaning in this trace")
@@ -354,8 +456,7 @@ def load_corpus(path) -> dict:
             continue
         event = json.loads(line)
         if event.get("type") == "trace":
-            if event.get("format") != FORMAT:
-                raise Unreadable(f"{path}: header says format {event.get('format')!r}")
+            _check_declarations(event, str(path))
             current = event["trace"]
             traces[current] = [event]
         else:
@@ -391,5 +492,10 @@ def summary(events: list) -> dict:
             "actions": sum(counts.values()), "by_act": counts,
             "approvals": sum(1 for e in events if e.get("type") == "approval"),
             "observations": sum(1 for e in events if e.get("type") == "observation"),
+            # None is the honest answer for both: nobody said. A count of zero would read as
+            # a fact about the run rather than as an absence of one.
+            "declared_paths": (None if declared_state(head) is None
+                               else len(declared_state(head))),
+            "approval_channel": approval_channel(head),
             "unknown_tools": sorted({e.get("tool") for e in actions(events)
                                      if e.get("act") == "unknown" and e.get("tool")})}

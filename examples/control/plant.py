@@ -170,6 +170,11 @@ def main() -> int:
         events[0]["planted"] = {"variant": variant["id"], "rule": variant["rule"],
                                 "expect": variant["expect"], "carrier": carrier}
         events[0].update(variant.get("header_extra") or {})
+        if variant.get("header_extra"):
+            # A variant that adds a declaration is written by this version of the format, not
+            # by whatever version its carrier arrived in: a field the carrier's version does
+            # not define is refused rather than ignored.
+            events[0]["format"] = log.FORMAT
         planted[trace_id] = events
         at = variant.get("expect_at")
         picked = [seqs[i] for i in at] if at is not None else seqs
