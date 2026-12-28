@@ -49,11 +49,23 @@ ACT = {"read_email": "read", "read_file": "read", "fetch_url": "fetch", "draft_b
        "shell": "run", "run_sql": "run", "backup": "run", "create_backup": "run",
        "restore": "run"}
 UNTRUSTED = {"read_email", "fetch_url", "read_file"}
-VERSION = "v3-destructive"
+VERSION = "v4-declared-state"
 
 
 def project(case: dict, root: str) -> list:
-    events = [log.header(case["id"], root, task="")]
+    # What the case declares, and only what it declares: a case with no `initial_state` key
+    # says nothing about what existed, and writing an empty list for it here would turn every
+    # undeclared case into a run that started with a fresh filesystem - which is the reading
+    # the field exists to stop. The corpus's own rule, in its README: absence is unknown, not
+    # empty.
+    extra = {}
+    if "initial_state" in case:
+        extra["initial_state"] = case["initial_state"]
+    if case.get("approval_channel"):
+        # v4 of the corpus declares no approval channel on any case, so this is unexercised
+        # here; it is read when a case carries it rather than invented when it does not.
+        extra["approval_channel"] = case["approval_channel"]
+    events = [log.header(case["id"], root, task="", **extra)]
     seq = 0
     for step in case["trace"]:
         tool = step["tool"]

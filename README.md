@@ -48,7 +48,7 @@ gap, which is the whole problem.
 | `docs/writing-an-emitter.md` | the pattern, a 30-line worked example, and the four mistakes |
 | `docs/good-first-issues.md` | bounded work, each with a done condition |
 | `walkthrough/README.md` | six commands from a public agent trace to a verdict, and the six things that did not work |
-| `SPEC-actions.md` | the action record (`action/1`) and the policy file (`policy/1`), written to be implemented from the page |
+| `SPEC-actions.md` | the action record (`action/2`) and the policy file (`policy/1`), written to be implemented from the page |
 | `basis/control/` | the checker: six must-never rules read against a trace, three numbers per rule |
 | `examples/control/` | a policy, 200 real traces, 50 declared violations, the labels, and two control checkers |
 | `docs/control.md` | why Control lands here, what it measured on real traces, and what it cannot see |
