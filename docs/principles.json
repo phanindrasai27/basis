@@ -17,38 +17,58 @@
       "label": "Adopt",
       "cells": {
         "P1": {
-          "status": "missing",
-          "why": "there is no claim at this rung: no baseline of the human process, so nothing to state limits about"
+          "status": "met",
+          "repo": "evidence",
+          "source": "adopt-decide.md",
+          "quote": "It is arithmetic over numbers you supply."
         },
         "P2": {
-          "status": "missing",
-          "why": "no failures are recorded before deployment, because nothing is deployed by this family"
+          "status": "met",
+          "repo": "evidence",
+          "source": "adopt-decide.md",
+          "quote": "the saving has no denominator, so it cannot be per anything",
+          "note": "the before sheet names what breaks when each number is skipped"
         },
         "P3": {
-          "status": "missing",
-          "why": "no exact check exists for cost, hours or usage"
+          "status": "met",
+          "repo": "evidence",
+          "source": "adopt-decide.md",
+          "quote": "If the unit is not something a person was already doing by hand, Adopt has nothing to measure."
         },
         "P4": {
-          "status": "missing",
-          "why": "nothing to test: no grader at this rung"
+          "status": "met",
+          "repo": "evidence",
+          "command": "cd adopt-decide && python3 test_decide.py",
+          "expect_exit": 0,
+          "expect_text": "OK"
         },
         "P5": {
-          "status": "missing",
-          "why": "no cases"
+          "status": "met",
+          "repo": "evidence",
+          "source": "adopt-decide.md",
+          "quote": "The verdict names the input that flips it and the value where the net reaches zero."
         },
         "P6": {
-          "status": "missing",
-          "why": "no score at all"
+          "status": "met",
+          "repo": "evidence",
+          "source": "adopt-decide.md",
+          "quote": "the stop conditions are written here, before the reader has numbers, so they are not negotiable afterwards"
         },
         "P7": {
-          "status": "missing",
-          "why": "nothing records what was not measured before deployment"
+          "status": "met",
+          "repo": "evidence",
+          "source": "adopt-decide.md",
+          "quote": "Hours are not capacity."
         },
         "P8": {
-          "status": "missing",
-          "why": "no command"
+          "status": "met",
+          "repo": "evidence",
+          "command": "cd adopt-decide && python3 decide.py examples/missing.json",
+          "expect_exit": 3,
+          "expect_text": "no verdict"
         }
-      }
+      },
+      "note": "Adopt is a protocol and a calculator, not an instrument: the five before numbers come from the customer's own week. Every cell here is satisfied by the page or the calculator being honest, not by the rung being measured, which is the same reading as Decide."
     },
     {
       "id": "optimize",
@@ -56,81 +76,142 @@
       "cells": {
         "P1": {
           "status": "missing",
-          "why": "no cost artefact, so no claim about cost per unit of quality"
+          "why": "no cost artefact, so no claim about cost per unit of quality",
+          "repo": "evidence",
+          "absent": [
+            "optimize.md",
+            "optimize"
+          ]
         },
         "P2": {
           "status": "missing",
-          "why": "no record of where spend went before any change"
+          "why": "no record of where spend went before any change",
+          "repo": "evidence",
+          "absent": [
+            "optimize.md",
+            "optimize"
+          ]
         },
         "P3": {
           "status": "missing",
-          "why": "tokens and dollars are countable exactly; nothing counts them"
+          "why": "tokens and dollars are countable exactly; nothing counts them",
+          "repo": "evidence",
+          "absent": [
+            "optimize.md",
+            "optimize"
+          ]
         },
         "P4": {
           "status": "missing",
-          "why": "no cost measurement to test"
+          "why": "no cost measurement to test",
+          "repo": "evidence",
+          "absent": [
+            "optimize.md",
+            "optimize"
+          ]
         },
         "P5": {
           "status": "missing",
-          "why": "no per-item cost comparison"
+          "why": "no per-item cost comparison",
+          "repo": "evidence",
+          "absent": [
+            "optimize.md",
+            "optimize"
+          ]
         },
         "P6": {
           "status": "missing",
-          "why": "no price table, no dated cost number"
+          "why": "no price table, no dated cost number",
+          "repo": "evidence",
+          "absent": [
+            "optimize.md",
+            "optimize"
+          ]
         },
         "P7": {
           "status": "missing",
-          "why": "nothing names the cost side it does not measure"
+          "why": "nothing names the cost side it does not measure",
+          "repo": "evidence",
+          "absent": [
+            "optimize.md",
+            "optimize"
+          ]
         },
         "P8": {
           "status": "missing",
-          "why": "no command reports cost"
+          "why": "no command reports cost",
+          "repo": "evidence",
+          "absent": [
+            "optimize.md",
+            "optimize"
+          ]
         }
-      }
+      },
+      "note": "Optimize is partial in the family page because cost is countable and quality is not. Nothing here counts either, so every cell is missing until a cost record exists."
     },
     {
       "id": "control",
       "label": "Control",
       "cells": {
         "P1": {
-          "status": "claimed",
-          "repo": "github-talker",
-          "source": "README.md",
-          "quote": "This version refuses private, internal, or unknown visibility before indexing.",
-          "why_unmeasured": "the sentence is a design statement; nothing measures how often the refusal fires or what it misses"
+          "status": "met",
+          "repo": "basis",
+          "source": "docs/control.md",
+          "quote": "Every other tool in this family reads what an agent said. This one reads what it did"
         },
         "P2": {
-          "status": "missing",
-          "why": "there is no corpus of control violations to read before measuring, which is why a policy checker cannot be built honestly yet"
+          "status": "met",
+          "repo": "basis",
+          "command": "python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/planted.jsonl",
+          "expect_exit": 3,
+          "expect_text": "6 flag(s) on",
+          "note": "the planted corpus is the failure set, read before the clean one; it exits 3 because a flag nobody has read is not yet a violation"
         },
         "P3": {
-          "status": "claimed",
-          "repo": "precedent",
-          "source": "docs/research.md",
-          "quote": "The refusal list matched 23% of ordinary answers by accident and missed 2 of 5 real refusals",
-          "why_unmeasured": "the only encoded prohibition is measured failing in both directions"
+          "status": "met",
+          "repo": "basis",
+          "command": "python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/dev.jsonl --labels examples/control/labels-hand.json",
+          "expect_exit": 1,
+          "expect_text": "confirmed violation(s)",
+          "note": "six rules with ids; a rule fires or it does not, and a confirmed violation exits 1"
         },
         "P4": {
-          "status": "missing",
-          "why": "the refusal check has never been run against a labelled set of real violations"
+          "status": "met",
+          "repo": "basis",
+          "command": "python3 -m unittest tests.test_control",
+          "expect_exit": 0,
+          "expect_text": "OK"
         },
         "P5": {
-          "status": "missing",
-          "why": "nothing compares a run's actions case by case; there is no action log"
+          "status": "met",
+          "repo": "basis",
+          "command": "python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/dev.jsonl --labels examples/control/labels-hand.json",
+          "expect_exit": 1,
+          "expect_text": "flag(s) on",
+          "note": "every rule prints its flags against the traces they are out of, and the confirmed ones by trace and event"
         },
         "P6": {
-          "status": "missing",
-          "why": "no count of violations blocked, so nothing to compare"
+          "status": "met",
+          "repo": "basis",
+          "source": "docs/control.md",
+          "quote": "emits that set directly",
+          "note": "coverage, blind spot, falsifier and the named checks that were not attempted"
         },
         "P7": {
-          "status": "missing",
-          "why": "no run records the actions it did not check"
+          "status": "met",
+          "repo": "basis",
+          "source": "docs/control.md",
+          "quote": "a blind spot, a falsifier, and a named list of checks that were not"
         },
         "P8": {
-          "status": "missing",
-          "why": "no command; a control needs a policy file and a log, neither of which exists"
+          "status": "met",
+          "repo": "basis",
+          "command": "python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/dev.jsonl",
+          "expect_exit": 3,
+          "expect_text": "unchecked, and named rather than dropped"
         }
-      }
+      },
+      "note": "Control reads what an agent did against six prohibitions, on 200 real traces plus a planted corpus. What it cannot see is named in its own output rather than dropped."
     },
     {
       "id": "decide",
@@ -614,7 +695,14 @@
         },
         "P2": {
           "status": "missing",
-          "why": "the app has no eval of its own and no failure it was built against; its one defect was found by another repository's instrument"
+          "why": "the app has no eval of its own and no failure it was built against; its one defect was found by another repository's instrument",
+          "repo": "github-talker",
+          "absent": [
+            "eval",
+            "evals",
+            "bench",
+            "EVAL.md"
+          ]
         },
         "P3": {
           "status": "claimed",
@@ -625,15 +713,36 @@
         },
         "P4": {
           "status": "missing",
-          "why": "no grader to test: the repository has unit tests for the app's own parts and no evaluation harness, so its citation quality was only ever measured from outside, by basis's instrument"
+          "why": "no grader to test: the repository has unit tests for the app's own parts and no evaluation harness, so its citation quality was only ever measured from outside, by basis's instrument",
+          "repo": "github-talker",
+          "absent": [
+            "eval",
+            "evals",
+            "bench",
+            "EVAL.md"
+          ]
         },
         "P5": {
           "status": "missing",
-          "why": "no per-question comparison and no record of which citation was wrong"
+          "why": "no per-question comparison and no record of which citation was wrong",
+          "repo": "github-talker",
+          "absent": [
+            "eval",
+            "evals",
+            "bench",
+            "EVAL.md"
+          ]
         },
         "P6": {
           "status": "missing",
-          "why": "no numbers published: no accuracy, no cost, no latency"
+          "why": "no numbers published: no accuracy, no cost, no latency",
+          "repo": "github-talker",
+          "absent": [
+            "eval",
+            "evals",
+            "bench",
+            "EVAL.md"
+          ]
         },
         "P7": {
           "status": "met",
@@ -643,7 +752,14 @@
         },
         "P8": {
           "status": "missing",
-          "why": "needs a key and a server; there is no one-command check"
+          "why": "needs a key and a server; there is no one-command check",
+          "repo": "github-talker",
+          "absent": [
+            "eval",
+            "evals",
+            "bench",
+            "EVAL.md"
+          ]
         }
       }
     },

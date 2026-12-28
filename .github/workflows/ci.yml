@@ -46,3 +46,26 @@ jobs:
           python -m basis.cli instruments --family-root .family
       - name: every module compiles
         run: python -m compileall -q basis tests
+
+  principles:
+    runs-on: ubuntu-latest
+    env:
+      # The grid reads a command or a quote out of each sibling, so it needs them beside it.
+      # With this set, the unit tests run those checks for real instead of skipping them.
+      BASIS_FAMILY: .family
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: the sibling checkouts the grid reads
+        run: |
+          # Absent siblings are incomplete, not a failure: the unit tests skip and name them.
+          # This job is where they are present, so the grid is checked against the real thing.
+          for repo in precedent trueline undone two-answers evidence github-talker; do
+            git clone --depth 1 "https://github.com/phanindrasai27/$repo" ".family/$repo"
+          done
+      - name: the grid holds against the current siblings
+        run: python -m basis.cli principles --family-root .family
+      - name: the sibling-backed tests, run rather than skipped
+        run: python -m unittest tests.test_principles -v

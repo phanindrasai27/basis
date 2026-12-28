@@ -5,6 +5,7 @@ claimed cell by a quote that exists, a missing cell by a reason. A checkout that
 incomplete, which is exit 3 and never green.
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -12,6 +13,13 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+FAMILY = Path(os.environ.get("BASIS_FAMILY") or ROOT.parent)
+SIBLINGS = ("precedent", "trueline", "undone", "two-answers", "evidence", "github-talker")
+
+
+def missing_siblings():
+    """The checkouts the grid reads beside this repository, by name."""
+    return [name for name in SIBLINGS if not (FAMILY / name).is_dir()]
 sys.path.insert(0, str(ROOT))
 
 from basis import principles  # noqa: E402
@@ -74,69 +82,80 @@ class Evidence(unittest.TestCase):
 
     def test_a_met_cell_whose_command_passes_holds(self):
         repo_with(self.tmp.name, "r", {"ok.py": "print('fine')\n"})
-        g, results, unverifiable, problems, failed, state = self.run_grid([
+        g, results, unverifiable, problems, failed, state, stale = self.run_grid([
             row("x", {"P1": {"status": "met", "repo": "r", "command": f"{sys.executable} ok.py"},
-                      "P2": {"status": "missing", "why": "not built"}})])
+                      "P2": {"status": "missing", "why": "not built", "repo": "r", "absent": ["not-here"]}})])
         self.assertEqual(state, "holds", results)
 
     def test_a_met_cell_whose_command_fails_refutes_the_grid(self):
         repo_with(self.tmp.name, "r", {"bad.py": "raise SystemExit(4)\n"})
-        g, results, unverifiable, problems, failed, state = self.run_grid([
+        g, results, unverifiable, problems, failed, state, stale = self.run_grid([
             row("x", {"P1": {"status": "met", "repo": "r", "command": f"{sys.executable} bad.py"},
-                      "P2": {"status": "missing", "why": "not built"}})])
+                      "P2": {"status": "missing", "why": "not built", "repo": "r", "absent": ["not-here"]}})])
         self.assertEqual(state, "refuted")
         self.assertTrue(any("exit 4, expected 0" in str(r[4]) for r in failed))
 
     def test_a_command_that_runs_but_does_not_say_the_thing_refutes_the_grid(self):
         repo_with(self.tmp.name, "r", {"ok.py": "print('fine')\n"})
-        g, results, unverifiable, problems, failed, state = self.run_grid([
+        g, results, unverifiable, problems, failed, state, stale = self.run_grid([
             row("x", {"P1": {"status": "met", "repo": "r", "command": f"{sys.executable} ok.py",
                              "expect_text": "regressed"},
-                      "P2": {"status": "missing", "why": "not built"}})])
+                      "P2": {"status": "missing", "why": "not built", "repo": "r", "absent": ["not-here"]}})])
         self.assertEqual(state, "refuted")
 
     def test_a_met_cell_whose_quote_is_absent_refutes_the_grid(self):
         repo_with(self.tmp.name, "r", {"doc.md": "the page says something else\n"})
-        g, results, unverifiable, problems, failed, state = self.run_grid([
+        g, results, unverifiable, problems, failed, state, stale = self.run_grid([
             row("x", {"P1": {"status": "met", "repo": "r", "source": "doc.md", "quote": "a claim states its limits"},
-                      "P2": {"status": "missing", "why": "not built"}})])
+                      "P2": {"status": "missing", "why": "not built", "repo": "r", "absent": ["not-here"]}})])
         self.assertEqual(state, "refuted")
         self.assertTrue(any("quote is not in" in str(r[4]) for r in failed))
 
     def test_a_quote_that_wraps_across_lines_still_counts(self):
         repo_with(self.tmp.name, "r", {"doc.md": "a claim states\nits limits\n"})
-        g, results, unverifiable, problems, failed, state = self.run_grid([
+        g, results, unverifiable, problems, failed, state, stale = self.run_grid([
             row("x", {"P1": {"status": "met", "repo": "r", "source": "doc.md", "quote": "a claim states its limits"},
-                      "P2": {"status": "missing", "why": "not built"}})])
+                      "P2": {"status": "missing", "why": "not built", "repo": "r", "absent": ["not-here"]}})])
         self.assertEqual(state, "holds", results)
 
     def test_a_claimed_cell_needs_its_quote_to_exist_too(self):
         repo_with(self.tmp.name, "r", {"doc.md": "nothing like it\n"})
-        g, results, unverifiable, problems, failed, state = self.run_grid([
+        g, results, unverifiable, problems, failed, state, stale = self.run_grid([
             row("x", {"P1": {"status": "claimed", "repo": "r", "source": "doc.md", "quote": "we measure it",
                              "why_unmeasured": "nothing runs"},
-                      "P2": {"status": "missing", "why": "not built"}})])
+                      "P2": {"status": "missing", "why": "not built", "repo": "r", "absent": ["not-here"]}})])
         self.assertEqual(state, "refuted")
 
     def test_a_missing_cell_must_say_what_is_missing(self):
-        g, results, unverifiable, problems, failed, state = self.run_grid([
-            row("x", {"P1": {"status": "missing"}, "P2": {"status": "missing", "why": "not built"}})])
+        g, results, unverifiable, problems, failed, state, stale = self.run_grid([
+            row("x", {"P1": {"status": "missing"}, "P2": {"status": "missing", "why": "not built", "repo": "r", "absent": ["not-here"]}})])
         self.assertEqual(state, "refuted")
 
     def test_an_absent_checkout_is_incomplete_not_green(self):
-        g, results, unverifiable, problems, failed, state = self.run_grid([
+        g, results, unverifiable, problems, failed, state, stale = self.run_grid([
             row("x", {"P1": {"status": "met", "repo": "nowhere", "command": "true"},
-                      "P2": {"status": "missing", "why": "not built"}})])
+                      "P2": {"status": "missing", "why": "not built", "repo": "r", "absent": ["not-here"]}})])
         self.assertEqual(state, "incomplete")
         self.assertFalse(failed)
 
 
 class TheShippedGrid(unittest.TestCase):
+    """The grid read against its neighbours, which a bare checkout of this repository does not have.
+
+    In CI the sibling job checks them out and runs this; here the tests skip and say which are
+    missing, because a test that needs a directory nobody promised it would have fails for the
+    wrong reason - and a red build that means "no neighbours" is a red build nobody reads.
+    """
+
+    def setUp(self):
+        missing = missing_siblings()
+        if missing:
+            self.skipTest(f"needs sibling checkouts that are not here: {', '.join(missing)}")
 
     def test_the_grid_in_this_repository_holds(self):
         path = ROOT / "docs" / "principles.json"
-        family_root = ROOT.parent
-        g, results, unverifiable, problems, failed, state = principles.run(family_root, path=path)
+        family_root = FAMILY
+        g, results, unverifiable, problems, failed, state, stale = principles.run(family_root, path=path)
         self.assertEqual(problems, [])
         self.assertEqual([(r[0], r[1], r[4]) for r in failed], [])
         self.assertEqual(state, "holds")
@@ -147,7 +166,7 @@ class TheShippedGrid(unittest.TestCase):
 
     def test_the_command_exits_zero_on_holds(self):
         result = subprocess.run([sys.executable, "-m", "basis.cli", "principles",
-                                 "--family-root", str(ROOT.parent)],
+                                 "--family-root", str(FAMILY)],
                                 cwd=str(ROOT), capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout[-2000:] + result.stderr[-2000:])
         self.assertIn("holds", result.stdout)
@@ -155,3 +174,52 @@ class TheShippedGrid(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Rendered(unittest.TestCase):
+    """The page is the data file or it is wrong, and this needs no neighbour to check."""
+
+    def test_the_rendered_page_is_what_the_data_file_produces(self):
+        g = principles.Grid(ROOT / "docs" / "principles.json")
+        self.assertEqual((ROOT / "docs" / "principles.md").read_text(), g.render())
+
+
+class Freshness(unittest.TestCase):
+    """A missing cell must be able to go out of date, or the grid can only flatter the work."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+
+    def run_grid(self, rows):
+        path = write(self.tmp.name, grid(rows))
+        return principles.run(self.root, path=path)
+
+    def test_a_missing_cell_without_a_predicted_path_is_a_problem(self):
+        path = write(self.tmp.name, grid([row("x", {"P1": {"status": "missing", "why": "w"},
+                                                   "P2": {"status": "missing", "why": "w",
+                                                          "absent": ["p"]}})]))
+        g = principles.Grid(path)
+        self.assertTrue(any("must name the paths" in p for p in g.validate()))
+
+    def test_a_predicted_path_appearing_makes_the_cell_stale(self):
+        repo_with(self.tmp.name, "r", {"ok.py": "print('fine')\n"})
+        rows = [row("x", {"P1": {"status": "met", "repo": "r", "command": f"{sys.executable} ok.py"},
+                          "P2": {"status": "missing", "why": "not built", "repo": "r",
+                                 "absent": ["optimize.md"]}})]
+        g, results, unverifiable, problems, failed, state, stale = self.run_grid(rows)
+        self.assertEqual(state, "holds", stale)  # nothing exists yet
+        (self.root / "r" / "optimize.md").write_text("shipped\n")
+        g, results, unverifiable, problems, failed, state, stale = self.run_grid(rows)
+        self.assertEqual(state, "incomplete")
+        self.assertTrue(any("optimize.md exists" in s for s in stale))
+        self.assertFalse(failed)
+
+    def test_the_shipped_grid_has_no_stale_cell(self):
+        missing = missing_siblings()
+        if missing:
+            self.skipTest(f"needs sibling checkouts that are not here: {', '.join(missing)}")
+        g, results, unverifiable, problems, failed, state, stale = principles.run(
+            FAMILY, path=ROOT / "docs" / "principles.json")
+        self.assertEqual(stale, [])

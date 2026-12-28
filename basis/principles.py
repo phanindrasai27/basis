@@ -17,6 +17,7 @@ missing, which is incomplete and never green.
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -79,8 +80,15 @@ class Cell:
                 return False, f"the quote is not in {source}"
             return True, f"claimed in {source}: {self.data.get('why_unmeasured', '')[:70]}"
         if self.status == "missing":
-            return (bool(self.data.get("why")),
-                    self.data.get("why") or "a missing cell must say what is missing")
+            if not self.data.get("why"):
+                return False, "a missing cell must say what is missing"
+            # A missing cell is the only kind that new evidence cannot contradict, so it has to
+            # name where the thing would live. If one of those paths appears, the cell is stale.
+            for path in self.data.get("absent", []):
+                repo = family_root / self.data.get("repo", "")
+                if (repo / path).exists():
+                    return "stale", f"{path} exists, so this cell is out of date"
+            return True, "absent, and the paths it would appear at are named"
         return False, f"unknown status {self.status!r}"
 
 
@@ -99,6 +107,9 @@ class Grid:
                     problems.append(f"{row['id']} has no cell for {key}")
                 elif cells[key].get("status") not in STATUSES:
                     problems.append(f"{row['id']}/{key}: {cells[key].get('status')!r} is not a status")
+                elif cells[key].get("status") == "missing" and not cells[key].get("absent"):
+                    problems.append(f"{row['id']}/{key}: a missing cell must name the paths it would "
+                                    f"appear at, or nothing can make it stale")
         for row in self.rows:
             for key in row.get("cells", {}):
                 if key not in self.principles:
@@ -106,7 +117,7 @@ class Grid:
         return problems
 
     def check(self, family_root):
-        results, unverifiable = [], []
+        results, unverifiable, stale = [], [], []
         for row in self.rows:
             for key, data in row["cells"].items():
                 cell = Cell(row["id"], key, data)
@@ -114,9 +125,12 @@ class Grid:
                 if ok == "unverifiable":
                     unverifiable.append(f"{row['id']}/{key}: {detail}")
                     results.append((row["id"], key, cell.status, None, detail))
+                elif ok == "stale":
+                    stale.append(f"{row['id']}/{key}: {detail}")
+                    results.append((row["id"], key, cell.status, None, detail))
                 else:
                     results.append((row["id"], key, cell.status, ok is True, detail))
-        return results, unverifiable
+        return results, unverifiable, stale
 
     def counts(self):
         out = {s: 0 for s in STATUSES}
@@ -132,6 +146,10 @@ class Grid:
                  "command that runs or a quote that exists; `claimed` means a sentence asserts it and",
                  "nothing demonstrates it; `missing` means neither. A cell cannot be edited into the",
                  "table without the evidence behind it changing too.", "",
+                 "A missing cell is the only kind new evidence cannot contradict, so each one names the",
+                 "paths where the thing would live. When one of those paths appears the grid exits 3,",
+                 "incomplete rather than refuted: a rung shipping is the grid being out of date, not the",
+                 "grid being wrong, and the two deserve different exit codes.", "",
                  "| unit | " + " | ".join(keys) + " |",
                  "|---|" + "---|" * len(keys)]
         mark = {"met": "met", "claimed": "claimed", "missing": "missing"}
@@ -144,6 +162,9 @@ class Grid:
         lines += ["", "## The evidence, cell by cell", ""]
         for row in self.rows:
             lines.append(f"### {row['label']}")
+            if row.get("note"):
+                lines.append("")
+                lines.append(row["note"])
             for key in keys:
                 cell = row["cells"][key]
                 if cell["status"] == "met" and cell.get("command"):
@@ -156,7 +177,10 @@ class Grid:
                     lines.append(f"- **{key} claimed** (`{cell['repo']}/{cell['source']}`): "
                                  f"\"{cell['quote']}\" Not measured: {cell.get('why_unmeasured', '')}")
                 else:
-                    lines.append(f"- **{key} missing**: {cell.get('why', '')}")
+                    where = cell.get("absent") or []
+                    lines.append(f"- **{key} missing**: {cell.get('why', '')}"
+                                 + (f" Would appear at: {', '.join('`' + w + '`' for w in where)}."
+                                    if where else ""))
             lines.append("")
         counts = self.counts()
         lines += [f"Totals: {counts['met']} met, {counts['claimed']} claimed without measuring, "
@@ -165,15 +189,19 @@ class Grid:
 
 
 def run(family_root, path=None, markdown=None, write=False):
+    """family_root is where the sibling checkouts live: an argument, or BASIS_FAMILY, or the parent."""
+    family_root = Path(family_root or os.environ.get("BASIS_FAMILY") or ROOT.parent)
     path = Path(path or ROOT / "docs" / "principles.json")
     grid = Grid(path)
     problems = grid.validate()
-    results, unverifiable = grid.check(Path(family_root))
+    results, unverifiable, stale = grid.check(family_root)
     failed = [r for r in results if r[3] is False]
     if write:
         out = Path(markdown or ROOT / "docs" / "principles.md")
         out.write_text(grid.render())
+    # Stale is incomplete, not refuted: a rung shipping is the grid being out of date, not wrong,
+    # and the two deserve different exit codes so a red grid keeps meaning something.
     state = ("refuted" if problems or failed
-             else "incomplete" if unverifiable or grid.counts()["met"] == 0
+             else "incomplete" if unverifiable or stale or grid.counts()["met"] == 0
              else "holds")
-    return grid, results, unverifiable, problems, failed, state
+    return grid, results, unverifiable, problems, failed, state, stale

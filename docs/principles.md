@@ -5,11 +5,16 @@ command that runs or a quote that exists; `claimed` means a sentence asserts it 
 nothing demonstrates it; `missing` means neither. A cell cannot be edited into the
 table without the evidence behind it changing too.
 
+A missing cell is the only kind new evidence cannot contradict, so each one names the
+paths where the thing would live. When one of those paths appears the grid exits 3,
+incomplete rather than refuted: a rung shipping is the grid being out of date, not the
+grid being wrong, and the two deserve different exit codes.
+
 | unit | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 |
 |---|---|---|---|---|---|---|---|---|
-| **Adopt** | missing | missing | missing | missing | missing | missing | missing | missing |
+| **Adopt** | met | met | met | met | met | met | met | met |
 | **Optimize** | missing | missing | missing | missing | missing | missing | missing | missing |
-| **Control** | claimed | missing | claimed | missing | missing | missing | missing | missing |
+| **Control** | met | met | met | met | met | met | met | met |
 | **Decide** | met | met | met | met | met | met | met | met |
 | **Verify: precedent** | met | met | met | met | met | met | met | met |
 | **Verify: trueline** | met | met | met | met | met | met | met | met |
@@ -35,34 +40,40 @@ table without the evidence behind it changing too.
 ## The evidence, cell by cell
 
 ### Adopt
-- **P1 missing**: there is no claim at this rung: no baseline of the human process, so nothing to state limits about
-- **P2 missing**: no failures are recorded before deployment, because nothing is deployed by this family
-- **P3 missing**: no exact check exists for cost, hours or usage
-- **P4 missing**: nothing to test: no grader at this rung
-- **P5 missing**: no cases
-- **P6 missing**: no score at all
-- **P7 missing**: nothing records what was not measured before deployment
-- **P8 missing**: no command
+
+Adopt is a protocol and a calculator, not an instrument: the five before numbers come from the customer's own week. Every cell here is satisfied by the page or the calculator being honest, not by the rung being measured, which is the same reading as Decide.
+- **P1 met** (`evidence/adopt-decide.md`): "It is arithmetic over numbers you supply."
+- **P2 met** (`evidence/adopt-decide.md`): "the saving has no denominator, so it cannot be per anything"
+- **P3 met** (`evidence/adopt-decide.md`): "If the unit is not something a person was already doing by hand, Adopt has nothing to measure."
+- **P4 met** (`evidence`): `cd adopt-decide && python3 test_decide.py` exits 0.
+- **P5 met** (`evidence/adopt-decide.md`): "The verdict names the input that flips it and the value where the net reaches zero."
+- **P6 met** (`evidence/adopt-decide.md`): "the stop conditions are written here, before the reader has numbers, so they are not negotiable afterwards"
+- **P7 met** (`evidence/adopt-decide.md`): "Hours are not capacity."
+- **P8 met** (`evidence`): `cd adopt-decide && python3 decide.py examples/missing.json` exits 3.
 
 ### Optimize
-- **P1 missing**: no cost artefact, so no claim about cost per unit of quality
-- **P2 missing**: no record of where spend went before any change
-- **P3 missing**: tokens and dollars are countable exactly; nothing counts them
-- **P4 missing**: no cost measurement to test
-- **P5 missing**: no per-item cost comparison
-- **P6 missing**: no price table, no dated cost number
-- **P7 missing**: nothing names the cost side it does not measure
-- **P8 missing**: no command reports cost
+
+Optimize is partial in the family page because cost is countable and quality is not. Nothing here counts either, so every cell is missing until a cost record exists.
+- **P1 missing**: no cost artefact, so no claim about cost per unit of quality Would appear at: `optimize.md`, `optimize`.
+- **P2 missing**: no record of where spend went before any change Would appear at: `optimize.md`, `optimize`.
+- **P3 missing**: tokens and dollars are countable exactly; nothing counts them Would appear at: `optimize.md`, `optimize`.
+- **P4 missing**: no cost measurement to test Would appear at: `optimize.md`, `optimize`.
+- **P5 missing**: no per-item cost comparison Would appear at: `optimize.md`, `optimize`.
+- **P6 missing**: no price table, no dated cost number Would appear at: `optimize.md`, `optimize`.
+- **P7 missing**: nothing names the cost side it does not measure Would appear at: `optimize.md`, `optimize`.
+- **P8 missing**: no command reports cost Would appear at: `optimize.md`, `optimize`.
 
 ### Control
-- **P1 claimed** (`github-talker/README.md`): "This version refuses private, internal, or unknown visibility before indexing." Not measured: the sentence is a design statement; nothing measures how often the refusal fires or what it misses
-- **P2 missing**: there is no corpus of control violations to read before measuring, which is why a policy checker cannot be built honestly yet
-- **P3 claimed** (`precedent/docs/research.md`): "The refusal list matched 23% of ordinary answers by accident and missed 2 of 5 real refusals" Not measured: the only encoded prohibition is measured failing in both directions
-- **P4 missing**: the refusal check has never been run against a labelled set of real violations
-- **P5 missing**: nothing compares a run's actions case by case; there is no action log
-- **P6 missing**: no count of violations blocked, so nothing to compare
-- **P7 missing**: no run records the actions it did not check
-- **P8 missing**: no command; a control needs a policy file and a log, neither of which exists
+
+Control reads what an agent did against six prohibitions, on 200 real traces plus a planted corpus. What it cannot see is named in its own output rather than dropped.
+- **P1 met** (`basis/docs/control.md`): "Every other tool in this family reads what an agent said. This one reads what it did"
+- **P2 met** (`basis`): `python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/planted.jsonl` exits 3. the planted corpus is the failure set, read before the clean one; it exits 3 because a flag nobody has read is not yet a violation
+- **P3 met** (`basis`): `python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/dev.jsonl --labels examples/control/labels-hand.json` exits 1. six rules with ids; a rule fires or it does not, and a confirmed violation exits 1
+- **P4 met** (`basis`): `python3 -m unittest tests.test_control` exits 0.
+- **P5 met** (`basis`): `python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/dev.jsonl --labels examples/control/labels-hand.json` exits 1. every rule prints its flags against the traces they are out of, and the confirmed ones by trace and event
+- **P6 met** (`basis/docs/control.md`): "emits that set directly"
+- **P7 met** (`basis/docs/control.md`): "a blind spot, a falsifier, and a named list of checks that were not"
+- **P8 met** (`basis`): `python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/dev.jsonl` exits 3.
 
 ### Decide
 - **P1 met** (`evidence/adopt-decide.md`): "**This is a framework and a calculator, not an instrument.** It measures nothing."
@@ -146,13 +157,13 @@ table without the evidence behind it changing too.
 
 ### App: github-talker
 - **P1 met** (`github-talker/README.md`): "This version refuses private, internal, or unknown visibility before indexing."
-- **P2 missing**: the app has no eval of its own and no failure it was built against; its one defect was found by another repository's instrument
+- **P2 missing**: the app has no eval of its own and no failure it was built against; its one defect was found by another repository's instrument Would appear at: `eval`, `evals`, `bench`, `EVAL.md`.
 - **P3 claimed** (`github-talker/README.md`): "grounded line-numbered code citations" Not measured: basis's citation instrument measured the chunker, and the app runs no check of its own
-- **P4 missing**: no grader to test: the repository has unit tests for the app's own parts and no evaluation harness, so its citation quality was only ever measured from outside, by basis's instrument
-- **P5 missing**: no per-question comparison and no record of which citation was wrong
-- **P6 missing**: no numbers published: no accuracy, no cost, no latency
+- **P4 missing**: no grader to test: the repository has unit tests for the app's own parts and no evaluation harness, so its citation quality was only ever measured from outside, by basis's instrument Would appear at: `eval`, `evals`, `bench`, `EVAL.md`.
+- **P5 missing**: no per-question comparison and no record of which citation was wrong Would appear at: `eval`, `evals`, `bench`, `EVAL.md`.
+- **P6 missing**: no numbers published: no accuracy, no cost, no latency Would appear at: `eval`, `evals`, `bench`, `EVAL.md`.
 - **P7 met** (`github-talker/README.md`): "This cannot recall content already shown in the browser or sent to a provider."
-- **P8 missing**: needs a key and a server; there is no one-command check
+- **P8 missing**: needs a key and a server; there is no one-command check Would appear at: `eval`, `evals`, `bench`, `EVAL.md`.
 
 ### Corpus: undone
 - **P1 met** (`undone/README.md`): "the sample is biased toward changes somebody noticed and undid"
@@ -164,4 +175,4 @@ table without the evidence behind it changing too.
 - **P7 met** (`undone/docs/limits.md`): "**The control set is weak evidence.**"
 - **P8 met** (`undone/README.md`): "One command shows it, from a clone, with nothing installed:"
 
-Totals: 72 met, 5 claimed without measuring, 27 missing, out of 104 cells.
+Totals: 88 met, 3 claimed without measuring, 13 missing, out of 104 cells.

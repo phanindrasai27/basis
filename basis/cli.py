@@ -109,7 +109,7 @@ def cmd_principles(a) -> int:
     """The eight principles as a checked grid: every met cell names something that can fail."""
     from . import principles
 
-    grid, results, unverifiable, problems, failed, state = principles.run(
+    grid, results, unverifiable, problems, failed, state, stale = principles.run(
         a.family_root, write=a.write)
     counts = grid.counts()
     if a.json:
@@ -118,13 +118,16 @@ def cmd_principles(a) -> int:
                           "counts": counts,
                           "cells": [{"row": r, "principle": k, "status": s_, "ok": ok,
                                      "detail": d} for r, k, s_, ok, d in results],
-                          "problems": problems, "unverifiable": unverifiable}, indent=1))
+                          "problems": problems, "unverifiable": unverifiable,
+                          "stale": stale}, indent=1))
         return {"holds": 0, "refuted": 1, "incomplete": 3}[state]
     for r, k, status, ok, detail in results:
         if ok is False:
             print(f"  FAIL  {r}/{k}  {detail}")
     for problem in problems:
         print(f"  GRID  {problem}")
+    for stale_cell in stale:
+        print(f"  STALE  {stale_cell}")
     print(f"principles  {counts['met']} met, {counts['claimed']} claimed without measuring, "
           f"{counts['missing']} missing, {sum(counts.values())} cells  ->  {state}")
     for reason in unverifiable:
