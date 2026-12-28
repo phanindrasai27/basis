@@ -80,17 +80,6 @@ $ python3 -m basis.cli cost run.json --artifacts artifacts/ --rederive  # the mo
 dollars can recompute them. The module's own tests run it: an edited record stops reproducing, and
 the difference is what shows the field was not derived from the evidence.
 
-## Reading a record in an older format
-
-`trueline-cost/1` is the only real cost record in this family, and it predates this schema, so
-`basis/cost_adapters.py` carries the translation: `from_trueline(record, prices)`, tested in
-`tests/test_cost_adapters.py`. It is a reference adapter, not how the guard reads a record - the
-emitter is the side that conforms, and this exists so the translation is written down rather than
-living in a scratch file. It copies every provenance instead of inferring one, converts nothing
-across units, and uses only the price row the record names. Its own tests check that a dishonest
-trueline record still fails after the translation, which is the only property that makes an
-adapter safe to trust.
-
 ## What this cannot see
 
 - **Whether the prices were right.** It checks that each row is dated, sourced and used for a run it

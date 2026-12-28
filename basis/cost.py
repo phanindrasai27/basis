@@ -209,6 +209,13 @@ def check(record, artifacts):
                            % (where, quantity.get("value"), artifact, found, path))
             continue
         if in_record:
+            own = "quantities.%s" % quantity_name
+            if in_record == own or in_record.startswith(own + "."):
+                refuse("counted-traceable",
+                       "%s and traces to %r, which is the quantity itself. A number cannot be its "
+                       "own evidence: point at where it was read from, or mark it estimated"
+                       % (where, in_record))
+                continue
             found = _dig(record, in_record)
             if found is None:
                 refuse("counted-traceable", "%s, and the record has nothing at %r"
