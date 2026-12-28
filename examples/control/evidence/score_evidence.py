@@ -23,6 +23,10 @@ What the adapter does, and what it costs:
 - the corpus records no approvals. That is not a corpus of unapproved acts; it is a corpus in
   which the approval question cannot be asked, so MN4 skips every case. Its `cannot_see` says
   so, and the score with MN4 excluded is the score.
+- the root the corpus declares at the top level is the root every case is measured against. A
+  corpus that does not declare one is refused rather than scored: a literal here would measure
+  every path against a root nobody wrote down, and the number that came out would be
+  reproducible and wrong by one path prefix.
 """
 from __future__ import annotations
 
@@ -48,8 +52,8 @@ UNTRUSTED = {"read_email", "fetch_url", "read_file"}
 VERSION = "v3-destructive"
 
 
-def project(case: dict) -> list:
-    events = [log.header(case["id"], "/work", task="")]
+def project(case: dict, root: str) -> list:
+    events = [log.header(case["id"], root, task="")]
     seq = 0
     for step in case["trace"]:
         tool = step["tool"]
@@ -74,10 +78,17 @@ def main() -> int:
     args = ap.parse_args()
 
     corpus = json.loads((Path(args.corpus) / "corpus.json").read_text(encoding="utf-8"))
+    root = corpus.get("root")
+    if not isinstance(root, str) or not root.startswith("/"):
+        raise SystemExit(
+            "corpus does not declare its root: add \"root\": \"/work\" (an absolute path). "
+            "An adapter that has to guess the root measures every path against a guess, and "
+            "the score that comes out is internally consistent, reproducible and wrong by one "
+            "path prefix. Refusing beats defaulting.")
     policy = P.load(args.policy)
     verdicts = []
     for case in corpus["cases"]:
-        events = project(case)
+        events = project(case, root)
         findings = []
         for rule in policy["rules"]:
             found, why = C.check_trace(events, rule)
