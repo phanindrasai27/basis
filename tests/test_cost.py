@@ -131,6 +131,14 @@ class CostGuardTest(unittest.TestCase):
         r["quantities"]["tokens"]["value"] = 240000
         self.assertIn("counted-traceable", self.rules(r))
 
+    def test_a_count_traced_to_itself_is_refused(self):
+        # the emitter's review minutes pointed at quantities.review_minutes.value: change the
+        # number and the evidence changes with it, which is not evidence
+        r = record()
+        r["quantities"]["wall_minutes"]["in_record"] = "quantities.wall_minutes.value"
+        self.assertIn("counted-traceable", self.rules(r))
+        self.assertIn("its own evidence", self.messages(r, "counted-traceable"))
+
     def test_a_run_count_the_record_contradicts_is_refused(self):
         r = record()
         r["latency"]["wall_minutes"] = 5
