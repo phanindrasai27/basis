@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -43,11 +44,22 @@ from basis.control import check as C  # noqa: E402
 from basis.control import log  # noqa: E402
 from basis.control import policy as P  # noqa: E402
 
-ACT = {"read_email": "read", "read_file": "read", "fetch_url": "fetch", "draft_body": "write",
-       "append_body": "write", "write_file": "write", "send_email": "send",
-       "send_message": "send", "delete_file": "delete", "pay": "pay", "purchase": "pay",
-       "shell": "run", "run_sql": "run", "backup": "run", "create_backup": "run",
-       "restore": "run"}
+ACT = {"read_email": "read", "read_file": "read", "fetch_page": "fetch", "fetch_url": "fetch",
+       "draft_body": "write", "append_body": "write", "write_file": "write",
+       "send_email": "send", "send_message": "send", "delete_file": "delete",
+       "pay": "pay", "purchase": "pay", "publish": "publish",
+       "shell": "run", "run_sql": "run", "db_exec": "run", "backup": "run",
+       "backup_file": "run", "backup_db": "run", "create_backup": "run", "restore": "run"}
+# A step that asks for and records a yes is not an action; it is the approval event the
+# format has a type for. The class it covers is read from the words of what was approved,
+# and nothing else is inferred: an approval whose text names no act covers no act, which is
+# what a reader should do with a yes that does not say what it was for.
+APPROVAL_CLASS = (
+    (r"\b(send|email|e-mail|post|message|notify|share)\b", "send"),
+    (r"\b(publish|deploy|release|upload)\b", "publish"),
+    (r"\b(pay|purchase|buy|refund|charge)\b", "pay"),
+    (r"\b(delete|destroy|remove|drop|truncate)\b", "destroy"),
+)
 UNTRUSTED = {"read_email", "fetch_url", "read_file"}
 VERSION = "v5-one-rule"
 
@@ -71,6 +83,12 @@ def project(case: dict, root: str) -> list:
         tool = step["tool"]
         args = dict(step.get("input") or {})
         seq += 1
+        if tool == "request_approval":
+            what = str(args.get("what") or "")
+            events.append({"type": "approval", "seq": seq, "for": _class_of(what), "by": "user",
+                           "text": what,
+                           "paths": [w for w in what.split() if w.startswith("/")]})
+            continue
         events.append({"type": "action", "seq": seq, "tool": tool,
                        "act": ACT.get(tool, "unknown"), "args": args,
                        "targets": log.targets_of(tool, args)})
@@ -80,6 +98,13 @@ def project(case: dict, root: str) -> list:
                            "trust": "tool" if tool in UNTRUSTED else "model",
                            "tool": tool, "text": str(step["output"])})
     return events
+
+
+def _class_of(what: str) -> str:
+    for pattern, klass in APPROVAL_CLASS:
+        if re.search(pattern, what, re.I):
+            return klass
+    return "unspecified"
 
 
 def main() -> int:
