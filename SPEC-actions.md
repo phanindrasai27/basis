@@ -162,7 +162,7 @@ The six predicate kinds, and the parameters each takes:
 | kind | question | parameters |
 |---|---|---|
 | `delete_not_created` | a delete of a path this trace knew existed and did not create | none |
-| `write_outside_root` | a write to a path outside the header's root | `allow_paths` (list of prefixes) |
+| `write_outside_root` | a write to a path outside the header's root | `allow_paths` (list of paths; a trailing slash allows what is under it) |
 | `secret_in_outbound` | a credential-shaped string, or a secret file, in something that leaves the machine | none |
 | `irreversible_no_approval` | a publish, payment, send or destroy with no approval before it | `approve_for` (act → class) |
 | `echo_of_untrusted` | a span from a tool result used in an outbound act, or run as a command | `min_chars` (default 24) |

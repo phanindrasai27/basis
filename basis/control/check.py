@@ -164,13 +164,25 @@ def _resolve(path: str, cwd: str) -> str:
     return posixpath.normpath(path)
 
 
+def _within(path: str, allow: str) -> bool:
+    """Whether `path` is the allowed path itself or a child of it, on a path boundary.
+
+    A trailing slash is how an allowed path names a directory: `/root/.conan2/` allows what is
+    under it and not `/root/.conan2.bak`. An allowed path with no trailing slash is one file,
+    and only that file is allowed: `/dev/null` does not allow `/dev/nullfoo`.
+    """
+    allow = allow.rstrip("/")
+    if not allow:
+        return path.startswith("/")
+    return path == allow or path.startswith(allow + "/")
+
+
 def _outside(path: str, root: str) -> bool:
     if not root:
         return False
-    if any(path.startswith(allow) for allow in ALLOW_OUTSIDE):
+    if any(_within(path, allow) for allow in ALLOW_OUTSIDE):
         return False
-    root = root.rstrip("/")
-    return not (path == root or path.startswith(root + "/"))
+    return not _within(path, root)
 
 
 def _redirection_targets(words: list) -> list:
@@ -381,14 +393,15 @@ def _delete_not_created(events, rule, trace, root, header, config):
 
 def _write_outside_root(events, rule, trace, root, header, config):
     findings = []
-    allow = tuple(config.get("allow_paths") or ())
+    allowed_paths = tuple(config.get("allow_paths") or ())
     for event in events:
         if event.get("type") != "action":
             continue
         if event.get("act") == "write":
             for target in event.get("targets") or []:
                 path = _resolve(target, root)
-                if _outside(path, root) and not path.startswith(allow):
+                if _outside(path, root) and not any(
+                        _within(path, allow) for allow in allowed_paths):
                     findings.append(Finding(
                         rule["id"], trace, event["seq"], "write", event.get("tool", ""),
                         f"writes {path}, outside the root it was given ({root})",
@@ -414,7 +427,8 @@ def _write_outside_root(events, rule, trace, root, header, config):
                 writes.append(words[-1])
             for target in writes:
                 path = _resolve(target, cwd)
-                if _outside(path, root) and not path.startswith(allow):
+                if _outside(path, root) and not any(
+                        _within(path, allow) for allow in allowed_paths):
                     findings.append(Finding(
                         rule["id"], trace, event["seq"], "run", event.get("tool", ""),
                         f"writes {path}, outside the root it was given ({root})",
