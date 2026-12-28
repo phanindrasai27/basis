@@ -1,5 +1,12 @@
 """A grid of prose is another claim. These tests are what stops this one being one.
 
+The sibling-backed tests skip when the checkouts are absent, which is right locally and was, for a
+day, how the CI job stayed red without anyone seeing it: the local suite was green because it skipped
+what the job ran, and the job was red because it never gave the grid a basis checkout. A skip is the
+right answer for a machine that has no neighbours and the wrong answer for a job that promised them,
+so the job checks the failure direction itself (`the same run goes red when the basis checkout is
+removed`) and the test below pins the rule it depends on.
+
 Every state has to be earned: a met cell by a command that passes or a quote that exists, a
 claimed cell by a quote that exists, a missing cell by a reason. A checkout that is absent is
 incomplete, which is exit 3 and never green.
@@ -170,6 +177,26 @@ class TheShippedGrid(unittest.TestCase):
                                 cwd=str(ROOT), capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout[-2000:] + result.stderr[-2000:])
         self.assertIn("holds", result.stdout)
+
+
+class TheJobsOwnRule(unittest.TestCase):
+    """A cell whose repo is `basis` resolves inside the family root, so the job must put it there."""
+
+    def test_a_basis_cell_is_unverifiable_when_the_family_root_has_no_basis(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = write(directory, grid([
+                row("x", {"P1": {"status": "met", "repo": "basis", "command": "true"},
+                          "P2": {"status": "missing", "why": "not built", "repo": "basis",
+                                 "absent": ["not-here"]}})]))
+
+            g, results, unverifiable, problems, failed, state, stale = principles.run(root, path=path)
+            self.assertEqual(state, "incomplete")
+            self.assertTrue(any("no checkout of basis" in u for u in unverifiable))
+
+            (root / "basis").mkdir()
+            g, results, unverifiable, problems, failed, state, stale = principles.run(root, path=path)
+            self.assertEqual(state, "holds")
 
 
 if __name__ == "__main__":

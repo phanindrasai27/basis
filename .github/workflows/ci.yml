@@ -60,6 +60,14 @@ jobs:
           python-version: "3.12"
       - name: the sibling checkouts the grid reads
         run: |
+          # The grid resolves every cell whose repo is basis as family_root/basis, so it needs a
+          # basis checkout beside the siblings as well. Without it those cells are unverifiable,
+          # the run exits 3, and the job was red on every commit since it was written for a reason
+          # that was not a defect in the grid.
+          #
+          # git archive, not git clone: the grid must check the commit under test, not main.
+          mkdir -p .family/basis
+          git archive HEAD | tar -x -C .family/basis
           # Absent siblings are incomplete, not a failure: the unit tests skip and name them.
           # This job is where they are present, so the grid is checked against the real thing.
           for repo in precedent trueline undone two-answers evidence github-talker; do
@@ -67,5 +75,21 @@ jobs:
           done
       - name: the grid holds against the current siblings
         run: python -m basis.cli principles --family-root .family
+      - name: the same run goes red when the basis checkout is removed
+        run: |
+          # The harder half of the fix. A job that is green for a reason nobody tested is no better
+          # than one that is red for a reason nobody reads, so the failure direction is checked here
+          # rather than assumed: remove basis, require exit 3, restore.
+          set +e
+          mv .family/basis .family/basis.off
+          python -m basis.cli principles --family-root .family
+          code=$?
+          mv .family/basis.off .family/basis
+          set -e
+          if [ "$code" -ne 3 ]; then
+            echo "without a basis checkout the grid exited $code, expected 3 (incomplete)"
+            exit 1
+          fi
+          echo "without a basis checkout the grid exits 3, which is incomplete and never green"
       - name: the sibling-backed tests, run rather than skipped
         run: python -m unittest tests.test_principles -v
