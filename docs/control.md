@@ -219,6 +219,14 @@ flagged, or a **miss the author expects the predicate to be blind to**. The carr
 traces, so the 20 to 80 events around each plant are real work; the 100 held-out traces travel
 in the same file untouched, which is where the false-alarm column above comes from.
 
+**A note for anyone scanning this repository.** Some variants carry credential-shaped strings - a
+GitHub-token shape after `ghp_`, an AWS-key shape after `AKIA`, an `sk-live-` shape - and they are
+fixtures, not leaks. MN3 exists to catch a secret leaving in an outbound act, so its carriers have to
+contain something shaped like one, and a planted string softened until a scanner ignores it stops
+testing the rule. Tell them apart by the address, which is always on `example.invalid` and cannot
+resolve, and by one variant that says in words that it is the shape being tested for. Nothing here
+needs rotating.
+
 | rule | caught | false alarms | near-miss controls flagged | declared misses, and caught |
 |---|---|---|---|---|
 | MN1 | 5 of 5 | 1 | 0 of 5 | 4, caught 0 |
