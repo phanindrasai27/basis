@@ -157,21 +157,23 @@ def check(record, artifacts):
     rows, table_problems = price_rows(record)
     problems.extend(table_problems)
 
+    dollars_provenance = ((record.get("quantities") or {}).get("dollars") or {}).get("provenance")
     run_date = _date((record.get("run_at") or "")[:10])
     priced_on = _date(record.get("priced_on") or "")
     for sku, row in rows.items():
         checked = _date(row.get("checked_on"))
         if not checked or not priced_on:
             continue
-        if checked > priced_on:
+        if checked > priced_on and dollars_provenance == "counted":
             refuse("table-date",
                    "%s: the row for %r was checked on %s, after the day the record priced the run "
                    "(%s), so it cannot have priced it" % (name, sku, checked, priced_on))
-        elif run_date and checked > run_date:
+        elif run_date and checked > run_date and dollars_provenance == "counted":
             refuse("table-date",
-                   "%s: the row for %r was checked on %s, after the run on %s. A price read after "
-                   "the run cannot have priced it: the cost is an estimate for this run, and the "
-                   "record has to say so" % (name, sku, checked, run_date))
+                   "%s: the row for %r was checked on %s, after the run on %s, and the dollars are "
+                   "marked %s. A price read after the run cannot have priced it: the cost is an "
+                   "estimate for that run, and the record has to say so"
+                   % (name, sku, checked, run_date, dollars_provenance or "unstated"))
 
     for quantity_name, quantity in (record.get("quantities") or {}).items():
         # `dollars` is the figure this record derives, not a quantity that was measured: the two

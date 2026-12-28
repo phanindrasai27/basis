@@ -58,7 +58,7 @@ claim about a provider and needs a usage log or an invoice.
 
 | rule | refuses |
 |---|---|
-| `table-date` | a row with no `checked_on`, a row with no `source`, a record with no `priced_on`, a row checked after the day the record priced the run, and a row checked after the run itself. A price read after the run cannot have priced it: the cost is an estimate for that run, and the record has to say so. |
+| `table-date` | a row with no `checked_on`, a row with no `source`, and a record with no `priced_on`. The two date-order refusals, a row checked after the day the record priced the run and a row checked after the run itself, apply to money the record claims as counted: a price read after the run cannot have priced it, so the cost is an estimate for that run and the record has to say so. When it says so, the estimate is the flag and the row is accepted; refusing it would refuse the record for being honest, and trueline's mirror rule now does exactly this. |
 | `counted-traceable` | a counted quantity that does not say what it is about, a `world` quantity traced to the record, a `run` quantity traced to nothing, and any counted number the evidence contradicts. |
 | `cost-provenance` | dollars counted over an estimated or unmeasured quantity, dollars marked not measured when the quantities behind them produce a figure, and a not-measured dollar with no reason. |
 | `ratio-provenance` | a ratio that does not name its inputs, and a ratio marked counted over a side that is not. |

@@ -76,6 +76,38 @@ class CostGuardTest(unittest.TestCase):
         self.assertIn("table-date", self.rules(r))
         self.assertIn("after the run", self.messages(r, "table-date"))
 
+    def test_a_row_checked_after_the_run_holds_when_the_dollars_say_estimated(self):
+        # trueline's own mirror rule: a price row read after the run makes the dollars an estimate
+        # for that run, with the reason kept. The guard asked for that, so it has to accept it.
+        r = record()
+        r["price_table"]["rows"][0]["checked_on"] = "2026-12-28"
+        r["priced_on"] = "2026-12-28"
+        r["quantities"]["wall_minutes"]["provenance"] = "estimated"
+        r["quantities"]["wall_minutes"]["why"] = "timed by a person"
+        r["quantities"]["dollars"] = {"value": 0.318, "provenance": "estimated",
+                                      "why": "the price row was read after the run"}
+        r["ratios"]["per_dollar"]["provenance"] = "estimated"
+        self.assertEqual(cost.check(r, ARTIFACTS), [])
+
+    def test_a_row_checked_after_the_pricing_day_holds_when_the_dollars_say_estimated(self):
+        # the record priced the run by the run's own day and read the row later, which it says:
+        # the estimate is the flag, and refusing it would refuse the record for being honest
+        r = record()
+        r["price_table"]["rows"][0]["checked_on"] = "2026-12-28"
+        r["quantities"]["wall_minutes"]["provenance"] = "estimated"
+        r["quantities"]["wall_minutes"]["why"] = "timed by a person"
+        r["quantities"]["dollars"] = {"value": 0.318, "provenance": "estimated",
+                                      "why": "the price row was read after the run"}
+        r["ratios"]["per_dollar"]["provenance"] = "estimated"
+        self.assertEqual(cost.check(r, ARTIFACTS), [])
+
+    def test_a_row_checked_after_the_run_and_counted_dollars_are_refused(self):
+        r = record()
+        r["price_table"]["rows"][0]["checked_on"] = "2026-12-28"
+        r["priced_on"] = "2026-12-28"
+        self.assertIn("table-date", self.rules(r))
+        self.assertIn("marked counted", self.messages(r, "table-date"))
+
     def test_a_row_checked_after_the_pricing_day_is_refused(self):
         r = record()
         r["price_table"]["rows"][0]["checked_on"] = "2026-12-19"
