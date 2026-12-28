@@ -676,15 +676,11 @@
           "quote": "This version refuses private, internal, or unknown visibility before indexing."
         },
         "P2": {
-          "status": "missing",
-          "why": "the app has no eval of its own and no failure it was built against; its one defect was found by another repository's instrument",
+          "status": "claimed",
           "repo": "github-talker",
-          "absent": [
-            "eval",
-            "evals",
-            "bench",
-            "EVAL.md"
-          ]
+          "source": "eval/RESULTS.md",
+          "quote": "The four wrong citations are the four ways the app's own grounding claim fails in practice",
+          "why_unmeasured": "the four failure modes are the ways the claim can fail, written from the claim; the one observed defect in this app - basis's citation instrument measuring the chunker - is not reproduced here as a fixture, so the eval was not designed against a failure anybody saw"
         },
         "P3": {
           "status": "claimed",
@@ -694,37 +690,31 @@
           "why_unmeasured": "basis's citation instrument measured the chunker, and the app runs no check of its own"
         },
         "P4": {
-          "status": "missing",
-          "why": "no grader to test: the repository has unit tests for the app's own parts and no evaluation harness, so its citation quality was only ever measured from outside, by basis's instrument",
+          "status": "met",
           "repo": "github-talker",
-          "absent": [
-            "eval",
-            "evals",
-            "bench",
-            "EVAL.md"
-          ]
+          "source": "tests/eval-cite.test.mjs",
+          "command": "node --test tests/eval-cite.test.mjs",
+          "expect_exit": 0,
+          "expect_text": "pass 7",
+          "note": "seven tests, one per way a citation can be wrong, including a path that tries to leave the checkout; the eval exits 3 when a fixture expectation is flipped, checked by hand before the commit. the fixture is nine answers with nine citations, four of them wrong by construction, so this measures the checker and not the app's answer quality; no rate is printed over four"
         },
         "P5": {
-          "status": "missing",
-          "why": "no per-question comparison and no record of which citation was wrong",
+          "status": "met",
           "repo": "github-talker",
-          "absent": [
-            "eval",
-            "evals",
-            "bench",
-            "EVAL.md"
-          ]
+          "source": "eval/cite.mjs",
+          "command": "node eval/cite.mjs --json",
+          "expect_exit": 0,
+          "expect_text": "case_by_case",
+          "note": "every citation is reported per answer with its file, its line range, the expected verdict, the actual verdict and the reason it failed, so what flipped is named rather than counted. the fixture is nine answers with nine citations, four of them wrong by construction, so this measures the checker and not the app's answer quality; no rate is printed over four"
         },
         "P6": {
-          "status": "missing",
-          "why": "no numbers published: no accuracy, no cost, no latency",
+          "status": "met",
           "repo": "github-talker",
-          "absent": [
-            "eval",
-            "evals",
-            "bench",
-            "EVAL.md"
-          ]
+          "source": "eval/RESULTS.md",
+          "command": "node eval/cite.mjs",
+          "expect_exit": 0,
+          "expect_text": "catches:",
+          "note": "eval/RESULTS.md publishes accuracy (4 of 4 wrong citations rejected, 0 of 5 right ones rejected), cost (0 calls, $0) and latency (0.5 ms for 9 answers) with the command that reproduces them and the three things it does not check. the fixture is nine answers with nine citations, four of them wrong by construction, so this measures the checker and not the app's answer quality; no rate is printed over four"
         },
         "P7": {
           "status": "met",
@@ -733,15 +723,13 @@
           "quote": "This cannot recall content already shown in the browser or sent to a provider."
         },
         "P8": {
-          "status": "missing",
-          "why": "needs a key and a server; there is no one-command check",
+          "status": "met",
           "repo": "github-talker",
-          "absent": [
-            "eval",
-            "evals",
-            "bench",
-            "EVAL.md"
-          ]
+          "source": "eval/cite.mjs",
+          "command": "node eval/cite.mjs",
+          "expect_exit": 0,
+          "expect_text": "every citation behaved as the fixture says",
+          "note": "one command, no key, no network, no server: it reads the checkout. It exits 3 naming the answer when a citation does not behave as the fixture says, and the CI job runs it beside the tests. the fixture is nine answers with nine citations, four of them wrong by construction, so this measures the checker and not the app's answer quality; no rate is printed over four"
         }
       }
     },

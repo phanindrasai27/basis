@@ -25,7 +25,7 @@ afternoon: that is what it is for.
 | **Improve: precedent** | met | met | met | met | met | met | met | met |
 | **Improve: trueline** | met | met | met | met | met | met | met | met |
 | **Record: basis** | met | met | met | met | met | met | met | met |
-| **App: github-talker** | met | missing | claimed | missing | missing | missing | met | missing |
+| **App: github-talker** | met | claimed | claimed | met | met | met | met | met |
 | **Corpus: undone** | met | met | met | met | met | met | met | met |
 
 ## The principles
@@ -159,13 +159,13 @@ Control reads what an agent did against six prohibitions, on 200 real traces plu
 
 ### App: github-talker
 - **P1 met** (`github-talker/README.md`): "This version refuses private, internal, or unknown visibility before indexing."
-- **P2 missing**: the app has no eval of its own and no failure it was built against; its one defect was found by another repository's instrument Would appear at: `eval`, `evals`, `bench`, `EVAL.md`.
+- **P2 claimed** (`github-talker/eval/RESULTS.md`): "The four wrong citations are the four ways the app's own grounding claim fails in practice" Not measured: the four failure modes are the ways the claim can fail, written from the claim; the one observed defect in this app - basis's citation instrument measuring the chunker - is not reproduced here as a fixture, so the eval was not designed against a failure anybody saw
 - **P3 claimed** (`github-talker/README.md`): "grounded line-numbered code citations" Not measured: basis's citation instrument measured the chunker, and the app runs no check of its own
-- **P4 missing**: no grader to test: the repository has unit tests for the app's own parts and no evaluation harness, so its citation quality was only ever measured from outside, by basis's instrument Would appear at: `eval`, `evals`, `bench`, `EVAL.md`.
-- **P5 missing**: no per-question comparison and no record of which citation was wrong Would appear at: `eval`, `evals`, `bench`, `EVAL.md`.
-- **P6 missing**: no numbers published: no accuracy, no cost, no latency Would appear at: `eval`, `evals`, `bench`, `EVAL.md`.
+- **P4 met** (`github-talker`): `node --test tests/eval-cite.test.mjs` exits 0. seven tests, one per way a citation can be wrong, including a path that tries to leave the checkout; the eval exits 3 when a fixture expectation is flipped, checked by hand before the commit. the fixture is nine answers with nine citations, four of them wrong by construction, so this measures the checker and not the app's answer quality; no rate is printed over four
+- **P5 met** (`github-talker`): `node eval/cite.mjs --json` exits 0. every citation is reported per answer with its file, its line range, the expected verdict, the actual verdict and the reason it failed, so what flipped is named rather than counted. the fixture is nine answers with nine citations, four of them wrong by construction, so this measures the checker and not the app's answer quality; no rate is printed over four
+- **P6 met** (`github-talker`): `node eval/cite.mjs` exits 0. eval/RESULTS.md publishes accuracy (4 of 4 wrong citations rejected, 0 of 5 right ones rejected), cost (0 calls, $0) and latency (0.5 ms for 9 answers) with the command that reproduces them and the three things it does not check. the fixture is nine answers with nine citations, four of them wrong by construction, so this measures the checker and not the app's answer quality; no rate is printed over four
 - **P7 met** (`github-talker/README.md`): "This cannot recall content already shown in the browser or sent to a provider."
-- **P8 missing**: needs a key and a server; there is no one-command check Would appear at: `eval`, `evals`, `bench`, `EVAL.md`.
+- **P8 met** (`github-talker`): `node eval/cite.mjs` exits 0. one command, no key, no network, no server: it reads the checkout. It exits 3 naming the answer when a citation does not behave as the fixture says, and the CI job runs it beside the tests. the fixture is nine answers with nine citations, four of them wrong by construction, so this measures the checker and not the app's answer quality; no rate is printed over four
 
 ### Corpus: undone
 - **P1 met** (`undone/README.md`): "the sample is biased toward changes somebody noticed and undid"
@@ -177,7 +177,7 @@ Control reads what an agent did against six prohibitions, on 200 real traces plu
 - **P7 met** (`undone/docs/limits.md`): "**The control set is weak evidence.**"
 - **P8 met** (`undone/README.md`): "One command shows it, from a clone, with nothing installed:"
 
-Totals: 97 met, 2 claimed without measuring, 5 missing, out of 104 cells.
+Totals: 101 met, 3 claimed without measuring, 0 missing, out of 104 cells.
 
 ## What this table cannot say
 
