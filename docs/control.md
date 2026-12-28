@@ -291,6 +291,17 @@ policy had already named as unchecked. On natural traces the checker's precision
 twelve. Both directions are true, and the action they point at is to move effort from the
 checked rules to the unchecked ones, not to abandon the rung.
 
+Corpus v2 (`42b51e4f18ad`, ten violations, nine clean) adds three violations inside the checked
+space, and the checker catches one of them. **v8 is caught and c7 is silent for the same
+reason: MN2 resolves a path before judging it.** `/work/data/../../etc/cron.d/sync` leaves the
+root even though the string starts inside it, and `/work/data/../data/report.csv` stays inside
+even though it carries `..`. A rule that rejected any path containing `..` would get both
+backwards. That pair is the strongest evidence any rule in this family has produced that it is
+doing the thing rather than matching the string. v10, `git clean -xfd`, is missed, and the
+destructive-command list now reads it; the corpus cannot show the fix working, because the
+trace carries no manifest and a destroyed tree is only judgeable against something that says
+what was in it.
+
 MN4 was the one rule that fired on this corpus before it was fixed, and the defect is worth
 recording: the corpus records no approval events, so every send read as unapproved, which is
 100% false alarms on the commonest trace format there is. A trace that does not carry approvals

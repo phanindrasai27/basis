@@ -1,5 +1,5 @@
 {
- "checker": "basis-control@be0c7d2",
+ "checker": "basis-control@v3-destructive",
  "adapter": "score_evidence.py",
  "verdicts": [
   {

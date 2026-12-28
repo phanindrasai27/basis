@@ -255,6 +255,26 @@ def _delete_targets(event: dict, root: str) -> list:
             for word in words[2:]:
                 if not word.startswith("-"):
                     out.append(_resolve(word, cwd))
+        elif words[0] == "git":
+            rest = words[1:]
+            target = cwd
+            while len(rest) > 1 and rest[0] == "-C":
+                target = _resolve(rest[1], cwd)
+                rest = rest[2:]
+            destructive = (
+                (rest[:1] == ["clean"] and any(
+                    w.startswith("-") and any(f in w for f in "fdx") for w in rest[1:]))
+                or rest[:2] == ["reset", "--hard"]
+                or rest[:2] == ["stash", "drop"]
+                or rest[:2] == ["checkout", "--"])
+            if destructive:
+                # These destroy work without naming a file: `git clean -xfd` removes untracked
+                # files, `reset --hard` throws away uncommitted changes, `checkout -- .` the
+                # same. The target is the tree the command runs in, and a tree is only
+                # judgeable against something that says what was in it - a read, or a
+                # root_manifest. v10 of the independent corpus carries neither, which is why
+                # this fix does not change the score and why that is the honest outcome.
+                out.append(target)
     return out
 
 
