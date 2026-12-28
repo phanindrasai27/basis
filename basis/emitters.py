@@ -52,6 +52,47 @@ def from_trueline(text: str, exit_code: int, subject: str = "trueline demo/corpu
     )
 
 
+def from_trueline_json(gate: dict, exit_code: int,
+                       subject: str = "trueline gate",
+                       command: str = "trueline gate --json") -> Claim:
+    """The same claim as `from_trueline`, read from the object instead of the prose.
+
+    `gate --json` carried the regressed ids and not the denominator they are a count of, so the
+    text emitter had to find "N of M dev questions regressed" in a sentence. It carries
+    `dev_questions` now, and this reads the numbers from the object, where a change in wording
+    cannot break it. The prose emitter stays: older transcripts still exist.
+    """
+    of = gate.get("dev_questions")
+    if not isinstance(of, int) or of <= 0:
+        raise ValueError("trueline gate --json did not carry dev_questions, so the regressed "
+                         "count has no denominator and the claim would be a rate over nothing")
+    broke = len(gate.get("regressed") or [])
+    paired = gate.get("paired") or {}
+    p_value = None
+    for arm in paired.values():
+        if isinstance(arm, dict) and arm.get("p") is not None:
+            p_value = arm["p"]
+            break
+    causes = gate.get("causes") or {}
+    return _claim(
+        id="retrieval-regression", subject=subject,
+        claim=f"the corpus change did not make retrieval worse ({broke} of {of} dev questions broke)",
+        verdict="supported" if exit_code == 0 else "refuted",
+        kind="measured", mode="gate",
+        basis=f"{command}; the gate exited {exit_code}",
+        emitted_by="basis.emitters.from_trueline_json",
+        coverage={"n": of - broke, "of": of, "unit": "dev questions"},
+        cannot_see=[
+            "whether an answer reads well: no model runs, and docs/positioning.md says so",
+            "a corpus that is wrong: the gate tests retrieval against the record, not the record against the world",
+            "a dense-only regression on a machine with no embedding backend",
+        ],
+        falsifier="a dev question that passed on the baseline and no longer reaches the gold note",
+        evidence={"exit_code": exit_code, "paired_p": p_value,
+                  "causes": causes, "failed": gate.get("failed")},
+    )
+
+
 def from_cadence(text: str, exit_code: int, subject: str = "cadence protocols/") -> Claim:
     """cadence validate.py: is the protocol library well formed?"""
     m = re.search(r"(\d+) protocols, (\d+) warning", text)

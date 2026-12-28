@@ -57,6 +57,31 @@ def cmd_truncation(a) -> int:
     return record.EXIT_OF[claim.verdict]
 
 
+def cmd_instruments(a) -> int:
+    """The page, its manifest, and the tools the manifest names: one answer, the record's codes."""
+    from . import instruments_page
+
+    manifest_path = Path(a.manifest) if a.manifest else None
+    result = instruments_page.run(a.family_root, manifest_path, a.markdown)
+    manifest = instruments_page.load_manifest(
+        manifest_path or instruments_page.ROOT / "docs" / "instruments.json")
+    if a.json:
+        print(json.dumps({"state": result.state, "exit": result.exit_code,
+                          "rows": len(manifest["tools"]), "checked": result.checked,
+                          "unverifiable": result.unverifiable, "reasons": result.reasons,
+                          "lines": [line.strip() for line in result.lines]}, indent=1))
+        return result.exit_code
+    print("instruments check  docs/instruments.md against docs/instruments.json")
+    for line in result.lines:
+        print(line)
+    print()
+    print(f"  {len(manifest['tools'])} row(s), {result.checked} declaration(s) read, "
+          f"{result.unverifiable} unverifiable  ->  {result.state}")
+    for reason in result.reasons:
+        print(f"  {reason}")
+    return result.exit_code
+
+
 def cmd_read(a) -> int:
     claims, not_attempted = record.load(a.claims)
     summary = record.read(claims, not_attempted)
@@ -113,6 +138,15 @@ def main(argv=None) -> int:
     t.add_argument("--subject", default="corpus")
     t.add_argument("--json", action="store_true")
     t.set_defaults(fn=cmd_truncation)
+
+    i = sub.add_parser("instruments",
+                       help="check docs/instruments.md against its manifest and the tools it describes")
+    i.add_argument("--family-root", default=None,
+                   help="directory holding the sibling checkouts (default: the repo's parent)")
+    i.add_argument("--manifest", default=None)
+    i.add_argument("--markdown", default=None)
+    i.add_argument("--json", action="store_true")
+    i.set_defaults(fn=cmd_instruments)
 
     r = sub.add_parser("read", help="read a set of claims as one answer")
     r.add_argument("claims")

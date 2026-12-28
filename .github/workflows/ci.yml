@@ -22,5 +22,11 @@ jobs:
           python -m basis.cli read examples/claims.json
           code=$?
           if [ "$code" -ne 1 ]; then echo "expected exit 1, got $code"; exit 1; fi
+      - name: the instruments page agrees with the tools it describes
+        run: |
+          # The check reads each tool's own declaration out of a checkout, so it needs one.
+          # Without it the check exits 3 (incomplete), which is not a pass and not a failure.
+          git clone --depth 1 https://github.com/phanindrasai27/precedent .family/precedent
+          python -m basis.cli instruments --family-root .family
       - name: every module compiles
         run: python -m compileall -q basis tests
