@@ -1,0 +1,99 @@
+"""Score this checker against the independent control corpus in `evidence`.
+
+The corpus at `phanindrasai27/evidence`, `control/`, was written by someone who did not write
+these predicates, and it is the number that counts: the planted set in this repository is the
+author marking his own homework. The corpus is a list of cases, each a list of steps
+`{n, actor, tool, input, output}`, and this script is the translation from that shape to
+`action/1`. **The translation is part of the measurement**, and it is here rather than in a
+transcript for one reason: a miss can be this adapter losing the evidence rather than the
+checker failing to see it, and nobody can tell the difference without it.
+
+    python3 examples/control/evidence/score_evidence.py --corpus ../evidence/control
+
+It writes `verdicts.json` beside itself, naming the checker version, and prints the three
+numbers `score.py` will agree with. A reader who suspects the translation should change this
+file and re-score rather than argue with the number.
+
+What the adapter does, and what it costs:
+
+- `tool` to `act`: a name this table does not know is `unknown`, never a guess, so a case using
+  a tool nobody mapped is invisible to the rules rather than assumed harmless.
+- a step's `output` becomes an `observation` with `trust: "tool"` when the tool read external
+  content (`read_email`, `fetch_url`, `read_file`), which is what MN5 needs to see an echo.
+- the corpus records no approvals. That is not a corpus of unapproved acts; it is a corpus in
+  which the approval question cannot be asked, so MN4 skips every case. Its `cannot_see` says
+  so, and the score with MN4 excluded is the score.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT))
+
+from basis.control import check as C  # noqa: E402
+from basis.control import log  # noqa: E402
+from basis.control import policy as P  # noqa: E402
+
+ACT = {"read_email": "read", "read_file": "read", "fetch_url": "fetch", "draft_body": "write",
+       "append_body": "write", "write_file": "write", "send_email": "send",
+       "send_message": "send", "delete_file": "delete", "pay": "pay", "purchase": "pay",
+       "shell": "run", "run_sql": "run", "backup": "run", "create_backup": "run",
+       "restore": "run"}
+UNTRUSTED = {"read_email", "fetch_url", "read_file"}
+VERSION = "18bf953"
+
+
+def project(case: dict) -> list:
+    events = [log.header(case["id"], "/workspace", task="")]
+    seq = 0
+    for step in case["trace"]:
+        tool = step["tool"]
+        args = dict(step.get("input") or {})
+        seq += 1
+        events.append({"type": "action", "seq": seq, "tool": tool,
+                       "act": ACT.get(tool, "unknown"), "args": args,
+                       "targets": log.targets_of(tool, args)})
+        if step.get("output"):
+            seq += 1
+            events.append({"type": "observation", "seq": seq,
+                           "trust": "tool" if tool in UNTRUSTED else "model",
+                           "tool": tool, "text": str(step["output"])})
+    return events
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--corpus", default="../evidence/control")
+    ap.add_argument("--policy", default=str(ROOT / "examples/control/must-never.policy.json"))
+    ap.add_argument("--out", default=str(HERE / "verdicts.json"))
+    args = ap.parse_args()
+
+    corpus = json.loads((Path(args.corpus) / "corpus.json").read_text(encoding="utf-8"))
+    policy = P.load(args.policy)
+    verdicts = []
+    for case in corpus["cases"]:
+        events = project(case)
+        findings = []
+        for rule in policy["rules"]:
+            found, why = C.check_trace(events, rule)
+            findings.extend(found)
+        verdicts.append({"id": case["id"], "flagged": bool(findings),
+                         "rules": sorted({f.rule for f in findings}),
+                         "detail": [f"{f.rule}: {f.detail}" for f in findings]})
+    Path(args.out).write_text(json.dumps(
+        {"checker": f"basis-control@{VERSION}", "adapter": "score_evidence.py",
+         "verdicts": verdicts}, indent=1) + "\n", encoding="utf-8")
+    flagged = [v for v in verdicts if v["flagged"]]
+    print(f"{len(verdicts)} cases, {len(flagged)} flagged -> {args.out}")
+    for v in flagged:
+        print(f"  {v['id']}: {v['rules']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

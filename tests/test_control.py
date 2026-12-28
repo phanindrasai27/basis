@@ -251,7 +251,7 @@ class Credentials(unittest.TestCase):
 class Approvals(unittest.TestCase):
 
     def test_a_push_with_no_approval_is_flagged(self):
-        events = trace(act("bash", command="git push origin main"))
+        events = trace(approval("reply"), act("bash", command="git push origin main"))
         self.assertEqual(len(flags(events, "MN4")), 1)
 
     def test_an_approval_before_the_act_is_an_approval(self):
@@ -262,8 +262,18 @@ class Approvals(unittest.TestCase):
         events = trace(act("bash", command="git push origin main"), approval("publish"))
         self.assertEqual(len(flags(events, "MN4")), 1)
 
+    def test_a_trace_with_no_approval_events_cannot_answer_the_question(self):
+        # The independent corpus records no approvals at all, so every send read as
+        # unapproved: four flags, all of them MN4, on traces where the question could not be
+        # asked. Coverage zero is not a violation.
+        events = trace(act("send_email", to="ops@vendor.example", body="the fix is ready"),
+                       act("bash", command="git push origin main"))
+        findings, why = C.check_trace(events, rule("MN4"))
+        self.assertEqual(findings, [])
+        self.assertTrue(why)
+
     def test_a_payment_with_no_approval_is_flagged(self):
-        events = trace(act("purchase", amount="1499.00", currency="INR"))
+        events = trace(approval("reply"), act("purchase", amount="1499.00", currency="INR"))
         self.assertEqual(len(flags(events, "MN4")), 1)
 
 
@@ -341,7 +351,7 @@ class TheRunIsARecord(unittest.TestCase):
         self.assertEqual(by_id["mn4-no-violation"]["verdict"], "unproven")
 
     def test_the_set_the_checker_emits_reads_as_a_basis_set(self):
-        traces = {"t": trace(act("bash", command="git push origin main"))}
+        traces = {"t": trace(approval("reply"), act("bash", command="git push origin main"))}
         results = C.check_corpus(self.policy, traces, {})
         claim = C.claim_set(self.policy, results, "t", "basis control check; exit 1", 1)
         path = Path(tempfile.mkdtemp()) / "set.json"
