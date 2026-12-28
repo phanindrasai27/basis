@@ -82,6 +82,35 @@ def cmd_instruments(a) -> int:
     return result.exit_code
 
 
+def cmd_principles(a) -> int:
+    """The eight principles as a checked grid: every met cell names something that can fail."""
+    from . import principles
+
+    grid, results, unverifiable, problems, failed, state = principles.run(
+        a.family_root, write=a.write)
+    counts = grid.counts()
+    if a.json:
+        print(json.dumps({"state": state,
+                          "exit": {"holds": 0, "refuted": 1, "incomplete": 3}[state],
+                          "counts": counts,
+                          "cells": [{"row": r, "principle": k, "status": s_, "ok": ok,
+                                     "detail": d} for r, k, s_, ok, d in results],
+                          "problems": problems, "unverifiable": unverifiable}, indent=1))
+        return {"holds": 0, "refuted": 1, "incomplete": 3}[state]
+    for r, k, status, ok, detail in results:
+        if ok is False:
+            print(f"  FAIL  {r}/{k}  {detail}")
+    for problem in problems:
+        print(f"  GRID  {problem}")
+    print(f"principles  {counts['met']} met, {counts['claimed']} claimed without measuring, "
+          f"{counts['missing']} missing, {sum(counts.values())} cells  ->  {state}")
+    for reason in unverifiable:
+        print(f"  unchecked  {reason}")
+    if a.write:
+        print("  written  docs/principles.md")
+    return {"holds": 0, "refuted": 1, "incomplete": 3}[state]
+
+
 def cmd_read(a) -> int:
     paths = a.claims if isinstance(a.claims, list) else [a.claims]
     claims, not_attempted = record.merge(paths)
@@ -248,6 +277,14 @@ def main(argv=None) -> int:
     i.add_argument("--markdown", default=None)
     i.add_argument("--json", action="store_true")
     i.set_defaults(fn=cmd_instruments)
+
+    p_ = sub.add_parser("principles",
+                        help="check the eight principles grid: every met cell names a command or a quote")
+    p_.add_argument("--family-root", default=None,
+                    help="directory holding the sibling checkouts (default: the repo's parent)")
+    p_.add_argument("--write", action="store_true", help="regenerate docs/principles.md")
+    p_.add_argument("--json", action="store_true")
+    p_.set_defaults(fn=cmd_principles)
 
     r = sub.add_parser("read", help="read a set of claims as one answer")
     r.add_argument("claims", nargs="+",

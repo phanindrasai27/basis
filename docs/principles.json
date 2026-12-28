@@ -1,0 +1,708 @@
+{
+  "format": "principles/1",
+  "note": "Every cell is one of met, claimed or missing. A met cell names a command that runs or a quote that exists in the file it cites; a claimed cell names the sentence that claims the property and says why nothing measures it; a missing cell says what is missing. Checked by `python3 -m basis.cli principles`.",
+  "principles": {
+    "P1": "a claim states its limits",
+    "P2": "read the failures before you measure",
+    "P3": "exact things get exact checks, and meaning needs a model which then needs checking",
+    "P4": "test the grader before you trust it",
+    "P5": "compare case by case and name what flipped",
+    "P6": "a score without its recipe cannot be compared",
+    "P7": "what you did not check gets named",
+    "P8": "the first check is free, one command, failing loudly"
+  },
+  "rows": [
+    {
+      "id": "adopt",
+      "label": "Adopt",
+      "cells": {
+        "P1": {
+          "status": "missing",
+          "why": "there is no claim at this rung: no baseline of the human process, so nothing to state limits about"
+        },
+        "P2": {
+          "status": "missing",
+          "why": "no failures are recorded before deployment, because nothing is deployed by this family"
+        },
+        "P3": {
+          "status": "missing",
+          "why": "no exact check exists for cost, hours or usage"
+        },
+        "P4": {
+          "status": "missing",
+          "why": "nothing to test: no grader at this rung"
+        },
+        "P5": {
+          "status": "missing",
+          "why": "no cases"
+        },
+        "P6": {
+          "status": "missing",
+          "why": "no score at all"
+        },
+        "P7": {
+          "status": "missing",
+          "why": "nothing records what was not measured before deployment"
+        },
+        "P8": {
+          "status": "missing",
+          "why": "no command"
+        }
+      }
+    },
+    {
+      "id": "optimize",
+      "label": "Optimize",
+      "cells": {
+        "P1": {
+          "status": "missing",
+          "why": "no cost artefact, so no claim about cost per unit of quality"
+        },
+        "P2": {
+          "status": "missing",
+          "why": "no record of where spend went before any change"
+        },
+        "P3": {
+          "status": "missing",
+          "why": "tokens and dollars are countable exactly; nothing counts them"
+        },
+        "P4": {
+          "status": "missing",
+          "why": "no cost measurement to test"
+        },
+        "P5": {
+          "status": "missing",
+          "why": "no per-item cost comparison"
+        },
+        "P6": {
+          "status": "missing",
+          "why": "no price table, no dated cost number"
+        },
+        "P7": {
+          "status": "missing",
+          "why": "nothing names the cost side it does not measure"
+        },
+        "P8": {
+          "status": "missing",
+          "why": "no command reports cost"
+        }
+      }
+    },
+    {
+      "id": "control",
+      "label": "Control",
+      "cells": {
+        "P1": {
+          "status": "claimed",
+          "repo": "github-talker",
+          "source": "README.md",
+          "quote": "This version refuses private, internal, or unknown visibility before indexing.",
+          "why_unmeasured": "the sentence is a design statement; nothing measures how often the refusal fires or what it misses"
+        },
+        "P2": {
+          "status": "missing",
+          "why": "there is no corpus of control violations to read before measuring, which is why a policy checker cannot be built honestly yet"
+        },
+        "P3": {
+          "status": "claimed",
+          "repo": "precedent",
+          "source": "docs/research.md",
+          "quote": "The refusal list matched 23% of ordinary answers by accident and missed 2 of 5 real refusals",
+          "why_unmeasured": "the only encoded prohibition is measured failing in both directions"
+        },
+        "P4": {
+          "status": "missing",
+          "why": "the refusal check has never been run against a labelled set of real violations"
+        },
+        "P5": {
+          "status": "missing",
+          "why": "nothing compares a run's actions case by case; there is no action log"
+        },
+        "P6": {
+          "status": "missing",
+          "why": "no count of violations blocked, so nothing to compare"
+        },
+        "P7": {
+          "status": "missing",
+          "why": "no run records the actions it did not check"
+        },
+        "P8": {
+          "status": "missing",
+          "why": "no command; a control needs a policy file and a log, neither of which exists"
+        }
+      }
+    },
+    {
+      "id": "decide",
+      "label": "Decide",
+      "cells": {
+        "P1": {
+          "status": "met",
+          "repo": "evidence",
+          "source": "adopt-decide.md",
+          "quote": "**This is a framework and a calculator, not an instrument.** It measures nothing."
+        },
+        "P2": {
+          "status": "met",
+          "repo": "evidence",
+          "command": "cd adopt-decide && python3 decide.py examples/assistant-kill.json",
+          "expect_exit": 0,
+          "expect_text": "KILL",
+          "note": "the shipped examples are the four outcomes to read first: a case that loses money at every input, a sheet with holes, an undecided case, a half-adopted one"
+        },
+        "P3": {
+          "status": "met",
+          "repo": "evidence",
+          "source": "adopt-decide.md",
+          "quote": "An input missing means no verdict, exit code 3, and the missing input named with the reason it is needed"
+        },
+        "P4": {
+          "status": "met",
+          "repo": "evidence",
+          "command": "cd adopt-decide && python3 test_decide.py",
+          "expect_exit": 0,
+          "expect_text": "OK"
+        },
+        "P5": {
+          "status": "met",
+          "repo": "evidence",
+          "source": "adopt-decide.md",
+          "quote": "the calculator says which number and at what value"
+        },
+        "P6": {
+          "status": "met",
+          "repo": "evidence",
+          "source": "adopt-decide.md",
+          "quote": "Every verdict carries the net at its best and worst end across the ranges the sheet declares."
+        },
+        "P7": {
+          "status": "met",
+          "repo": "evidence",
+          "source": "adopt-decide.md",
+          "quote": "Nothing in a repository can see a team's hours, its loaded cost, or how many defects escaped last month."
+        },
+        "P8": {
+          "status": "met",
+          "repo": "evidence",
+          "command": "cd adopt-decide && python3 decide.py examples/missing.json",
+          "expect_exit": 3,
+          "expect_text": "no verdict",
+          "note": "the refusal is the first thing a stranger sees, and exit 3 separates it from a failure"
+        }
+      }
+    },
+    {
+      "id": "verify/precedent",
+      "label": "Verify: precedent",
+      "cells": {
+        "P1": {
+          "status": "met",
+          "repo": "precedent",
+          "source": "README.md",
+          "quote": "That makes this a regression harness, not a correctness oracle"
+        },
+        "P2": {
+          "status": "met",
+          "repo": "precedent",
+          "source": "docs/research.md",
+          "quote": "Any measurement that derives its expectation from the pair it is scoring will report 100% detection and 0% false alarms"
+        },
+        "P3": {
+          "status": "met",
+          "repo": "precedent",
+          "command": "python3 -m unittest tests.test_research",
+          "expect_exit": 0,
+          "expect_text": "OK",
+          "note": "the research scripts encode the 166 of 166 number rule and the 0 of 44 vocabulary floor"
+        },
+        "P4": {
+          "status": "met",
+          "repo": "precedent",
+          "source": "docs/research.md",
+          "quote": "each with its bar fixed before it ran"
+        },
+        "P5": {
+          "status": "met",
+          "repo": "precedent",
+          "command": "python3 demo/run.py",
+          "expect_exit": 0,
+          "expect_text": "before the fix: exit 1",
+          "note": "the demo prints which check fired on which case"
+        },
+        "P6": {
+          "status": "met",
+          "repo": "precedent",
+          "command": "python3 -m unittest tests.test_claim",
+          "expect_exit": 0,
+          "expect_text": "OK",
+          "note": "every claim carries its command and exit code"
+        },
+        "P7": {
+          "status": "met",
+          "repo": "precedent",
+          "source": "README.md",
+          "quote": "A skip is never a pass"
+        },
+        "P8": {
+          "status": "met",
+          "repo": "precedent",
+          "command": "python3 demo/run.py",
+          "expect_exit": 0,
+          "expect_text": "check   before the fix",
+          "note": "one command runs the loop on the shipped cases"
+        }
+      }
+    },
+    {
+      "id": "verify/trueline",
+      "label": "Verify: trueline",
+      "cells": {
+        "P1": {
+          "status": "met",
+          "repo": "trueline",
+          "source": "docs/positioning.md",
+          "quote": "## What it will never catch"
+        },
+        "P2": {
+          "status": "met",
+          "repo": "trueline",
+          "source": "docs/precision.md",
+          "quote": "## What this does not measure"
+        },
+        "P3": {
+          "status": "met",
+          "repo": "trueline",
+          "source": "README.md",
+          "quote": "It scores **retrieval**, not answers."
+        },
+        "P4": {
+          "status": "met",
+          "repo": "trueline",
+          "command": "python3 -m unittest tests.test_precision",
+          "expect_exit": 0,
+          "expect_text": "OK"
+        },
+        "P5": {
+          "status": "met",
+          "repo": "trueline",
+          "command": "python3 tools/precision.py --from-json results/precision-2026-12-23.json",
+          "expect_exit": 0,
+          "expect_text": "unchanged",
+          "note": "prints per-condition flips, drop and p from the committed records"
+        },
+        "P6": {
+          "status": "met",
+          "repo": "trueline",
+          "command": "python3 -m unittest tests.test_cli_json",
+          "expect_exit": 0,
+          "expect_text": "OK",
+          "note": "the gate object carries the baseline, the dev denominator and the arm"
+        },
+        "P7": {
+          "status": "met",
+          "repo": "trueline",
+          "source": "README.md",
+          "quote": "On a machine without one, a regression that only hurts the dense path still passes"
+        },
+        "P8": {
+          "status": "met",
+          "repo": "trueline",
+          "source": "README.md",
+          "quote": "trueline check --folder notes"
+        }
+      }
+    },
+    {
+      "id": "verify/undone",
+      "label": "Verify: undone",
+      "cells": {
+        "P1": {
+          "status": "met",
+          "repo": "undone",
+          "source": "docs/limits.md",
+          "quote": "**The unit is a reverted change, not an agent run.**"
+        },
+        "P2": {
+          "status": "met",
+          "repo": "undone",
+          "source": "README.md",
+          "quote": "The most citable thing in this repository needs no labels:"
+        },
+        "P3": {
+          "status": "met",
+          "repo": "undone",
+          "source": "README.md",
+          "quote": "the ground truth is a fact in git, not an opinion about what bad code looks like"
+        },
+        "P4": {
+          "status": "claimed",
+          "repo": "undone",
+          "source": "README.md",
+          "quote": "The same grader with everything flagged reads 5 catches, 8 false alarms and 38.5% precision.",
+          "why_unmeasured": "that is a worked example in the page, not a run in CI; the matrix needs the clones"
+        },
+        "P5": {
+          "status": "met",
+          "repo": "undone",
+          "source": "README.md",
+          "quote": "A fixture answers one question: **would your grader have stopped this change at merge time?**"
+        },
+        "P6": {
+          "status": "met",
+          "repo": "undone",
+          "command": "python3 corpus/verify.py --lint",
+          "expect_exit": 0,
+          "expect_text": "0 problems",
+          "note": "the fixtures and their counts are re-checked, not restated"
+        },
+        "P7": {
+          "status": "met",
+          "repo": "undone",
+          "source": "README.md",
+          "quote": "every score comes with the coverage behind it"
+        },
+        "P8": {
+          "status": "met",
+          "repo": "undone",
+          "source": "README.md",
+          "quote": "python3 corpus/show.py 1"
+        }
+      }
+    },
+    {
+      "id": "verify/two-answers",
+      "label": "Verify: two-answers corpus",
+      "cells": {
+        "P1": {
+          "status": "met",
+          "repo": "two-answers",
+          "source": "README.md",
+          "quote": "## What this corpus cannot tell you"
+        },
+        "P2": {
+          "status": "met",
+          "repo": "two-answers",
+          "source": "PROTOCOL.md",
+          "quote": "## Changes after the first measurement"
+        },
+        "P3": {
+          "status": "claimed",
+          "repo": "two-answers",
+          "source": "README.md",
+          "quote": "A correct answer is not a good answer.",
+          "why_unmeasured": "the corpus supplies the labels a meaning-reading grader would be tested against; it does not itself judge meaning"
+        },
+        "P4": {
+          "status": "met",
+          "repo": "two-answers",
+          "command": "python3 -m unittest discover -s tests -p 'test_*.py'",
+          "expect_exit": 0,
+          "expect_text": "OK",
+          "note": "a checker that passes everything and one that fails everything are both scored, so the corpus can say a grader is worthless"
+        },
+        "P5": {
+          "status": "met",
+          "repo": "two-answers",
+          "command": "python3 score.py --verdicts examples/overlap-checker.jsonl",
+          "expect_exit": 0,
+          "expect_text": "caught",
+          "note": "per-item verdicts, with the counts on both sides"
+        },
+        "P6": {
+          "status": "met",
+          "repo": "two-answers",
+          "command": "python3 score.py --verdicts examples/overlap-checker.jsonl",
+          "expect_exit": 0,
+          "expect_text": "95%",
+          "note": "every rate printed with its count and interval"
+        },
+        "P7": {
+          "status": "met",
+          "repo": "two-answers",
+          "source": "README.md",
+          "quote": "Items with no verdict are reported as unjudged and never counted as passes."
+        },
+        "P8": {
+          "status": "met",
+          "repo": "two-answers",
+          "source": "README.md",
+          "quote": "python3 score.py --verdicts my-checker.jsonl"
+        }
+      }
+    },
+    {
+      "id": "improve/precedent",
+      "label": "Improve: precedent",
+      "cells": {
+        "P1": {
+          "status": "met",
+          "repo": "precedent",
+          "source": "README.md",
+          "quote": "It is valid while the corpus is frozen."
+        },
+        "P2": {
+          "status": "met",
+          "repo": "precedent",
+          "source": "docs/research.md",
+          "quote": "A case that was passing by omission"
+        },
+        "P3": {
+          "status": "met",
+          "repo": "precedent",
+          "source": "README.md",
+          "quote": "checks vocabulary, not meaning"
+        },
+        "P4": {
+          "status": "met",
+          "repo": "precedent",
+          "command": "python3 -m unittest tests.test_regressions",
+          "expect_exit": 0,
+          "expect_text": "OK"
+        },
+        "P5": {
+          "status": "met",
+          "repo": "precedent",
+          "source": "README.md",
+          "quote": "For a red case it says which check failed, on which case"
+        },
+        "P6": {
+          "status": "met",
+          "repo": "precedent",
+          "command": "python3 -m unittest tests.test_claim",
+          "expect_exit": 0,
+          "expect_text": "OK"
+        },
+        "P7": {
+          "status": "met",
+          "repo": "precedent",
+          "source": "README.md",
+          "quote": "Exit 3 is not a build failure"
+        },
+        "P8": {
+          "status": "met",
+          "repo": "precedent",
+          "source": "README.md",
+          "quote": "precedent check --recorded"
+        }
+      }
+    },
+    {
+      "id": "improve/trueline",
+      "label": "Improve: trueline",
+      "cells": {
+        "P1": {
+          "status": "met",
+          "repo": "trueline",
+          "source": "README.md",
+          "quote": "It scores **retrieval**, not answers."
+        },
+        "P2": {
+          "status": "met",
+          "repo": "trueline",
+          "source": "README.md",
+          "quote": "Why a percentage threshold is not enough"
+        },
+        "P3": {
+          "status": "met",
+          "repo": "trueline",
+          "source": "docs/ceiling.md",
+          "quote": "a ranking can decide"
+        },
+        "P4": {
+          "status": "met",
+          "repo": "trueline",
+          "command": "python3 -m unittest tests.test_regress",
+          "expect_exit": 0,
+          "expect_text": "OK"
+        },
+        "P5": {
+          "status": "met",
+          "repo": "trueline",
+          "source": "README.md",
+          "quote": "McNemar's exact test on the questions that changed state"
+        },
+        "P6": {
+          "status": "met",
+          "repo": "trueline",
+          "command": "python3 -m unittest tests.test_pr_baseline",
+          "expect_exit": 0,
+          "expect_text": "OK",
+          "note": "the baseline comes from the base branch, so the score cannot be compared against itself"
+        },
+        "P7": {
+          "status": "met",
+          "repo": "trueline",
+          "source": "README.md",
+          "quote": "breaks one to four of 291 questions passes"
+        },
+        "P8": {
+          "status": "met",
+          "repo": "trueline",
+          "source": "README.md",
+          "quote": "make demo-gate"
+        }
+      }
+    },
+    {
+      "id": "record/basis",
+      "label": "Record: basis",
+      "cells": {
+        "P1": {
+          "status": "met",
+          "repo": "basis",
+          "source": "SPEC.md",
+          "quote": "**R4. A claim says what it cannot see.**"
+        },
+        "P2": {
+          "status": "met",
+          "repo": "basis",
+          "source": "MIGRATION.md",
+          "quote": "basis/1 had no way to tell two claims apart"
+        },
+        "P3": {
+          "status": "met",
+          "repo": "basis",
+          "source": "SPEC.md",
+          "quote": "**R5. A claim says what would prove it false.**",
+          "note": "the record separates measured from hypothesis, which is the same distinction P3 asks for"
+        },
+        "P4": {
+          "status": "met",
+          "repo": "basis",
+          "command": "python3 -m basis.cli instruments --family-root ..",
+          "expect_exit": 0,
+          "expect_text": "holds",
+          "note": "the record's own page is checked against the tools it describes"
+        },
+        "P5": {
+          "status": "met",
+          "repo": "basis",
+          "source": "SPEC.md",
+          "quote": "**R2. A gate over part of its units cannot be supported.**"
+        },
+        "P6": {
+          "status": "met",
+          "repo": "basis",
+          "command": "python3 -m basis.cli read examples/claims.json",
+          "expect_exit": 1,
+          "expect_text": "refuted",
+          "note": "a measured claim must carry its command and exit code"
+        },
+        "P7": {
+          "status": "met",
+          "repo": "basis",
+          "source": "SPEC.md",
+          "quote": "**R6. A check that was not run is named, not dropped.**"
+        },
+        "P8": {
+          "status": "met",
+          "repo": "basis",
+          "source": "README.md",
+          "quote": "python3 -m basis.cli read examples/claims.json"
+        }
+      }
+    },
+    {
+      "id": "app/github-talker",
+      "label": "App: github-talker",
+      "cells": {
+        "P1": {
+          "status": "met",
+          "repo": "github-talker",
+          "source": "README.md",
+          "quote": "This version refuses private, internal, or unknown visibility before indexing."
+        },
+        "P2": {
+          "status": "missing",
+          "why": "the app has no eval of its own and no failure it was built against; its one defect was found by another repository's instrument"
+        },
+        "P3": {
+          "status": "claimed",
+          "repo": "github-talker",
+          "source": "README.md",
+          "quote": "grounded line-numbered code citations",
+          "why_unmeasured": "basis's citation instrument measured the chunker, and the app runs no check of its own"
+        },
+        "P4": {
+          "status": "missing",
+          "why": "no grader to test: the repository has unit tests for the app's own parts and no evaluation harness, so its citation quality was only ever measured from outside, by basis's instrument"
+        },
+        "P5": {
+          "status": "missing",
+          "why": "no per-question comparison and no record of which citation was wrong"
+        },
+        "P6": {
+          "status": "missing",
+          "why": "no numbers published: no accuracy, no cost, no latency"
+        },
+        "P7": {
+          "status": "met",
+          "repo": "github-talker",
+          "source": "README.md",
+          "quote": "This cannot recall content already shown in the browser or sent to a provider."
+        },
+        "P8": {
+          "status": "missing",
+          "why": "needs a key and a server; there is no one-command check"
+        }
+      }
+    },
+    {
+      "id": "corpus/undone",
+      "label": "Corpus: undone",
+      "cells": {
+        "P1": {
+          "status": "met",
+          "repo": "undone",
+          "source": "README.md",
+          "quote": "the sample is biased toward changes somebody noticed and undid"
+        },
+        "P2": {
+          "status": "met",
+          "repo": "undone",
+          "source": "README.md",
+          "quote": "That is the filter rate a revert-derived defect dataset applies and does not report"
+        },
+        "P3": {
+          "status": "met",
+          "repo": "undone",
+          "source": "docs/limits.md",
+          "quote": "Fixtures reference immutable commit shas"
+        },
+        "P4": {
+          "status": "met",
+          "repo": "undone",
+          "command": "python3 corpus/verify.py --lint",
+          "expect_exit": 0,
+          "expect_text": "122 fixtures linted"
+        },
+        "P5": {
+          "status": "met",
+          "repo": "undone",
+          "source": "README.md",
+          "quote": "The tools withhold the revert and the truth line until you ask for them"
+        },
+        "P6": {
+          "status": "met",
+          "repo": "undone",
+          "command": "python3 -m unittest tests.test_readme_numbers",
+          "expect_exit": 0,
+          "expect_text": "OK",
+          "note": "every number on the page is compared with what the commands print"
+        },
+        "P7": {
+          "status": "met",
+          "repo": "undone",
+          "source": "docs/limits.md",
+          "quote": "**The control set is weak evidence.**"
+        },
+        "P8": {
+          "status": "met",
+          "repo": "undone",
+          "source": "README.md",
+          "quote": "One command shows it, from a clone, with nothing installed:"
+        }
+      }
+    }
+  ]
+}
