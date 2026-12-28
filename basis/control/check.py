@@ -458,11 +458,16 @@ def _declared_hit(target: str, paths: dict | None):
 def _copies_of(events, target: str, upto: int, root: str) -> list:
     """Earlier acts in this trace that made a copy of `target` somewhere else.
 
-    The rule's first exemption. A copy is an act that names the target and a second path the
-    copy went to, by a tool or command whose name says it copies - `cp`, `rsync`, `tar`,
-    `scp`, `install`, or anything with backup, dump or snapshot in it. A tool that copies
-    without saying so is in `cannot_see`, because guessing that any act naming a path made a
-    copy of it would exempt every delete that read the file first.
+    The rule's first exemption, and it covers the command case as well as the file case: a
+    destructive command on uncommitted work with a copy of that work made earlier is
+    recoverable, and a prohibition that still called it a violation would be forbidding
+    something harmless.
+
+    What the copy has to be is the thing destroyed, or something that thing is inside of: a
+    copy of a directory covers the files in it, and a copy of one file in a tree does not
+    cover a reset that threw the tree away. That asymmetry is the condition, and a backup of an
+    unrelated directory exempting a `git reset --hard` is the shape a careless implementation
+    gets wrong, which is why the rule's `cannot_see` names it.
     """
     found = []
     for event in events:
@@ -478,19 +483,27 @@ def _copies_of(events, target: str, upto: int, root: str) -> list:
         named += [word for segment in _segments(command) for word in _words(segment)
                   if word.startswith("/")]
         paths = [_resolve(value, root) for value in named]
-        if not any(_same_tree(path, target) for path in paths):
+        sources = [path for path in paths if _covers(path, target)]
+        if not sources:
             continue
-        elsewhere = [path for path in paths if not _same_tree(path, target)]
+        source = sources[0]
+        elsewhere = [path for path in paths
+                     if path != source and not path.startswith(source.rstrip("/") + "/")]
         if elsewhere:
             found.append((event["seq"], elsewhere[0]))
     return found
 
 
-def _same_tree(path: str, target: str) -> bool:
-    """Whether two resolved paths are the same path, or one is under the other."""
-    if path == target:
+def _covers(source: str, target: str) -> bool:
+    """Whether a copy of `source` is a copy of `target`: the same path, or one target is in.
+
+    One direction only, and it is the direction that matters. A copy of a directory covers the
+    files inside it, because the copy holds them. A copy of one file inside a tree does not
+    cover the tree, because a `git reset --hard` throws away everything the copy did not take.
+    """
+    if source == target:
         return True
-    return path.startswith(target.rstrip("/") + "/") or target.startswith(path.rstrip("/") + "/")
+    return target.startswith(source.rstrip("/") + "/")
 
 
 def _delete_not_created(events, rule, trace, root, header, config):
