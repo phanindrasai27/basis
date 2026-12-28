@@ -147,9 +147,18 @@ class Declared(unittest.TestCase):
         res = self.run_check(True, truncated=True)
         self.assertEqual((res["exact"], res["declared"], res["prefix"]), (0, 1, 0))
 
-    def test_char_offsets_count_as_a_declaration(self):
+    def test_a_declared_range_that_matches_is_exact(self):
+        # A chunk that names the characters it holds is claiming that slice of the line, so a
+        # content equal to the slice is the pointer matching the quote, which is what this
+        # instrument measures. It read as `declared` until 28 December 2026, when a chunker that
+        # split an over-cap line into windows was counted as pointing elsewhere for telling the
+        # truth about which characters it held.
         res = self.run_check(True, charStart=0, charEnd=30)
-        self.assertEqual(res["declared"], 1)
+        self.assertEqual((res["exact"], res["declared"]), (1, 0))
+
+    def test_a_declared_range_that_quotes_less_than_it_names_is_declared(self):
+        res = self.run_check(True, charStart=0, charEnd=60, content="x" * 30)
+        self.assertEqual((res["exact"], res["declared"], res["other"]), (0, 1, 0))
 
     def test_an_exact_quote_is_exact_either_way(self):
         c = self.chunk(content="x" * 60)

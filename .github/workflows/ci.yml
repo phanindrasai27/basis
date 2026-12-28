@@ -17,10 +17,79 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: unit tests
         run: python -m unittest discover -s tests -p 'test_*.py'
-      - name: the example set reads as refuted
+      - name: the reader can tell a refuted set from a supported one
         run: |
-          python -m basis.cli read examples/claims.json
-          code=$?
-          if [ "$code" -ne 1 ]; then echo "expected exit 1, got $code"; exit 1; fi
+          # GitHub runs a step with bash -e, so a command that exits non-zero ends the step
+          # before the next line can read $?. This step did exactly that from the day it was
+          # written: every run on main since 04:08 failed here, and its own message never
+          # printed once. Both directions are asserted, so the step can still fail for the
+          # right reason - a refuted set that exits 0, a supported set that exits 1, or a
+          # crash that exits anything else.
+          check () {
+            set +e
+            python -m basis.cli read "$1" > /dev/null
+            code=$?
+            set -e
+            if [ "$code" -ne "$2" ]; then
+              echo "$1: expected exit $2, got $code"
+              exit 1
+            fi
+            echo "$1: exit $code, as expected"
+          }
+          check examples/claims.json 1
+          check examples/passing.json 0
+      - name: the instruments page agrees with the tools it describes
+        run: |
+          # The check reads each tool's own declaration out of a checkout, so it needs one.
+          # Without it the check exits 3 (incomplete), which is not a pass and not a failure.
+          git clone --depth 1 https://github.com/phanindrasai27/precedent .family/precedent
+          python -m basis.cli instruments --family-root .family
       - name: every module compiles
         run: python -m compileall -q basis tests
+
+  principles:
+    runs-on: ubuntu-latest
+    env:
+      # The grid reads a command or a quote out of each sibling, so it needs them beside it.
+      # With this set, the unit tests run those checks for real instead of skipping them.
+      BASIS_FAMILY: .family
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: the sibling checkouts the grid reads
+        run: |
+          # The grid resolves every cell whose repo is basis as family_root/basis, so it needs a
+          # basis checkout beside the siblings as well. Without it those cells are unverifiable,
+          # the run exits 3, and the job was red on every commit since it was written for a reason
+          # that was not a defect in the grid.
+          #
+          # git archive, not git clone: the grid must check the commit under test, not main.
+          mkdir -p .family/basis
+          git archive HEAD | tar -x -C .family/basis
+          # Absent siblings are incomplete, not a failure: the unit tests skip and name them.
+          # This job is where they are present, so the grid is checked against the real thing.
+          for repo in precedent trueline undone two-answers evidence github-talker; do
+            git clone --depth 1 "https://github.com/phanindrasai27/$repo" ".family/$repo"
+          done
+      - name: the grid holds against the current siblings
+        run: python -m basis.cli principles --family-root .family
+      - name: the same run goes red when the basis checkout is removed
+        run: |
+          # The harder half of the fix. A job that is green for a reason nobody tested is no better
+          # than one that is red for a reason nobody reads, so the failure direction is checked here
+          # rather than assumed: remove basis, require exit 3, restore.
+          set +e
+          mv .family/basis .family/basis.off
+          python -m basis.cli principles --family-root .family
+          code=$?
+          mv .family/basis.off .family/basis
+          set -e
+          if [ "$code" -ne 3 ]; then
+            echo "without a basis checkout the grid exited $code, expected 3 (incomplete)"
+            exit 1
+          fi
+          echo "without a basis checkout the grid exits 3, which is incomplete and never green"
+      - name: the sibling-backed tests, run rather than skipped
+        run: python -m unittest tests.test_principles -v

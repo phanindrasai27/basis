@@ -11,6 +11,8 @@ Three kinds of work are wanted, in this order.
 3. **The research questions.** `docs/good-first-issues.md` issue 6 is an open question about
    the spec itself, and a negative result is a valid answer.
 
+**Where to start.** The open asks across this family, each with the command that decides it is done, are in [contributing.md](https://github.com/phanindrasai27/evidence/blob/main/contributing.md). This repository's own open asks are the issues labelled [`good first issue`](https://github.com/phanindrasai27/basis/labels/good%20first%20issue), and `kind:` and `size:` on each one say what it is and how long it should take.
+
 ## The bar
 
 - **Standard library only.** No dependencies, Python 3.10 and up. The reference implementation

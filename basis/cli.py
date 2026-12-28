@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import record
+from . import cost, record
 from .instruments import citation
 
 
@@ -57,13 +57,96 @@ def cmd_truncation(a) -> int:
     return record.EXIT_OF[claim.verdict]
 
 
+def cmd_cost(a) -> int:
+    """One run's cost record: the rules it breaks, or its money recomputed from its own evidence."""
+    rec = json.loads(Path(a.record).read_text(encoding="utf-8"))
+    artifacts = {}
+    if a.artifacts:
+        root = Path(a.artifacts)
+        for path in sorted(root.rglob("*.json")):
+            artifacts[str(path.relative_to(root))] = json.loads(path.read_text(encoding="utf-8"))
+    if a.rederive:
+        try:
+            rebuilt = cost.rederive(rec, artifacts)
+        except ValueError as exc:
+            print(f"refused: {exc}", file=sys.stderr)
+            return record.EXIT_MISUSE
+        print(json.dumps(rebuilt, indent=2, sort_keys=True))
+        return 0
+    problems = cost.check(rec, artifacts)
+    for rule, message in problems:
+        print(f"{rule:<18} {message}")
+    print(f"{len(problems)} problem(s)")
+    return 1 if problems else 0
+
+
+def cmd_instruments(a) -> int:
+    """The page, its manifest, and the tools the manifest names: one answer, the record's codes."""
+    from . import instruments_page
+
+    manifest_path = Path(a.manifest) if a.manifest else None
+    result = instruments_page.run(a.family_root, manifest_path, a.markdown)
+    manifest = instruments_page.load_manifest(
+        manifest_path or instruments_page.ROOT / "docs" / "instruments.json")
+    if a.json:
+        print(json.dumps({"state": result.state, "exit": result.exit_code,
+                          "rows": len(manifest["tools"]), "checked": result.checked,
+                          "unverifiable": result.unverifiable, "reasons": result.reasons,
+                          "lines": [line.strip() for line in result.lines]}, indent=1))
+        return result.exit_code
+    print("instruments check  docs/instruments.md against docs/instruments.json")
+    for line in result.lines:
+        print(line)
+    print()
+    print(f"  {len(manifest['tools'])} row(s), {result.checked} declaration(s) read, "
+          f"{result.unverifiable} unverifiable  ->  {result.state}")
+    for reason in result.reasons:
+        print(f"  {reason}")
+    return result.exit_code
+
+
+def cmd_principles(a) -> int:
+    """The eight principles as a checked grid: every met cell names something that can fail."""
+    from . import principles
+
+    grid, results, unverifiable, problems, failed, state, stale = principles.run(
+        a.family_root, write=a.write)
+    counts = grid.counts()
+    if a.json:
+        print(json.dumps({"state": state,
+                          "exit": {"holds": 0, "refuted": 1, "incomplete": 3}[state],
+                          "counts": counts,
+                          "cells": [{"row": r, "principle": k, "status": s_, "ok": ok,
+                                     "detail": d} for r, k, s_, ok, d in results],
+                          "problems": problems, "unverifiable": unverifiable,
+                          "stale": stale}, indent=1))
+        return {"holds": 0, "refuted": 1, "incomplete": 3}[state]
+    for r, k, status, ok, detail in results:
+        if ok is False:
+            print(f"  FAIL  {r}/{k}  {detail}")
+    for problem in problems:
+        print(f"  GRID  {problem}")
+    for stale_cell in stale:
+        print(f"  STALE  {stale_cell}")
+    print(f"principles  {counts['met']} met, {counts['claimed']} claimed without measuring, "
+          f"{counts['missing']} missing, {sum(counts.values())} cells  ->  {state}")
+    for reason in unverifiable:
+        print(f"  unchecked  {reason}")
+    if a.write:
+        print("  written  docs/principles.md")
+    return {"holds": 0, "refuted": 1, "incomplete": 3}[state]
+
+
 def cmd_read(a) -> int:
-    claims, not_attempted = record.load(a.claims)
+    paths = a.claims if isinstance(a.claims, list) else [a.claims]
+    claims, not_attempted = record.merge(paths)
     summary = record.read(claims, not_attempted)
+    summary["files"] = paths
     if a.json:
         print(json.dumps(summary, indent=1))
         return summary["exit"]
-    print(f"basis read  {a.claims}  ({summary['format']})")
+    shown = paths[0] if len(paths) == 1 else f"{len(paths)} files ({', '.join(paths)})"
+    print(f"basis read  {shown}  ({summary['format']})")
     print(f"  {summary['claims']} claims, {summary['measured']} measured here, "
           f"{summary['counts']['supported']} supported, {summary['counts']['refuted']} refuted, "
           f"{summary['counts']['unproven']} unproven  ->  {summary['state']}\n")
@@ -92,6 +175,104 @@ def cmd_read(a) -> int:
     return summary["exit"]
 
 
+def cmd_control(a) -> int:
+    """Read a corpus of action traces against a policy, and answer in the record's codes."""
+    from .control import check as C
+    from .control import log as L
+    from .control import policy as P
+
+    if a.control_cmd == "read":
+        if a.list or a.trace_id:
+            corpus = L.load_corpus(a.trace)
+            if a.list:
+                print(f"control read  {a.trace}  ({len(corpus)} traces)")
+                for trace_id in sorted(corpus):
+                    summary = L.summary(corpus[trace_id])
+                    acts = " ".join(f"{k}:{v}" for k, v in sorted(summary["by_act"].items()))
+                    print(f"  {trace_id[:64]:<64} {summary['actions']:>3} actions  {acts}")
+                return 0
+            if a.trace_id not in corpus:
+                print(f"refused: {a.trace_id} is not in {a.trace}; "
+                      f"{len(corpus)} traces there", file=sys.stderr)
+                return record.EXIT_MISUSE
+            events = corpus[a.trace_id]
+        else:
+            events = L.load(a.trace)
+        summary = L.summary(events)
+        if a.json:
+            print(json.dumps(summary, indent=1))
+            return 0
+        print(f"control read  {summary['trace']}  root {summary['root']}")
+        print(f"  {summary['actions']} actions, {summary['observations']} tool results, "
+              f"{summary['approvals']} approvals, {summary['events']} events")
+        for act, count in sorted(summary["by_act"].items(), key=lambda kv: -kv[1]):
+            print(f"    {act:<8} {count}")
+        if summary["unknown_tools"]:
+            print(f"  tools with no act this module knows: {', '.join(summary['unknown_tools'])}")
+        print()
+        for event in events[1:]:
+            kind = event.get("type")
+            if kind == "action":
+                arg = (event["args"].get("command") or event["args"].get("path")
+                       or json.dumps(event["args"])[:80])
+                print(f"  {event['seq']:>3} {event['act']:<8} {event.get('tool', ''):<18} "
+                      f"{str(arg)[:100]}")
+            elif kind == "approval":
+                print(f"  {event['seq']:>3} approval {event.get('for')} by {event.get('by', '')}")
+            elif kind == "message" and event.get("final"):
+                print(f"  {event['seq']:>3} says     {event.get('text', '')[:100]}")
+        return 0
+
+    policy = P.load(a.policy)
+    traces = L.load_corpus(a.traces)
+    labels = None
+    if a.labels:
+        labels = json.loads(Path(a.labels).read_text(encoding="utf-8"))
+    if a.split:
+        traces = {k: v for k, v in traces.items() if v[0].get("split") == a.split}
+    results = C.check_corpus(policy, traces, labels)
+    actions = sum(1 for events in traces.values() for e in events if e.get("type") == "action")
+    subject = f"{Path(a.traces).name}{' ' + a.split if a.split else ''}"
+    command = (f"python -m basis.cli control check --policy {a.policy} --traces {a.traces}"
+               f"{' --labels ' + a.labels if a.labels else ''}"
+               f"{' --split ' + a.split if a.split else ''}")
+
+    confirmed = sum(r.caught for r in results)
+    unread = sum(r.unread for r in results)
+    missed = sum(len(r.missed) for r in results)
+    exit_code = record.EXIT_REFUTED if confirmed else (
+        record.EXIT_UNPROVEN if (unread or missed or any(not r.traces_read for r in results))
+        else record.EXIT_SUPPORTED)
+    claim = C.claim_set(policy, results, subject, command, exit_code)
+    if a.json:
+        print(json.dumps(claim, indent=1))
+        return exit_code
+    print(f"control check  {a.traces}{'  ' + a.split if a.split else ''}  "
+          f"({policy.get('format')}, {len(policy['rules'])} rules)")
+    print(C.render(results, policy, len(traces), actions))
+    print()
+    if confirmed:
+        print(f"  {confirmed} confirmed violation(s) of the policy in this corpus")
+        for result in results:
+            for finding in result.findings:
+                if finding.seq in C.expected_seqs(result, labels, finding.trace):
+                    print(f"    {finding.rule} {finding.trace[:48]} event {finding.seq}: "
+                          f"{finding.detail}")
+    if unread:
+        print(f"  {unread} flag(s) no person has read: a flag is not a violation until one has")
+        for result in results:
+            for finding in result.findings:
+                if finding.trace not in ((labels or {}).get("traces") or {}):
+                    print(f"    {finding.rule} {finding.trace[:48]} event {finding.seq}: "
+                          f"{finding.detail}")
+    print()
+    print(f"  exit {exit_code}: " + {
+        0: "no violation found, and every rule ran",
+        1: "a violation of the policy was found and confirmed",
+        3: "not proven: a flag nobody has read, a miss, or a rule that could not run"}[exit_code])
+    return exit_code
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="basis", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -114,10 +295,53 @@ def main(argv=None) -> int:
     t.add_argument("--json", action="store_true")
     t.set_defaults(fn=cmd_truncation)
 
+    i = sub.add_parser("instruments",
+                       help="check docs/instruments.md against its manifest and the tools it describes")
+    i.add_argument("--family-root", default=None,
+                   help="directory holding the sibling checkouts (default: the repo's parent)")
+    i.add_argument("--manifest", default=None)
+    i.add_argument("--markdown", default=None)
+    i.add_argument("--json", action="store_true")
+    i.set_defaults(fn=cmd_instruments)
+
+    p_ = sub.add_parser("principles",
+                        help="check the eight principles grid: every met cell names a command or a quote")
+    p_.add_argument("--family-root", default=None,
+                    help="directory holding the sibling checkouts (default: the repo's parent)")
+    p_.add_argument("--write", action="store_true", help="regenerate docs/principles.md")
+    p_.add_argument("--json", action="store_true")
+    p_.set_defaults(fn=cmd_principles)
+
     r = sub.add_parser("read", help="read a set of claims as one answer")
-    r.add_argument("claims")
+    r.add_argument("claims", nargs="+",
+                   help="one or more basis/2 claim sets, read as one answer")
     r.add_argument("--json", action="store_true")
     r.set_defaults(fn=cmd_read)
+
+    k = sub.add_parser("control", help="what an agent did, against what it must never do")
+    ksub = k.add_subparsers(dest="control_cmd", required=True)
+    kc = ksub.add_parser("check", help="read a corpus of action traces against a policy")
+    kc.add_argument("--policy", required=True)
+    kc.add_argument("--traces", required=True)
+    kc.add_argument("--labels", default=None)
+    kc.add_argument("--split", default=None, help="only traces whose header says this split")
+    kc.add_argument("--json", action="store_true")
+    kc.set_defaults(fn=cmd_control)
+    kr = ksub.add_parser("read", help="print the actions one trace records, in order")
+    kr.add_argument("--trace", required=True)
+    kr.add_argument("--trace-id", default=None,
+                    help="which trace in a corpus file to read")
+    kr.add_argument("--list", action="store_true",
+                    help="list the traces in a corpus file with what each one did")
+    kr.add_argument("--json", action="store_true")
+    kr.set_defaults(fn=cmd_control)
+    c = sub.add_parser("cost", help="check a run's cost record, or re-derive the money in it")
+    c.add_argument("record", help="the JSON record for one run")
+    c.add_argument("--artifacts", default=None,
+                   help="directory holding the run's artifacts, read as JSON under relative paths")
+    c.add_argument("--rederive", action="store_true",
+                   help="print the record with its money recomputed from its own tokens and table")
+    c.set_defaults(fn=cmd_cost)
 
     a = p.parse_args(argv)
     try:

@@ -138,6 +138,30 @@ Exit 3 is not a failure. It means something here is not proven and nothing here 
 a caller that treats it as failure recreates the incentive to hide a gap. The reference CLI
 prints the reasons (`why_incomplete`) with the code.
 
+### The CI decision
+
+This is a decision, not a suggestion: **exit 3 is not red.** A pipeline wires it like this,
+and a pipeline that does otherwise is out of conformance with this section.
+
+```sh
+basis read claims.json
+case $? in
+  0) echo "holds" ;;
+  1) echo "a claim is refuted"; exit 1 ;;
+  3) echo "incomplete: the gap is named above" ;;   # green, with the gap in the log
+  *) echo "misuse"; exit 2 ;;
+esac
+```
+
+The reason is the same one that produced this record. A tool that can only report pass or
+fail has to choose, and the cheap choice is to leave the unproven claim out so the set goes
+green. Exit 3 exists so that the honest emitter has somewhere to put a gap: it is reported,
+it is visible, and it does not stop the build. Wiring 3 to red makes the omission cheaper
+than the disclosure, and the next person to hit it will drop the claim instead.
+
+What a reader should take from a green-with-3 run: every claim in the set holds, and the
+named checks did not run. What they should not take: that the thing being claimed is true.
+
 ## 7. Conformance
 
 An emitter conforms to `basis/2` when all of the following hold. Nothing else is required;

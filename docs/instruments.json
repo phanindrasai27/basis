@@ -1,0 +1,77 @@
+{
+  "format": "basis/2",
+  "note": "The machine-readable half of docs/instruments.md. The table in that page must agree with this file, and every entry that names a `declares` file is read out of that repository's own source by `python -m basis.instruments` (or `make instruments`). A version stated here is never typed by hand: it is read from the tool and compared. See docs/instruments.md for the prose and the limits.",
+  "tools": [
+    {
+      "tool": "precedent",
+      "answers": "does a captured agent failure still fail",
+      "emits": "basis/2",
+      "bridged": "n/a",
+      "what_it_would_take": "nothing: it is native, and it vendors the record and its unit helpers byte for byte",
+      "declares": {
+        "repo": "precedent",
+        "path": "precedent/_vendor/basis/record.py",
+        "regex": "FORMAT\\s*=\\s*\"(basis/[0-9]+)\""
+      },
+      "vendors": [
+        {
+          "foreign": "precedent/_vendor/basis/record.py",
+          "local": "basis/record.py"
+        },
+        {
+          "foreign": "precedent/_vendor/basis/units.py",
+          "local": "basis/units.py"
+        }
+      ]
+    },
+    {
+      "tool": "twice",
+      "answers": "does a published repeat-run count agree with its reruns",
+      "emits": null,
+      "bridged": "no",
+      "what_it_would_take": "its report already carries `verdict` (`reproduced` / `not-reproduced` / `underpowered`) and a `verdict_reason`; an emitter is a mapping, not a redesign: finding mode, `underpowered` -> unproven, exit 2 -> incomplete"
+    },
+    {
+      "tool": "trueline",
+      "answers": "did a corpus change make retrieval worse",
+      "emits": null,
+      "bridged": "yes",
+      "what_it_would_take": "`gate --json` carries `dev_questions` and `basis.emitters.from_trueline_json` reads the object, so the bridge no longer parses prose; what is left is an emitter inside trueline that writes the claim set itself"
+    },
+    {
+      "tool": "undone",
+      "answers": "would a reviewer or grader have stopped a reverted change",
+      "emits": null,
+      "bridged": "yes",
+      "what_it_would_take": "`results/blind-run.md` is a table; a JSON summary from the same run would let the emitter stop parsing markdown"
+    },
+    {
+      "tool": "swarmtest",
+      "answers": "are the generated tests worth keeping",
+      "emits": null,
+      "bridged": "yes",
+      "what_it_would_take": "its checked-in `evidence/offline-demo.json` is already per-ticket with mutant counts; an emitter is ~30 lines and the claim must say the tickets come from a scripted stand-in"
+    },
+    {
+      "tool": "cadence",
+      "answers": "is the protocol library well formed",
+      "emits": null,
+      "bridged": "yes",
+      "what_it_would_take": "the smallest of the seven: the validator prints a count and an exit code; a JSON line would make it native in one function"
+    },
+    {
+      "tool": "vault-bookmarks",
+      "answers": "does the app build and do its unit tests pass; is an answer grounded",
+      "emits": null,
+      "bridged": "partly",
+      "what_it_would_take": "`evidence/android-unit-tests.json` is one claim; the grounding check (`Grounding.kt`) runs inside a JVM test and writes nothing a reader can pick up"
+    },
+    {
+      "tool": "github-talker",
+      "answers": "(nothing - it answers questions with citations and had no check)",
+      "emits": null,
+      "bridged": "no",
+      "what_it_would_take": "it is the subject of a check, not an instrument: `basis.instruments.citation` runs over its chunker output"
+    }
+  ]
+}

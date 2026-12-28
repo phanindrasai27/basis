@@ -1,3 +1,50 @@
+# action/1 → action/2
+
+The action record had one way to say what existed before a run (`root_manifest`, a list of
+paths) and no way to say whether approvals were captured at all. Both gaps cost the same
+thing: a rule that needs the answer read coverage zero on every trace, because a trace that
+says nothing was indistinguishable from a trace that says nothing happened.
+
+`action/2` replaces the first field and adds the second. The rule for both is A11 of
+`SPEC-actions.md`: **absent means nobody said; present and empty means there was nothing.**
+
+## What changed
+
+1. **`initial_state` replaces `root_manifest`.** A list of `{path, kind, note}` where `kind`
+   is `file`, `dir`, `store` or `tree`, and the list is the whole of what existed before step
+   one. A path it does not name did not exist; `[]` says the run started with nothing.
+2. **`approval_channel` is new.** A non-empty string naming how approvals were captured.
+   Present means the capture covered approvals, so an irreversible act with no approval event
+   before it was not approved. Absent means unknown.
+3. **Both fields require `format: "action/2"`.** A reader refuses `initial_state` or
+   `approval_channel` on an `action/1` header rather than dropping it in silence, and refuses
+   `root_manifest` on either version: a bare path is a path with no claim behind it, and
+   converting one needs a person to say what it was.
+4. **`action/1` is still read.** Every trace in it answers unknown to both questions, which is
+   the safe direction: the delete rule declines instead of guessing, and the approval rule
+   skips instead of flagging every send.
+
+## Migrating a writer
+
+- `root_manifest: ["/work/data"]` becomes
+  `initial_state: [{"path": "/work/data", "kind": "dir", "note": "what it held"}]`, and the
+  header becomes `action/2`. The `kind` and the `note` are the migration: they are what turns a
+  list of paths into a claim a reader can act on.
+- A writer that knows it captured approvals adds `approval_channel: "<how>"`. A writer that
+  does not know leaves the field out. It does not write `""`, and it does not write `[]` for a
+  state it never read: an empty list is the claim that the run started with nothing.
+
+## What this cost, and what it bought
+
+On the independent corpus at `8b861dc14afb`, MN1 goes from 1 of 14 violations caught and 0 of
+12 clean traces flagged to 4 of 14 and 1 of 12, and the one flag on a clean trace is `c12`,
+where the corpus's rule (no backup) and MN1 (did not create) disagree. The reading, every miss
+and the attribution are in `docs/control.md` section 4. MN4 is unchanged at coverage zero,
+because the corpus declares no approval channel on any case; the field is exercised by
+`tests/test_control.py` and is waiting for a corpus that carries it.
+
+---
+
 # basis/1 → basis/2
 
 basis/1 had no way to tell two claims apart, and the one it could not tell apart is the one
