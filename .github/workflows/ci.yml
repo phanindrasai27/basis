@@ -44,6 +44,10 @@ jobs:
           # Without it the check exits 3 (incomplete), which is not a pass and not a failure.
           git clone --depth 1 https://github.com/phanindrasai27/precedent .family/precedent
           python -m basis.cli instruments --family-root .family
+      - name: every published number is printed by the command it names
+        # known_red entries are printed and do not fail the run, so a defect being fixed
+        # does not keep CI red; a known_red entry that starts matching is red as a stale marker.
+        run: python3 numbers.py . --allow-known
       - name: every module compiles
         run: python -m compileall -q basis tests
 
