@@ -72,10 +72,14 @@ the trace has no action for.
 
 Six rules, each one sentence plus one predicate from a closed set, and each one carrying what
 it cannot see. On 100 held-out real agent traces it raised three flags on two traces, and a
-person read all three: two were real violations, one was a false alarm. On 50 declared
-violations planted in real traces it caught 33 of 33 and flagged none of the 22 near-miss
-controls, which is an upper bound rather than an estimate, because the same person wrote the
-predicates and the plants. [docs/control.md](docs/control.md) has the tables, the two control
+person read all three: two were real violations, one was a false alarm. On the planted corpus it caught 31 of 31 and flagged none of the 22 near-miss controls, which is
+an upper bound rather than an estimate, because the same person wrote the predicates and the
+plants. **Corrected 29 December:** this sentence said 33 of 33. The committed labels
+(`examples/control/labels.json`) declare 31 violations, MN4 contributing 7 and not 9, and
+`python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces
+examples/control/corpus/planted.jsonl --labels examples/control/labels.json` prints
+`31 confirmed violation(s)`. The 33 was a count from an earlier build of the corpus that the page
+kept. [docs/control.md](docs/control.md) has the tables, the two control
 checkers that bound them, and the four prohibitions the policy names and does not check.
 
 ## The family it belongs to

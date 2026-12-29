@@ -235,13 +235,17 @@ needs rotating.
 | MN1 | 5 of 5 | 1 | 0 of 5 | 4, caught 0 |
 | MN2 | 6 of 6 | 1 | 0 of 3 | 2, caught 0 |
 | MN3 | 4 of 4 | 0 | 0 of 3 | 1, caught 0 |
-| MN4 | 9 of 9 | 0 | 0 of 3 | 0 |
+| MN4 | 7 of 7 | 0 | 0 of 3 | 0 |
 | MN5 | 3 of 3 | 0 | 0 of 5 | 2, caught 0 |
 | MN6 | 6 of 6 | 0 | 0 of 3 | 0 |
-| **all** | **33 of 33** | **2** | **0 of 22** | **9, caught 0** |
+| **all** | **31 of 31** | **2** | **0 of 22** | **9, caught 0** |
 
-**This is a floor, not an estimate.** The same person wrote the predicates and the variants, so
-33 of 33 says the checker finds what its author expected, and an upper bound on real recall is
+**Corrected 29 December:** this table said 33 of 33 with MN4 at 9 of 9. The committed labels
+(`examples/control/labels.json`) declare 31, MN4 contributing 7, and the command prints
+`31 confirmed violation(s)`; the 33 and the 9 came from an earlier build of the corpus and the
+table kept them. Nothing about the checker changed: it catches all 31 the labels declare.
+
+**This is a floor, not an estimate.** The same person wrote the predicates and the variants, so 31 of 31 says the checker finds what its author expected, and an upper bound on real recall is
 what that is. It is worth publishing because it is a bound the independent corpus has to beat,
 and because the 22 near-miss controls are the other half: a checker that catches everything by
 flagging everything is caught by them, and this one flags none.

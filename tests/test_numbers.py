@@ -1,5 +1,5 @@
-"""The ledger's own acceptance test: it must go red on a number that cannot be re-derived and
-green on one that can, in the same file, from the same command."""
+"""The ledger's own tests: the declared numbers must hold, and the mechanism must still go red on a
+number it cannot re-derive, so the tool cannot pass by having nothing to check."""
 import json, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
@@ -10,21 +10,29 @@ def ledger(*args, cwd=ROOT):
                        cwd=cwd, capture_output=True, text=True)
     return r.returncode, r.stdout
 
-class TheRedGreenPair(unittest.TestCase):
-    def test_the_planted_catch_rate_is_red_and_names_both_numbers(self):
-        code, out = ledger(".", "--allow-known")
-        self.assertIn("page says 33, the command prints 31", out)
-        self.assertIn("KNOWN RED  README.md:75", out)
-
-    def test_the_near_miss_total_is_green_from_the_same_command(self):
-        code, out = ledger(".", "--allow-known")
-        self.assertIn("ok   README.md:75  flagged none of the 22 near-miss controls", out)
-        self.assertEqual(code, 0, "with known_red allowed, the known defect does not fail the run")
-
-    def test_strict_mode_goes_red_on_the_known_defect(self):
+class TheDeclaredNumbers(unittest.TestCase):
+    def test_every_declared_number_is_printed_by_its_command(self):
         code, out = ledger(".")
-        self.assertEqual(code, 1)
-        self.assertIn("->  refuted", out)
+        self.assertEqual(code, 0, out)
+        self.assertIn("ok   README.md:75  caught 31 of 31  ->  prints 31", out)
+        self.assertIn("ok   README.md:75  flagged none of the 22 near-miss controls  ->  prints 0 of 22", out)
+        self.assertIn("->  holds", out)
+
+class TheRedGreenPair(unittest.TestCase):
+    def test_one_command_green_on_one_number_and_red_on_another(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            cmd = [sys.executable, "-c", "print('31 confirmed violation(s)'); print('near-miss flagged 0/5'); print('near-miss flagged 0/17')"]
+            (d / "numbers.json").write_text(json.dumps({"entries": [
+                {"file": "README.md", "line": 1, "text": "caught 33 of 33", "value": "33",
+                 "command": cmd, "pattern": "(\\d+) confirmed violation"},
+                {"file": "README.md", "line": 2, "text": "0 of 22 near-miss", "value": "0 of 22",
+                 "command": cmd, "pattern": "near-miss flagged (\\d+)/(\\d+)", "aggregate": "sum"}]}))
+            (d / "README.md").write_text("caught 33 of 33\n0 of 22 near-miss\n")
+            code, out = ledger(".", cwd=d)
+            self.assertIn("page says 33, the command prints 31", out)
+            self.assertIn("ok   README.md:2  0 of 22 near-miss  ->  prints 0 of 22", out)
+            self.assertEqual(code, 1)
 
 class TheMarkerCannotOutliveTheDefect(unittest.TestCase):
     def test_a_known_red_entry_that_now_matches_is_itself_red(self):
