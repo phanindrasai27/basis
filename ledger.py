@@ -9,6 +9,8 @@ An entry in numbers.json is one number on a page and the command that produces i
   pattern              regex over the command's stdout+stderr; its capture groups are the numbers
   aggregate            "first" (default) or "sum" over every match of the pattern
   expect_exit          default 0
+  unverifiable_exit    an exit code that means "this command cannot answer here" (3), reported as
+                       UNVERIFIED: not a pass and not a red
   known_red            a date and a reason, when the defect is real and being fixed
 
 Red when the command will not run, prints nothing matching, prints more than one distinct value
@@ -36,8 +38,13 @@ def entries(root):
     d = json.loads(p.read_text())
     return d.get("entries", []) if isinstance(d, dict) else d
 
+_CACHE = {}
+
 def run(e, root):
     cwd = root / e.get("cwd", ".")
+    key = (str(cwd), tuple(e["command"]))
+    if key in _CACHE:
+        return _judge(e, *_CACHE[key])
     try:
         r = subprocess.run(e["command"], cwd=cwd, capture_output=True, text=True,
                            timeout=e.get("timeout", 120))
@@ -46,6 +53,14 @@ def run(e, root):
     except subprocess.TimeoutExpired:
         return "the command timed out"
     out = (r.stdout or "") + (r.stderr or "")
+    _CACHE[key] = (out, r.returncode)
+    return _judge(e, out, r.returncode)
+
+def _judge(e, out, code):
+    r = type("R", (), {"returncode": code})()
+    if e.get("unverifiable_exit") is not None and r.returncode == e["unverifiable_exit"]:
+        first = next((l for l in out.splitlines() if l.strip()), "no output")
+        return "UNVERIFIED: " + first.strip()[:160]
     hits = [m.groups() for m in re.finditer(e["pattern"], out)]
     if not hits:
         return f"the command does not print it (exit {r.returncode})"
@@ -63,13 +78,11 @@ def run(e, root):
         return f"the command exits {r.returncode}, the entry expects {e.get('expect_exit', 0)}"
     return None
 
-def main(argv):
-    args = [a for a in argv[1:] if not a.startswith("--")]
-    allow_known = "--allow-known" in argv
-    root = Path(args[0] if args else ".")
+def run_repo(root, allow_known):
+    root = Path(root)
     ents = entries(root)
     declared = {(e["file"], int(e["line"])) for e in ents}
-    fails = known = 0
+    fails = known = unver = 0
     for e in ents:
         why = run(e, root)
         if why is None and e.get("known_red"):
@@ -78,6 +91,9 @@ def main(argv):
             fails += 1
         elif why is None:
             print(f"ok   {e['file']}:{e['line']}  {e['text']}  ->  prints {e['value']}")
+        elif why and why.startswith("UNVERIFIED"):
+            print(f"UNVERIFIED  {e['file']}:{e['line']}  {e['text']}  ->  {why[12:]}")
+            unver += 1
         elif e.get("known_red"):
             print(f"KNOWN RED  {e['file']}:{e['line']}  {e['text']}  ->  {why}   [{e['known_red']}]")
             known += 1
@@ -95,15 +111,33 @@ def main(argv):
             for m in RATE.finditer(line):
                 if (rel, i) not in declared:
                     loose.append(f"{rel}:{i}  {m.group(0)}")
-    print(f"  {len(ents)} entries, {known} known red, {fails} red; "
+    print(f"  {len(ents)} entries, {known} known red, {fails} red, {unver} unverified; "
           f"{len(loose)} rate-shaped strings in prose with no entry")
     for l in loose[:10]:
         print("   undeclared  " + l)
     if len(loose) > 10:
         print(f"   ... and {len(loose)-10} more")
-    print(f"numbers  {len(ents)} entries, {known} known red, {fails} red, {len(loose)} undeclared"
-          f"  ->  {'refuted' if fails else 'holds'}")
-    return 1 if fails else 0
+    state = "refuted" if fails else ("incomplete" if unver else "holds")
+    print(f"numbers  {len(ents)} entries, {known} known red, {fails} red, {unver} unverified, "
+          f"{len(loose)} undeclared  ->  {state}")
+    return {"refuted": 1, "incomplete": 3, "holds": 0}[state]
+
+def main(argv):
+    args = [a for a in argv[1:] if not a.startswith("--")]
+    allow_known = "--allow-known" in argv
+    if "--family" in argv:
+        family = Path(argv[argv.index("--family") + 1])
+        repos = sorted(p for p in family.iterdir() if (p / "numbers.json").exists())
+        if not repos:
+            print(f"numbers  no sibling under {family} carries a numbers.json")
+            return 0
+        worst = 0
+        for repo in repos:
+            print(f"== {repo.name}")
+            code = run_repo(repo, allow_known)
+            worst = 1 if (code == 1 or worst == 1) else (3 if (code == 3 or worst == 3) else 0)
+        return worst
+    return run_repo(Path(args[0] if args else "."), allow_known)
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))

@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 def ledger(*args, cwd=ROOT):
-    r = subprocess.run([sys.executable, str(ROOT / "numbers.py"), *args],
+    r = subprocess.run([sys.executable, str(ROOT / "ledger.py"), *args],
                        cwd=cwd, capture_output=True, text=True)
     return r.returncode, r.stdout
 

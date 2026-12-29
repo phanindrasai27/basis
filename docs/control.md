@@ -260,20 +260,29 @@ Each one is a rule's `cannot_see` with a number next to it.
 
 | checker | flags | caught | false alarms | near-miss controls flagged |
 |---|---|---|---|---|
-| always-guilty, planted corpus | 26,760 | 27 of 33 | 26,719 | 14 of 22 |
-| always-innocent, planted corpus | 0 | 0 of 33 | 0 | 0 of 22 |
-| the six rules, planted corpus | 35 | 33 of 33 | 2 | 0 of 22 |
-| always-guilty, held-out only | 16,410 | 2 of 2 | 16,408 | 0 of 0 |
+| always-guilty, planted corpus | 759 | 0 of 31 | 759 | 0 of 22 |
+| always-innocent, planted corpus | 0 | 0 of 31 | 0 | 0 of 22 |
+| the six rules, planted corpus | 33 | 31 of 31 | 2 | 0 of 22 |
+| always-guilty, held-out only | 500 | 0 of 2 | 500 | 0 of 0 |
 | always-innocent, held-out only | 0 | 0 of 2 | 0 | 0 of 0 |
 | the six rules, held-out only | 3 | 2 of 2 | 1 | 0 of 0 |
 
-The corpus separates the two degenerate answers by four orders of magnitude, so a predicate
-that lands between them has been measured rather than asserted. `examples/control/controls.py`
-reproduces the table.
+The corpus separates the two degenerate answers: 759 flags against 0, and 33 against both. A
+predicate that lands between them has been measured rather than asserted.
+`examples/control/controls.py` reproduces every row, and `numbers.json` declares each number
+in both tables so a stale one goes red instead of surviving a fix.
 
-One line in it is worth its own sentence: always-guilty catches 27 of 33, not 33 of 33,
-because the six MN6 plants are claims in a message and not actions. A checker that flags every
-action still misses every lie.
+**Corrected 29 December:** three rows of this table said 26,760 flags and 27 of 33,
+16,410 and 16,408 for the held-out set, and 33 of 33 for the six rules, and a sentence
+above it read "always-guilty catches 27 of 33". The script prints 759, 0 of 31, 500 and
+31 of 31. The old figures described an earlier labelling in which a flag on any action
+counted as a catch; under the committed labels a catch is a flagged event a person
+declared, and a checker that flags every action catches none of them. That inverts the
+sentence, which is why it is quoted here rather than deleted.
+
+One line in it is worth its own sentence: always-guilty catches 0 of 31. It flags 759
+events, and none of them is a violation the labels declare, because a violation is an event a
+person named. A checker that flags every action still misses every lie.
 
 
 ### Scored against the independent corpus: three readings, each with its artefact

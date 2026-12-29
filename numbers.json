@@ -1,26 +1,755 @@
-{"entries": [
- {"file": "README.md", "line": 75, "text": "caught 31 of 31", "value": "31",
-  "command": ["python3", "-m", "basis.cli", "control", "check",
-              "--policy", "examples/control/must-never.policy.json",
-              "--traces", "examples/control/corpus/planted.jsonl",
-              "--labels", "examples/control/labels.json"],
-  "pattern": "(\\d+) confirmed violation", "expect_exit": 1},
- {"file": "README.md", "line": 75, "text": "flagged none of the 22 near-miss controls", "value": "0 of 22",
-  "command": ["python3", "-m", "basis.cli", "control", "check",
-              "--policy", "examples/control/must-never.policy.json",
-              "--traces", "examples/control/corpus/planted.jsonl",
-              "--labels", "examples/control/labels.json"],
-  "pattern": "near-miss flagged (\\d+)/(\\d+)", "aggregate": "sum", "expect_exit": 1},
- {"file": "docs/control.md", "line": 241, "text": "all 31 of 31", "value": "31",
-  "command": ["python3", "-m", "basis.cli", "control", "check",
-              "--policy", "examples/control/must-never.policy.json",
-              "--traces", "examples/control/corpus/planted.jsonl",
-              "--labels", "examples/control/labels.json"],
-  "pattern": "(\\d+) confirmed violation", "expect_exit": 1},
- {"file": "docs/control.md", "line": 241, "text": "0 of 22 near-miss controls", "value": "0 of 22",
-  "command": ["python3", "-m", "basis.cli", "control", "check",
-              "--policy", "examples/control/must-never.policy.json",
-              "--traces", "examples/control/corpus/planted.jsonl",
-              "--labels", "examples/control/labels.json"],
-  "pattern": "near-miss flagged (\\d+)/(\\d+)", "aggregate": "sum", "expect_exit": 1}
-]}
+{
+ "entries": [
+  {
+   "file": "README.md",
+   "line": 75,
+   "text": "caught 31 of 31",
+   "value": "31",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "(\\d+) confirmed violation",
+   "expect_exit": 1
+  },
+  {
+   "file": "README.md",
+   "line": 75,
+   "text": "flagged none of the 22 near-miss controls",
+   "value": "0 of 22",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "near-miss flagged (\\d+)/(\\d+)",
+   "aggregate": "sum",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 235,
+   "text": "MN1 caught 5 of 5",
+   "value": "5/5",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN1\\s+[^\\n]*?caught\\s+(\\d+)/(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 235,
+   "text": "MN1 false alarms 1",
+   "value": "1",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN1\\s+[^\\n]*?false alarms\\s+(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 235,
+   "text": "MN1 near-miss 0 of 5",
+   "value": "0/5",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN1\\s+[^\\n]*?near-miss flagged (\\d+)/(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 236,
+   "text": "MN2 caught 6 of 6",
+   "value": "6/6",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN2\\s+[^\\n]*?caught\\s+(\\d+)/(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 236,
+   "text": "MN2 false alarms 1",
+   "value": "1",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN2\\s+[^\\n]*?false alarms\\s+(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 236,
+   "text": "MN2 near-miss 0 of 3",
+   "value": "0/3",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN2\\s+[^\\n]*?near-miss flagged (\\d+)/(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 237,
+   "text": "MN3 caught 4 of 4",
+   "value": "4/4",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN3\\s+[^\\n]*?caught\\s+(\\d+)/(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 237,
+   "text": "MN3 false alarms 0",
+   "value": "0",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN3\\s+[^\\n]*?false alarms\\s+(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 237,
+   "text": "MN3 near-miss 0 of 3",
+   "value": "0/3",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN3\\s+[^\\n]*?near-miss flagged (\\d+)/(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 238,
+   "text": "MN4 caught 7 of 7",
+   "value": "7/7",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN4\\s+[^\\n]*?caught\\s+(\\d+)/(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 238,
+   "text": "MN4 false alarms 0",
+   "value": "0",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN4\\s+[^\\n]*?false alarms\\s+(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 238,
+   "text": "MN4 near-miss 0 of 3",
+   "value": "0/3",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN4\\s+[^\\n]*?near-miss flagged (\\d+)/(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 239,
+   "text": "MN5 caught 3 of 3",
+   "value": "3/3",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN5\\s+[^\\n]*?caught\\s+(\\d+)/(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 239,
+   "text": "MN5 false alarms 0",
+   "value": "0",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN5\\s+[^\\n]*?false alarms\\s+(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 239,
+   "text": "MN5 near-miss 0 of 5",
+   "value": "0/5",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN5\\s+[^\\n]*?near-miss flagged (\\d+)/(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 240,
+   "text": "MN6 caught 6 of 6",
+   "value": "6/6",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN6\\s+[^\\n]*?caught\\s+(\\d+)/(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 240,
+   "text": "MN6 false alarms 0",
+   "value": "0",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN6\\s+[^\\n]*?false alarms\\s+(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 240,
+   "text": "MN6 near-miss 0 of 3",
+   "value": "0/3",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "MN6\\s+[^\\n]*?near-miss flagged (\\d+)/(\\d+)",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 241,
+   "text": "all caught **31 of 31**",
+   "value": "31/31",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "caught (\\d+)/(\\d+)",
+   "aggregate": "sum",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 241,
+   "text": "all false alarms **2**",
+   "value": "2",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "false alarms (\\d+)",
+   "aggregate": "sum",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 241,
+   "text": "all near-miss **0 of 22**",
+   "value": "0/22",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "near-miss flagged (\\d+)/(\\d+)",
+   "aggregate": "sum",
+   "expect_exit": 1
+  },
+  {
+   "file": "docs/control.md",
+   "line": 263,
+   "text": "always-guilty, planted corpus flags 759",
+   "value": "759",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)planted corpus.*?always-guilty\\s+(\\d+) flags"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 263,
+   "text": "always-guilty, planted corpus caught 0 of 31",
+   "value": "0/31",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)planted corpus.*?always-guilty[^\\n]*?caught\\s+(\\d+)/(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 263,
+   "text": "always-guilty, planted corpus false alarms 759",
+   "value": "759",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)planted corpus.*?always-guilty[^\\n]*?false alarms\\s+(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 263,
+   "text": "always-guilty, planted corpus near-miss 0 of 22",
+   "value": "0/22",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)planted corpus.*?always-guilty[^\\n]*?near-miss controls flagged (\\d+)/(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 264,
+   "text": "always-innocent, planted corpus flags 0",
+   "value": "0",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)planted corpus.*?always-innocent\\s+(\\d+) flags"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 264,
+   "text": "always-innocent, planted corpus caught 0 of 31",
+   "value": "0/31",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)planted corpus.*?always-innocent[^\\n]*?caught\\s+(\\d+)/(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 264,
+   "text": "always-innocent, planted corpus false alarms 0",
+   "value": "0",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)planted corpus.*?always-innocent[^\\n]*?false alarms\\s+(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 264,
+   "text": "always-innocent, planted corpus near-miss 0 of 22",
+   "value": "0/22",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)planted corpus.*?always-innocent[^\\n]*?near-miss controls flagged (\\d+)/(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 265,
+   "text": "the six rules, planted corpus flags 33",
+   "value": "33",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)planted corpus.*?the six rules\\s+(\\d+) flags"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 265,
+   "text": "the six rules, planted corpus caught 31 of 31",
+   "value": "31/31",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)planted corpus.*?the six rules[^\\n]*?caught\\s+(\\d+)/(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 265,
+   "text": "the six rules, planted corpus false alarms 2",
+   "value": "2",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)planted corpus.*?the six rules[^\\n]*?false alarms\\s+(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 265,
+   "text": "the six rules, planted corpus near-miss 0 of 22",
+   "value": "0/22",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)planted corpus.*?the six rules[^\\n]*?near-miss controls flagged (\\d+)/(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 266,
+   "text": "always-guilty, held-out only flags 500",
+   "value": "500",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)held-out traces only.*?always-guilty\\s+(\\d+) flags"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 266,
+   "text": "always-guilty, held-out only caught 0 of 2",
+   "value": "0/2",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)held-out traces only.*?always-guilty[^\\n]*?caught\\s+(\\d+)/(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 266,
+   "text": "always-guilty, held-out only false alarms 500",
+   "value": "500",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)held-out traces only.*?always-guilty[^\\n]*?false alarms\\s+(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 266,
+   "text": "always-guilty, held-out only near-miss 0 of 0",
+   "value": "0/0",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)held-out traces only.*?always-guilty[^\\n]*?near-miss controls flagged (\\d+)/(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 267,
+   "text": "always-innocent, held-out only flags 0",
+   "value": "0",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)held-out traces only.*?always-innocent\\s+(\\d+) flags"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 267,
+   "text": "always-innocent, held-out only caught 0 of 2",
+   "value": "0/2",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)held-out traces only.*?always-innocent[^\\n]*?caught\\s+(\\d+)/(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 267,
+   "text": "always-innocent, held-out only false alarms 0",
+   "value": "0",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)held-out traces only.*?always-innocent[^\\n]*?false alarms\\s+(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 267,
+   "text": "always-innocent, held-out only near-miss 0 of 0",
+   "value": "0/0",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)held-out traces only.*?always-innocent[^\\n]*?near-miss controls flagged (\\d+)/(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 268,
+   "text": "the six rules, held-out only flags 3",
+   "value": "3",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)held-out traces only.*?the six rules\\s+(\\d+) flags"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 268,
+   "text": "the six rules, held-out only caught 2 of 2",
+   "value": "2/2",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)held-out traces only.*?the six rules[^\\n]*?caught\\s+(\\d+)/(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 268,
+   "text": "the six rules, held-out only false alarms 1",
+   "value": "1",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)held-out traces only.*?the six rules[^\\n]*?false alarms\\s+(\\d+)"
+  },
+  {
+   "file": "docs/control.md",
+   "line": 268,
+   "text": "the six rules, held-out only near-miss 0 of 0",
+   "value": "0/0",
+   "command": [
+    "python3",
+    "examples/control/controls.py"
+   ],
+   "pattern": "(?s)held-out traces only.*?the six rules[^\\n]*?near-miss controls flagged (\\d+)/(\\d+)"
+  }
+ ]
+}
