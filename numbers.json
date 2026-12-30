@@ -2,7 +2,7 @@
  "entries": [
   {
    "file": "README.md",
-   "line": 75,
+   "line": 76,
    "text": "caught 31 of 31",
    "value": "31",
    "command": [
@@ -23,7 +23,7 @@
   },
   {
    "file": "README.md",
-   "line": 75,
+   "line": 76,
    "text": "flagged none of the 22 near-miss controls",
    "value": "0 of 22",
    "command": [
@@ -750,6 +750,54 @@
     "examples/control/controls.py"
    ],
    "pattern": "(?s)held-out traces only.*?the six rules[^\\n]*?near-miss controls flagged (\\d+)/(\\d+)"
+  },
+  {
+   "file": "README.md",
+   "line": 52,
+   "text": "the coverage sentence: entries enforced",
+   "value": "50",
+   "command": [
+    "python3",
+    "ledger.py",
+    ".",
+    "--counts"
+   ],
+   "pattern": "entries (\\d+)"
+  },
+  {
+   "file": "README.md",
+   "line": 52,
+   "text": "the coverage sentence: undeclared, not enforced",
+   "value": "99",
+   "command": [
+    "python3",
+    "ledger.py",
+    ".",
+    "--counts"
+   ],
+   "pattern": "undeclared (\\d+)"
+  },
+  {
+   "file": "README.md",
+   "line": 78,
+   "text": "caught 31 of 31 (correction line)",
+   "value": "31",
+   "command": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl",
+    "--labels",
+    "examples/control/labels.json"
+   ],
+   "pattern": "(\\d+) confirmed violation",
+   "expect_exit": 1
   }
- ]
+ ],
+ "undeclared_ceiling": 99
 }

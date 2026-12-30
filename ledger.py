@@ -31,12 +31,15 @@ RATE = re.compile(r"\b\d+\s*(?:of|out of)\s*\d+\b|\b\d+/\d+\b|\b\d+(?:\.\d+)?\s*
 def ints(s):
     return [int(x) for x in re.findall(r"\d+", s)]
 
-def entries(root):
+def manifest(root):
     p = root / "numbers.json"
     if not p.exists():
-        return []
+        return {}
     d = json.loads(p.read_text())
-    return d.get("entries", []) if isinstance(d, dict) else d
+    return d if isinstance(d, dict) else {"entries": d}
+
+def entries(root):
+    return manifest(root).get("entries", [])
 
 _CACHE = {}
 
@@ -78,6 +81,19 @@ def _judge(e, out, code):
         return f"the command exits {r.returncode}, the entry expects {e.get('expect_exit', 0)}"
     return None
 
+def undeclared(root, declared):
+    loose = []
+    for p in sorted(root.glob("*.md")) + sorted(root.glob("docs/*.md")):
+        rel = str(p.relative_to(root))
+        for i, line in enumerate(p.read_text(errors="replace").splitlines(), 1):
+            if "ledger: ignore" in line:
+                continue
+            for m in RATE.finditer(line):
+                if (rel, i) not in declared:
+                    loose.append(f"{rel}:{i}  {m.group(0)}")
+    return loose
+
+
 def run_repo(root, allow_known):
     root = Path(root)
     ents = entries(root)
@@ -101,16 +117,19 @@ def run_repo(root, allow_known):
         else:
             print(f"RED  {e['file']}:{e['line']}  {e['text']}  ->  {why}")
             fails += 1
-    md = sorted(root.glob("*.md")) + sorted(root.glob("docs/*.md"))
-    loose = []
-    for p in md:
-        rel = str(p.relative_to(root))
-        for i, line in enumerate(p.read_text(errors="replace").splitlines(), 1):
-            if "ledger: ignore" in line:
-                continue
-            for m in RATE.finditer(line):
-                if (rel, i) not in declared:
-                    loose.append(f"{rel}:{i}  {m.group(0)}")
+    loose = undeclared(root, declared)
+    ceiling = manifest(root).get("undeclared_ceiling")
+    if ceiling is not None:
+        if len(loose) > ceiling:
+            print(f"RED  undeclared numbers grew: {ceiling} was the ceiling, {len(loose)} are "
+                  f"undeclared now. Declare the new ones or remove them.")
+            fails += 1
+        elif len(loose) < ceiling:
+            print(f"RED  the ceiling is stale: it says {ceiling}, this tree has {len(loose)}. "
+                  f"Lower it in the same commit, or the next number added takes its place.")
+            fails += 1
+        else:
+            print(f"ok   undeclared ceiling {ceiling}: the count may only go down, and it has not grown")
     print(f"  {len(ents)} entries, {known} known red, {fails} red, {unver} unverified; "
           f"{len(loose)} rate-shaped strings in prose with no entry")
     for l in loose[:10]:
@@ -125,6 +144,13 @@ def run_repo(root, allow_known):
 def main(argv):
     args = [a for a in argv[1:] if not a.startswith("--")]
     allow_known = "--allow-known" in argv
+    if "--counts" in argv:
+        root = Path(args[0] if args else ".")
+        ents = entries(root)
+        loose = undeclared(root, {(e["file"], int(e["line"])) for e in ents})
+        print(f"entries {len(ents)}")
+        print(f"undeclared {len(loose)}")
+        return 0
     if "--family" in argv:
         family = Path(argv[argv.index("--family") + 1])
         repos = sorted(p for p in family.iterdir() if (p / "numbers.json").exists())

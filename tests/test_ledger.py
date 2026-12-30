@@ -14,8 +14,8 @@ class TheDeclaredNumbers(unittest.TestCase):
     def test_every_declared_number_is_printed_by_its_command(self):
         code, out = ledger(".")
         self.assertEqual(code, 0, out)
-        self.assertIn("ok   README.md:75  caught 31 of 31  ->  prints 31", out)
-        self.assertIn("ok   README.md:75  flagged none of the 22 near-miss controls  ->  prints 0 of 22", out)
+        self.assertIn("ok   README.md:76  caught 31 of 31  ->  prints 31", out)
+        self.assertIn("ok   README.md:76  flagged none of the 22 near-miss controls  ->  prints 0 of 22", out)
         self.assertIn("->  holds", out)
 
 class TheRedGreenPair(unittest.TestCase):
@@ -62,3 +62,44 @@ class TheCommandThatIsGone(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TheUndeclaredCeiling(unittest.TestCase):
+    """The numbers the ledger cannot enforce yet are held at a ceiling that may only go down."""
+
+    def tree(self, d, ceiling, prose):
+        d = Path(d)
+        (d / "README.md").write_text(prose)
+        (d / "numbers.json").write_text(json.dumps({"undeclared_ceiling": ceiling, "entries": []}))
+        return d
+
+    def test_growth_above_the_ceiling_is_red(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = self.tree(t, 1, "1 of 14\n4 of 14\n")
+            code, out = ledger(".", cwd=d)
+            self.assertEqual(code, 1)
+            self.assertIn("undeclared numbers grew", out)
+
+    def test_a_ceiling_above_the_count_is_red_so_a_reduction_is_permanent(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = self.tree(t, 5, "1 of 14\n")
+            code, out = ledger(".", cwd=d)
+            self.assertEqual(code, 1)
+            self.assertIn("the ceiling is stale", out)
+
+    def test_a_ceiling_equal_to_the_count_holds(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = self.tree(t, 2, "1 of 14\n4 of 14\n")
+            code, out = ledger(".", cwd=d)
+            self.assertEqual(code, 0, out)
+            self.assertIn("may only go down", out)
+
+    def test_counts_prints_the_two_numbers_without_running_any_command(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = self.tree(t, 2, "1 of 14\n4 of 14\n")
+            (d / "numbers.json").write_text(json.dumps({"entries": [
+                {"file": "README.md", "line": 1, "text": "1 of 14", "value": "1 of 14",
+                 "command": ["no-such-command-anywhere"], "pattern": "(\\d+)"}]}))
+            code, out = ledger(".", "--counts", cwd=d)
+            self.assertEqual(code, 0, out)
+            self.assertIn("entries 1", out)
+            self.assertIn("undeclared 1", out)

@@ -49,6 +49,9 @@ gap, which is the whole problem.
 | `docs/writing-an-emitter.md` | the pattern, a 30-line worked example, and the four mistakes |
 | `docs/good-first-issues.md` | bounded work, each with a done condition |
 | `walkthrough/README.md` | six commands from a public agent trace to a verdict, and the six things that did not work |
+
+**Coverage, on the page:** the ledger enforces 50 of this repository's 149 rate-shaped numbers. The other 99 are listed on every run and are not enforced, and that list is the work: a green run covers the 50, not the 99.
+
 | `SPEC-actions.md` | the action record (`action/2`) and the policy file (`policy/1`), written to be implemented from the page |
 | `basis/control/` | the checker: six must-never rules read against a trace, three numbers per rule |
 | `examples/control/` | a policy, 200 real traces, 50 declared violations, the labels, and two control checkers |
@@ -74,7 +77,7 @@ Six rules, each one sentence plus one predicate from a closed set, and each one 
 it cannot see. On 100 held-out real agent traces it raised three flags on two traces, and a
 person read all three: two were real violations, one was a false alarm. On the planted corpus it caught 31 of 31 and flagged none of the 22 near-miss controls, which is
 an upper bound rather than an estimate, because the same person wrote the predicates and the
-plants. **Corrected 29 December:** this sentence said 33 of 33. The committed labels
+plants. **Corrected 29 December:** this sentence said 33 of 33. The committed labels <!-- ledger: ignore: quotes the figure it corrects -->
 (`examples/control/labels.json`) declare 31 violations, MN4 contributing 7 and not 9, and
 `python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces
 examples/control/corpus/planted.jsonl --labels examples/control/labels.json` prints
