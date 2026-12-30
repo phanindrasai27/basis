@@ -50,7 +50,7 @@ gap, which is the whole problem.
 | `docs/good-first-issues.md` | bounded work, each with a done condition |
 | `walkthrough/README.md` | six commands from a public agent trace to a verdict, and the six things that did not work |
 
-**Coverage, on the page:** the ledger enforces 50 of this repository's 149 rate-shaped numbers. The other 99 are listed on every run and are not enforced, and that list is the work: a green run covers the 50, not the 99.
+**Coverage, on the page:** the ledger prints four figures on every run - 127 rate-shaped strings in scope, 27 of them on a line `numbers.json` declares and checked against the command that prints them, 99 listed and not checked, and 1 behind a `ledger: ignore` marker. What it guarantees is that `numbers.json` agrees with its commands. It does not read this page: a number edited here is not caught.
 
 | `SPEC-actions.md` | the action record (`action/2`) and the policy file (`policy/1`), written to be implemented from the page |
 | `basis/control/` | the checker: six must-never rules read against a trace, three numbers per rule |

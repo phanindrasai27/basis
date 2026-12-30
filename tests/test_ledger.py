@@ -84,7 +84,7 @@ class TheUndeclaredCeiling(unittest.TestCase):
             d = self.tree(t, 5, "1 of 14\n")
             code, out = ledger(".", cwd=d)
             self.assertEqual(code, 1)
-            self.assertIn("the ceiling is stale", out)
+            self.assertIn("undeclared_ceiling is stale", out)
 
     def test_a_ceiling_equal_to_the_count_holds(self):
         with tempfile.TemporaryDirectory() as t:
@@ -103,3 +103,25 @@ class TheUndeclaredCeiling(unittest.TestCase):
             self.assertEqual(code, 0, out)
             self.assertIn("entries 1", out)
             self.assertIn("undeclared 1", out)
+
+class TheIgnoreMarkerIsCounted(unittest.TestCase):
+    """A marker silences a line, so a marker written with the number is an escape hatch unless
+    the markers themselves are counted and held at a ceiling."""
+
+    def tree(self, d, markers):
+        d = Path(d)
+        (d / "README.md").write_text("".join(f"{i} of 9 <!-- ledger: ignore -->\n" for i in range(markers)))
+        (d / "numbers.json").write_text(json.dumps({"entries": [], "ignored_ceiling": 1}))
+        return d
+
+    def test_one_marker_holds(self):
+        with tempfile.TemporaryDirectory() as t:
+            code, out = ledger(".", cwd=self.tree(t, 1))
+            self.assertEqual(code, 0, out)
+            self.assertIn("ignored  README.md:1", out)
+
+    def test_a_second_marker_is_red(self):
+        with tempfile.TemporaryDirectory() as t:
+            code, out = ledger(".", cwd=self.tree(t, 2))
+            self.assertEqual(code, 1)
+            self.assertIn("ledger: ignore markers grew", out)

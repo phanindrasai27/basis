@@ -753,32 +753,6 @@
   },
   {
    "file": "README.md",
-   "line": 52,
-   "text": "the coverage sentence: entries enforced",
-   "value": "50",
-   "command": [
-    "python3",
-    "ledger.py",
-    ".",
-    "--counts"
-   ],
-   "pattern": "entries (\\d+)"
-  },
-  {
-   "file": "README.md",
-   "line": 52,
-   "text": "the coverage sentence: undeclared, not enforced",
-   "value": "99",
-   "command": [
-    "python3",
-    "ledger.py",
-    ".",
-    "--counts"
-   ],
-   "pattern": "undeclared (\\d+)"
-  },
-  {
-   "file": "README.md",
    "line": 78,
    "text": "caught 31 of 31 (correction line)",
    "value": "31",
@@ -797,7 +771,60 @@
    ],
    "pattern": "(\\d+) confirmed violation",
    "expect_exit": 1
+  },
+  {
+   "file": "README.md",
+   "line": 53,
+   "text": "coverage sentence: declared strings",
+   "value": "27",
+   "command": [
+    "python3",
+    "ledger.py",
+    ".",
+    "--counts"
+   ],
+   "pattern": "declared_strings (\\d+)"
+  },
+  {
+   "file": "README.md",
+   "line": 53,
+   "text": "coverage sentence: undeclared strings",
+   "value": "99",
+   "command": [
+    "python3",
+    "ledger.py",
+    ".",
+    "--counts"
+   ],
+   "pattern": "undeclared (\\d+)"
+  },
+  {
+   "file": "README.md",
+   "line": 53,
+   "text": "coverage sentence: ignored markers",
+   "value": "1",
+   "command": [
+    "python3",
+    "ledger.py",
+    ".",
+    "--counts"
+   ],
+   "pattern": "ignored (\\d+)"
+  },
+  {
+   "file": "README.md",
+   "line": 53,
+   "text": "coverage sentence: strings in scope",
+   "value": "127",
+   "command": [
+    "python3",
+    "ledger.py",
+    ".",
+    "--counts"
+   ],
+   "pattern": "in_scope (\\d+)"
   }
  ],
- "undeclared_ceiling": 99
+ "undeclared_ceiling": 99,
+ "ignored_ceiling": 1
 }

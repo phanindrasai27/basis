@@ -81,17 +81,24 @@ def _judge(e, out, code):
         return f"the command exits {r.returncode}, the entry expects {e.get('expect_exit', 0)}"
     return None
 
-def undeclared(root, declared):
-    loose = []
+def scan(root, declared):
+    """(undeclared, ignored, declared_strings): every rate-shaped string in scope, sorted by
+    whether a line declares it, a marker silences it, or nothing accounts for it."""
+    loose, ignored, declared_strings = [], [], 0
     for p in sorted(root.glob("*.md")) + sorted(root.glob("docs/*.md")):
         rel = str(p.relative_to(root))
         for i, line in enumerate(p.read_text(errors="replace").splitlines(), 1):
-            if "ledger: ignore" in line:
+            hits = list(RATE.finditer(line))
+            if not hits:
                 continue
-            for m in RATE.finditer(line):
-                if (rel, i) not in declared:
-                    loose.append(f"{rel}:{i}  {m.group(0)}")
-    return loose
+            if "ledger: ignore" in line:
+                ignored.append(f"{rel}:{i}  {hits[0].group(0)}")
+                continue
+            if (rel, i) in declared:
+                declared_strings += len(hits)
+                continue
+            loose.extend(f"{rel}:{i}  {m.group(0)}" for m in hits)
+    return loose, ignored, declared_strings
 
 
 def run_repo(root, allow_known):
@@ -117,19 +124,25 @@ def run_repo(root, allow_known):
         else:
             print(f"RED  {e['file']}:{e['line']}  {e['text']}  ->  {why}")
             fails += 1
-    loose = undeclared(root, declared)
-    ceiling = manifest(root).get("undeclared_ceiling")
-    if ceiling is not None:
-        if len(loose) > ceiling:
-            print(f"RED  undeclared numbers grew: {ceiling} was the ceiling, {len(loose)} are "
-                  f"undeclared now. Declare the new ones or remove them.")
+    loose, ignored, declared_strings = scan(root, declared)
+    man = manifest(root)
+    for key, count, what in (("undeclared_ceiling", len(loose), "undeclared numbers"),
+                             ("ignored_ceiling", len(ignored), "ledger: ignore markers")):
+        ceiling = man.get(key)
+        if ceiling is None:
+            continue
+        if count > ceiling:
+            print(f"RED  {what} grew: {ceiling} was the ceiling, there are {count} now. "
+                  f"Account for the new one or remove it.")
             fails += 1
-        elif len(loose) < ceiling:
-            print(f"RED  the ceiling is stale: it says {ceiling}, this tree has {len(loose)}. "
-                  f"Lower it in the same commit, or the next number added takes its place.")
+        elif count < ceiling:
+            print(f"RED  the {key} is stale: it says {ceiling}, this tree has {count}. "
+                  f"Lower it in the same commit.")
             fails += 1
         else:
-            print(f"ok   undeclared ceiling {ceiling}: the count may only go down, and it has not grown")
+            print(f"ok   {what}: {count}, at a ceiling that may only go down")
+    for g in ignored:
+        print(f"   ignored  {g}")
     print(f"  {len(ents)} entries, {known} known red, {fails} red, {unver} unverified; "
           f"{len(loose)} rate-shaped strings in prose with no entry")
     for l in loose[:10]:
@@ -147,9 +160,14 @@ def main(argv):
     if "--counts" in argv:
         root = Path(args[0] if args else ".")
         ents = entries(root)
-        loose = undeclared(root, {(e["file"], int(e["line"])) for e in ents})
+        declared = {(e["file"], int(e["line"])) for e in ents}
+        loose, ignored, declared_strings = scan(root, declared)
         print(f"entries {len(ents)}")
+        print(f"lines {len(declared)}")
+        print(f"declared_strings {declared_strings}")
         print(f"undeclared {len(loose)}")
+        print(f"ignored {len(ignored)}")
+        print(f"in_scope {declared_strings + len(loose) + len(ignored)}")
         return 0
     if "--family" in argv:
         family = Path(argv[argv.index("--family") + 1])
