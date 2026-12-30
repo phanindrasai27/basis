@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""numbers: every published number names the command that prints it.
+"""numbers: every number the ledger declares names the command that prints it.
 
 An entry in numbers.json is one number on a page and the command that produces it:
 
-  file, line, text     where it is published, and the words as they appear
+  file, line           where it is published
+  text                 a short label for the entry, printed beside it in every line; it is not
+                       compared with the page
   value                what the page says: "33", "0 of 22", "7/18", "38.9%"
   command              argv list, run with no shell, from cwd (default the repo root)
   pattern              regex over the command's stdout+stderr; its capture groups are the numbers
@@ -14,9 +16,16 @@ An entry in numbers.json is one number on a page and the command that produces i
   known_red            a date and a reason, when the defect is real and being fixed
 
 Red when the command will not run, prints nothing matching, prints more than one distinct value
-without saying how to aggregate, prints a different value, or exits unexpectedly. A rate-shaped
-string in tracked Markdown with no entry is also red: a number published without a command is a
-claim, not a measurement.
+without saying how to aggregate, prints a different value, or exits unexpectedly.
+
+A rate-shaped string in tracked Markdown with no entry is not red: it is counted, held at
+undeclared_ceiling, and printed on every run. A number published without a command is a claim
+rather than a measurement, and the ledger's job here is to keep the size of that gap visible and
+shrinking, not to pretend it is closed. The count may not grow; when it falls, the ceiling has to
+fall with it in the same commit.
+
+What the ledger does not do: it never opens the page a number sits on. Its guarantee is that
+numbers.json agrees with its commands. A number edited in the prose is not caught.
 
 A known_red entry is printed as KNOWN RED and does not change the exit code under
 --allow-known, so a defect that is being fixed does not keep CI red. It fails in the other

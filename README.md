@@ -43,7 +43,7 @@ gap, which is the whole problem.
 | `basis/cli.py` | `basis read`, plus two reference instruments |
 | `basis/instruments/` | `citation` (a quote is the text at the lines it cites) and `truncation` (how much text an index drops), as worked instruments |
 | `basis/emitters.py` | five reference emitters that read other tools' existing output |
-| `ledger.py`, `numbers.json` | the ledger: every number in the prose names the command that prints it, and `python3 ledger.py .` re-runs them and compares |
+| `ledger.py`, `numbers.json` | the ledger: every number it declares names the command that prints it, and `python3 ledger.py .` re-runs those and compares; the rest are listed and not checked |
 | `examples/claims.json` | a real set, with the transcript that produced it |
 | `docs/instruments.md` | every tool in this family, what it answers, and whether it emits basis today |
 | `docs/writing-an-emitter.md` | the pattern, a 30-line worked example, and the four mistakes |
