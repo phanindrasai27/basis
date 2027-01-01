@@ -28,7 +28,7 @@ jobs:
       - name: the eleven checkouts
         run: |
           for repo in precedent trueline undone swarmtest github-talker cadence \
-                      vault-bookmarks evidence two-answers forward-deployed-engineer twice; do
+                      vault-bookmarks evidence two-answers forward-deployed-engineer twice assay; do
             git clone --depth 1 "https://github.com/phanindrasai27/$repo.git" "$repo"
           done
       - name: the grid, every command resolved and run
