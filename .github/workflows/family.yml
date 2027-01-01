@@ -47,6 +47,12 @@ jobs:
         # change to what the check asserts.
         working-directory: github-talker
         run: npm ci --no-audit --no-fund
+      - name: swarmtest's own dependencies
+        # Its suite is pytest, and its own CI installs the package before running it. Without
+        # the install, unittest discover finds no tests there and returns a green that measured
+        # nothing, which is worse than the error it raises now.
+        working-directory: swarmtest
+        run: python3 -m pip install '.[study]'
       - name: one command over the eleven
         # The whole family in one invocation: the grid, the instruments page, and every
         # repository's own test suite, ending in one verdict.
