@@ -40,9 +40,13 @@ jobs:
           check examples/passing.json 0
       - name: the instruments page agrees with the tools it describes
         run: |
-          # The check reads each tool's own declaration out of a checkout, so it needs one.
-          # Without it the check exits 3 (incomplete), which is not a pass and not a failure.
-          git clone --depth 1 https://github.com/phanindrasai27/precedent .family/precedent
+          # The check resolves every id the page names through that tool's own registry and runs
+          # it, so it needs a checkout of each tool whose row carries a command. A row whose
+          # checkout is missing is an id nobody can resolve, which is the failure this exists to
+          # catch, so the clones are not optional.
+          for repo in precedent trueline undone github-talker; do
+            git clone --depth 1 "https://github.com/phanindrasai27/$repo" ".family/$repo"
+          done
           python -m basis.cli instruments --family-root .family
       - name: every published number is printed by the command it names
         # known_red entries are printed and do not fail the run, so a defect being fixed
