@@ -8,7 +8,8 @@
       "verdict": "supported",
       "kind": "measured",
       "mode": "finding",
-      "basis": "python -m compileall -q basis tests; exit 0",
+      "basis": "basis.modules-compile: python3 -m compileall -q basis tests; exit 0",
+      "command": "basis.modules-compile",
       "coverage": {"n": 1, "of": 1, "unit": "compile run"},
       "cannot_see": [
         "anything about behaviour: a module that compiles can still be wrong, and this claim says only that the parser accepted it",
