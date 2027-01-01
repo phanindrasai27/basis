@@ -1,6 +1,6 @@
 {
   "format": "family/1",
-  "note": "The eleven tools, and the command that runs each one's own tests. basis family runs the grid, the instruments check and every suite below in one invocation and prints one verdict. A row with no test command names why in tests_why; a row cannot be silent about being unchecked.",
+  "note": "The eleven tools, and the command that runs each one's own tests. basis family runs the grid, the instruments check and every suite below in one invocation and prints one verdict. A row with no test command names why in tests_why; a row cannot be silent about being unchecked. A row may declare `setup`, an argv run before its tests; a setup that fails is reported as `setup failed`, never as the repository failing.",
   "tools": [
     {
       "tool": "basis",
@@ -74,7 +74,17 @@
         "-m",
         "pytest",
         "-q"
-      ]
+      ],
+      "setup": [
+        "python3",
+        "-m",
+        "pip",
+        "install",
+        "-q",
+        "-e",
+        ".[study]"
+      ],
+      "setup_timeout": 900
     },
     {
       "tool": "evidence",
@@ -94,7 +104,14 @@
       "tests": [
         "npm",
         "test"
-      ]
+      ],
+      "setup": [
+        "npm",
+        "ci",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "setup_timeout": 900
     },
     {
       "tool": "forward-deployed-engineer",

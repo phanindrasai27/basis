@@ -38,17 +38,37 @@ def load_manifest(path=None) -> dict:
     for tool in raw.get("tools") or []:
         if not tool.get("tool"):
             raise ValueError(f"{path}: a tool row has no name")
+        if tool.get("setup") and not isinstance(tool["setup"], list):
+            raise ValueError(f"{path}: {tool['tool']} has a setup that is not an argv list")
         if not tool.get("tests") and not tool.get("tests_why"):
             raise ValueError(f"{path}: {tool['tool']} names no test command and no reason it has "
                              f"none; a row cannot be silent about being unchecked")
     return raw
 
 
+def _run_step(argv, cwd, timeout):
+    try:
+        done = subprocess.run(argv, cwd=str(cwd), capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return None, f"did not finish in {timeout}s"
+    except OSError as exc:
+        return None, f"will not run: {exc}"
+    text = (done.stdout or "") + (done.stderr or "")
+    lines = [l for l in text.splitlines() if l.strip()]
+    return done.returncode, (lines[-1] if lines else "")[:120]
+
+
 def run_suite(family_root: Path, tool: dict) -> dict:
-    """One repository's own tests: the command, its exit code, and the last line it printed."""
+    """One repository's own tests: the command, its exit code, and the last line it printed.
+
+    A row may declare a `setup` that runs first - `npm ci`, a package install, a fixture download.
+    A setup that fails is reported as `setup failed`, never as the repository failing its tests:
+    those are different facts about different people's work, and a tool that conflates them sends
+    a maintainer looking for a defect that is really a missing dependency on the runner.
+    """
     name = tool["tool"]
     repo = family_root / name
-    out = {"tool": name, "state": None, "exit": None, "last": ""}
+    out = {"tool": name, "state": None, "exit": None, "last": "", "setup": None}
     if not tool.get("tests"):
         out["state"] = "not run"
         out["last"] = tool.get("tests_why", "")
@@ -57,6 +77,13 @@ def run_suite(family_root: Path, tool: dict) -> dict:
         out["state"] = "absent"
         out["last"] = f"no checkout at {repo}"
         return out
+    if tool.get("setup"):
+        code, last = _run_step(tool["setup"], repo, tool.get("setup_timeout", 600))
+        out["setup"] = {"exit": code, "last": last}
+        if code != 0:
+            out["state"] = "setup failed"
+            out["last"] = last
+            return out
     try:
         done = subprocess.run(tool["tests"], cwd=str(repo), capture_output=True, text=True,
                               timeout=tool.get("timeout", 600))
@@ -97,9 +124,15 @@ def run(family_root, manifest=None, progress=None) -> dict:
 
     failed_cells = [f"{r}/{k}: {d}" for r, k, _s, ok, d in results if ok is False]
     broken_suites = [s for s in suites if s["state"] == "failed"]
+    broken_setups = [s for s in suites if s["state"] == "setup failed"]
     missing = [s for s in suites if s["state"] in ("absent", "not run")]
 
-    if failed_cells or broken_suites or instruments.state == "refuted":
+    # A failed setup makes this exit 1, not 3, and that is deliberate: exit 3 is the record's
+    # answer for "a check that could not run", and a broken setup taking that path would never
+    # fail CI, which is how a green tick gets manufactured. The exit code is about the job; the
+    # per-row state ("setup failed", with the setup's own exit code) is about whose fault it is.
+    # Do not "fix" this by moving it to 3 without giving the job its own way to go red.
+    if failed_cells or broken_suites or broken_setups or instruments.state == "refuted":
         state, code = "refuted", record.EXIT_REFUTED
     elif counts["claimed"] or grid_state == "incomplete" or missing:
         state, code = "incomplete", record.EXIT_UNPROVEN
@@ -131,6 +164,10 @@ def sentence(summary) -> str:
                        f"{g['claimed']} rest on a sentence, so it does not hold yet"),
         "refuted": "is refuted: something in it is false",
     }[summary["state"]]
+    setup_failed = [s["tool"] for s in suites if s["state"] == "setup failed"]
+    if setup_failed:
+        verdict += (f"; {len(setup_failed)} suite(s) never ran because their declared setup "
+                    f"failed: {', '.join(setup_failed)}")
     return (f"the family {verdict}. {passed} of {ran} test suites that can run here pass"
             + (f", {len(suites) - ran} could not run and are named" if len(suites) > ran else ""))
 
@@ -151,6 +188,8 @@ def render(summary) -> list:
     lines.append("  suites")
     for s in summary["suites"]:
         tail = f"  {s['last']}" if s["last"] else ""
+        if s.get("setup") and s["state"] == "setup failed":
+            tail = f"  setup exit {s['setup']['exit']}: {s['setup']['last']}"
         code = "" if s["exit"] is None else f" (exit {s['exit']})"
         lines.append(f"    {s['tool']:<26}{s['state']:<10}{code}{tail}")
     return lines

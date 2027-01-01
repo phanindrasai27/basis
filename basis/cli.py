@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shlex
 import sys
 from pathlib import Path
 
@@ -137,6 +138,60 @@ def cmd_principles(a) -> int:
     if a.write:
         print("  written  docs/principles.md")
     return {"holds": 0, "refuted": 1, "incomplete": 3}[state]
+
+
+def cmd_init(a) -> int:
+    """Write the two files a repository needs to carry claims, and refuse to invent any.
+
+    `basis init` scaffolds `claims/commands.json` (the registry a command id resolves in) and
+    `claims/basis.json` (the claim set). It writes no claims: a claim says what was checked, what
+    it cannot see and what would prove it false, and none of those can be guessed from a checkout.
+    So a freshly initialised repository answers `incomplete` (exit 3), which is the truth about it.
+    """
+    root = Path(a.path).resolve()
+    if not root.is_dir():
+        print(f"refused: {root} is not a directory", file=sys.stderr)
+        return record.EXIT_MISUSE
+    claims_dir = root / "claims"
+    registry = claims_dir / "commands.json"
+    claim_set = claims_dir / "basis.json"
+    existing = [p.name for p in (registry, claim_set) if p.is_file()]
+    if existing and not a.force:
+        print(f"refused: {claims_dir} already carries {', '.join(existing)}. Nothing was written; "
+              f"pass --force to replace both files", file=sys.stderr)
+        return record.EXIT_MISUSE
+    claims_dir.mkdir(exist_ok=True)
+    tool = root.name.lower().replace("_", "-").replace(" ", "-")
+    commands = {}
+    if a.command:
+        commands["test"] = {"argv": shlex.split(a.command), "exit": 0}
+    registry.write_text(json.dumps({
+        "format": "commands/1",
+        "tool": tool,
+        "note": "One entry per command id. An id is `tool.name`; basis.commands resolves it here "
+                "and runs the argv with no shell. A claim names an id, never a command line.",
+        "commands": commands,
+    }, indent=1) + "\n")
+    claim_set.write_text(json.dumps({
+        "format": "basis/2",
+        "claims": [],
+        "not_attempted": [{
+            "check": "every claim this repository makes",
+            "reason": "basis init writes no claims. A claim states what was checked, what it "
+                      "cannot see and what would prove it false, and none of that can be read off "
+                      "a checkout. Add one per claim, with a command id that resolves above.",
+        }],
+    }, indent=1) + "\n")
+    print(f"wrote  {registry.relative_to(root)}  ({len(commands)} command id(s))")
+    print(f"wrote  {claim_set.relative_to(root)}  (0 claims, 1 named check)")
+    print()
+    print("This repository now answers incomplete, which is the truth about it:")
+    print(f"  basis read {claim_set.relative_to(root)}")
+    print()
+    print("Next, for each claim the repository makes:")
+    print(f"  1. add its command to {registry.relative_to(root)} with the exit code it should produce")
+    print("  2. add a claim to the set naming that id, what it cannot see, and what would prove it false")
+    return record.EXIT_UNPROVEN
 
 
 def cmd_family(a) -> int:
@@ -334,6 +389,15 @@ def main(argv=None) -> int:
     i.add_argument("--markdown", default=None)
     i.add_argument("--json", action="store_true")
     i.set_defaults(fn=cmd_instruments)
+
+    i_ = sub.add_parser("init",
+                        help="write claims/commands.json and claims/basis.json into a repository, "
+                             "and invent no claims")
+    i_.add_argument("path", nargs="?", default=".")
+    i_.add_argument("--command", default=None,
+                    help="a test command to register as the id `test`, as a shell string")
+    i_.add_argument("--force", action="store_true", help="replace files that are already there")
+    i_.set_defaults(fn=cmd_init)
 
     f = sub.add_parser("family",
                        help="one command over the eleven: the grid, the instruments check and every suite")
