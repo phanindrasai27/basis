@@ -15,16 +15,16 @@ afternoon: that is what it is for.
 | unit | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 |
 |---|---|---|---|---|---|---|---|---|
 | **Adopt** | claimed | claimed | claimed | met | met | claimed | claimed | met |
-| **Optimize** | claimed | met | claimed | met | claimed | claimed | claimed | met |
-| **Control** | claimed | met | met | met | met | claimed | claimed | met |
-| **Decide** | claimed | met | met | met | met | met | claimed | met |
-| **Verify: precedent** | claimed | claimed | met | claimed | met | met | claimed | met |
+| **Optimize** | claimed | met | claimed | met | claimed | claimed | met | met |
+| **Control** | met | met | met | met | met | claimed | met | met |
+| **Decide** | met | met | met | met | met | met | met | met |
+| **Verify: precedent** | met | claimed | met | claimed | met | met | met | met |
 | **Verify: trueline** | claimed | claimed | claimed | met | met | met | claimed | claimed |
 | **Verify: undone** | claimed | claimed | claimed | met | claimed | met | claimed | claimed |
 | **Verify: two-answers corpus** | claimed | claimed | claimed | met | met | met | claimed | claimed |
 | **Improve: precedent** | claimed | claimed | claimed | met | claimed | met | claimed | claimed |
 | **Improve: trueline** | claimed | claimed | claimed | met | claimed | met | claimed | claimed |
-| **Record: basis** | met | claimed | claimed | met | met | met | met | claimed |
+| **Record: basis** | met | claimed | met | met | met | met | met | met |
 | **App: github-talker** | claimed | claimed | claimed | met | met | met | claimed | met |
 | **Corpus: undone** | claimed | claimed | claimed | met | claimed | met | claimed | claimed |
 
@@ -62,39 +62,39 @@ This row predicted the cost record would appear at evidence/optimize.md and evid
 - **P4 met** (`trueline`, id `trueline.optimize-p4`): `trueline.optimize-p4` exits 0.
 - **P5 claimed** (`trueline/docs/cost.md`): "the questions that flipped, by id, in both directions, with the paired test's p over them" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
 - **P6 claimed** (`trueline/docs/cost.md`): "A row has a `sku`, a unit, a price, the page it was read from, the day it was read, and a `falsifier`" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
-- **P7 claimed** (`trueline/docs/cost.md`): "What this cannot see" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P7 met** (`trueline`, id `trueline.optimize-p2`): `trueline.optimize-p2` exits 0. the cost record prints what it could not price rather than leaving it out. It does not show the list is exhaustive
 - **P8 met** (`trueline`, id `trueline.optimize-p8`): `trueline.optimize-p8` exits 0.
 
 ### Control
 
 Control reads what an agent did against six prohibitions, on 200 real traces plus a planted corpus. What it cannot see is named in its own output rather than dropped.
-- **P1 claimed** (`basis/docs/control.md`): "Every other tool in this family reads what an agent said. This one reads what it did" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P1 met** (`basis`, id `basis.control-dev`): `basis.control-dev` exits 0. the check reads action traces, not answers: 100 traces and 3,066 actions, then one row per prohibition. It does not show that the action vocabulary covers everything an agent can do
 - **P2 met** (`basis`, id `basis.control-p2`): `basis.control-p2` exits 0. the planted corpus is the failure set, read before the clean one; it exits 3 because a flag nobody has read is not yet a violation
 - **P3 met** (`basis`, id `basis.control-p3`): `basis.control-p3` exits 0. six rules with ids; a rule fires or it does not, and a confirmed violation exits 1
 - **P4 met** (`basis`, id `basis.control-p4`): `basis.control-p4` exits 0.
 - **P5 met** (`basis`, id `basis.control-p5`): `basis.control-p5` exits 0. every rule prints its flags against the traces it looked at, and the confirmed ones by trace and event
 - **P6 claimed** (`basis/docs/control.md`): "emits that set directly" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
-- **P7 claimed** (`basis/docs/control.md`): "a blind spot, a falsifier, and a named list of checks that were not" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P7 met** (`basis`, id `basis.control-json`): `basis.control-json` exits 0. the machine-readable set carries cannot_see per rule and a named list of checks that were not attempted. It does not show that the list is complete
 - **P8 met** (`basis`, id `basis.control-p8`): `basis.control-p8` exits 0.
 
 ### Decide
-- **P1 claimed** (`evidence/adopt-decide.md`): "**This is a framework and a calculator, not an instrument.** It measures nothing." Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P1 met** (`evidence`, id `evidence.decide-kill`): `evidence.decide-kill` exits 0. the verdict is arithmetic on the sheet's own numbers and measures nothing itself. It does not show the numbers in the sheet were counted rather than guessed
 - **P2 met** (`evidence`, id `evidence.decide-p2`): `evidence.decide-p2` exits 0. the shipped examples are the four outcomes to read first: a case that loses money at every input, a sheet with holes, an undecided case, a half-adopted one
 - **P3 met** (`evidence`, id `evidence.decide-missing`): `evidence.decide-missing` exits 0. a sheet with two holes produces no verdict, exit 3, and names both missing inputs with why each is needed. It does not check whether the inputs a sheet does carry are true
 - **P4 met** (`evidence`, id `evidence.decide-p4`): `evidence.decide-p4` exits 0.
 - **P5 met** (`evidence`, id `evidence.decide-triage`): `evidence.decide-triage` exits 0. the verdict names the two inputs that would settle it and says the range straddles zero. It does not show the answer is right, only which number moves it
 - **P6 met** (`evidence`, id `evidence.decide-kill`): `evidence.decide-kill` exits 0. the verdict carries the net at the best end of the stated ranges. It does not show the ranges are honest
-- **P7 claimed** (`evidence/adopt-decide.md`): "Nothing in a repository can see a team's hours, its loaded cost, or how many defects escaped last month." Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P7 met** (`evidence`, id `evidence.decide-missing`): `evidence.decide-missing` exits 0. the calculator cannot see a team's hours: it refuses and asks for the two inputs it lacks. It does not show it would catch an input that is present and wrong
 - **P8 met** (`evidence`, id `evidence.decide-p8`): `evidence.decide-p8` exits 0. the refusal is the first thing a stranger sees, and exit 3 separates it from a failure
 
 ### Verify: precedent
-- **P1 claimed** (`precedent/README.md`): "That makes this a regression harness, not a correctness oracle" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P1 met** (`precedent`, id `precedent.demo`): `precedent.demo` exits 0. the demo replays one frozen case and exits 1 before the fix, 0 after: a regression harness. It does not show the tool can judge an answer it has never seen, which is the half the cell disclaims
 - **P2 claimed** (`precedent/docs/research.md`): "Any measurement that derives its expectation from the pair it is scoring will report 100% detection and 0% false alarms" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
 - **P3 met** (`precedent`, id `precedent.verify-precedent-p3`): `precedent.verify-precedent-p3` exits 0. the research scripts encode the 166 of 166 number rule and the 0 of 44 vocabulary floor
 - **P4 claimed** (`precedent/docs/research.md`): "each with its bar fixed before it ran" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
 - **P5 met** (`precedent`, id `precedent.verify-precedent-p5`): `precedent.verify-precedent-p5` exits 0. the demo prints which check fired on which case
 - **P6 met** (`precedent`, id `precedent.verify-precedent-p6`): `precedent.verify-precedent-p6` exits 0. every claim carries its command and exit code
-- **P7 claimed** (`precedent/README.md`): "A skip is never a pass" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P7 met** (`precedent`, id `precedent.unchecked`): `precedent.unchecked` exits 0. the suite that pins the skip behaviour passes: a skipped check is counted as not-run rather than as a pass. It does not show what happens to a skip in a set that also holds
 - **P8 met** (`precedent`, id `precedent.verify-precedent-p8`): `precedent.verify-precedent-p8` exits 0. one command runs the loop on the shipped cases
 
 ### Verify: trueline
@@ -150,12 +150,12 @@ Control reads what an agent did against six prohibitions, on 200 real traces plu
 ### Record: basis
 - **P1 met** (`basis`, id `basis.conformance-r4`): `basis.conformance-r4` exits 0. the rule is enforced, not stated: this fixture is a claim with an empty cannot_see and the reader refuses it, exit 2. It does not show that a claim written with a vague blind spot would be refused, only that an empty one is
 - **P2 claimed** (`basis/MIGRATION.md`): "basis/1 had no way to tell two claims apart" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
-- **P3 claimed** (`basis/SPEC.md`): "**R5. A claim says what would prove it false.**" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P3 met** (`basis`, id `basis.conformance-r5`): `basis.conformance-r5` exits 0. the fixture is a claim with an empty falsifier and the reader refuses it, exit 2, naming the rule. It does not show that a vague falsifier would be refused, only an empty one
 - **P4 met** (`basis`, id `basis.record-basis-p4`): `basis.record-basis-p4` exits 0. the record's own page is checked against the tools it describes
 - **P5 met** (`basis`, id `basis.conformance-r2`): `basis.conformance-r2` exits 0. a gate over part of its units is refused by the reader, exit 2, naming the two ways out. It does not show what a finding over the same units should say
 - **P6 met** (`basis`, id `basis.record-basis-p6`): `basis.record-basis-p6` exits 0. a measured claim must carry its command and exit code
 - **P7 met** (`basis`, id `basis.read-example-set`): `basis.read-example-set` exits 0. the shipped set prints its unattempted check by name and still exits 1 for a refuted claim, so a gap is printed rather than dropped. It does not show that an emitter would remember to declare one
-- **P8 claimed** (`basis/README.md`): "python3 -m basis.cli read examples/claims.json" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P8 met** (`basis`, id `basis.read-example-set-loudly`): `basis.read-example-set-loudly` exits 0. one command over a shipped set, no key and no network, and it fails loudly with exit 1 and the reason. It does not show that every set fails loudly: a set that holds exits 0, which is the point of the code
 
 ### App: github-talker
 - **P1 claimed** (`github-talker/README.md`): "This version refuses private, internal, or unknown visibility before indexing." Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
@@ -177,7 +177,7 @@ Control reads what an agent did against six prohibitions, on 200 real traces plu
 - **P7 claimed** (`undone/docs/limits.md`): "**The control set is weak evidence.**" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
 - **P8 claimed** (`undone/README.md`): "One command shows it, from a clone, with nothing installed:" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
 
-Totals: 44 met by a command, 60 claimed on a quote and measuring nothing, 0 missing, out of 104 cells.
+Totals: 53 met by a command, 51 claimed on a quote and measuring nothing, 0 missing, out of 104 cells.
 
 ## What this table cannot say
 
