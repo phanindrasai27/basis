@@ -111,7 +111,9 @@
      "status": "met",
      "repo": "trueline",
      "source": "docs/cost.md",
-     "quote": "What this cannot see"
+     "quote": "What this cannot see",
+     "command": "trueline.optimize-p2",
+     "note": "the cost record prints what it could not price rather than leaving it out. It does not show the list is exhaustive"
     },
     "P8": {
      "status": "met",
@@ -129,7 +131,9 @@
      "status": "met",
      "repo": "basis",
      "source": "docs/control.md",
-     "quote": "Every other tool in this family reads what an agent said. This one reads what it did"
+     "quote": "Every other tool in this family reads what an agent said. This one reads what it did",
+     "command": "basis.control-dev",
+     "note": "the check reads action traces, not answers: 100 traces and 3,066 actions, then one row per prohibition. It does not show that the action vocabulary covers everything an agent can do"
     },
     "P2": {
      "status": "met",
@@ -165,7 +169,9 @@
      "status": "met",
      "repo": "basis",
      "source": "docs/control.md",
-     "quote": "a blind spot, a falsifier, and a named list of checks that were not"
+     "quote": "a blind spot, a falsifier, and a named list of checks that were not",
+     "command": "basis.control-json",
+     "note": "the machine-readable set carries cannot_see per rule and a named list of checks that were not attempted. It does not show that the list is complete"
     },
     "P8": {
      "status": "met",
@@ -183,7 +189,9 @@
      "status": "met",
      "repo": "evidence",
      "source": "adopt-decide.md",
-     "quote": "**This is a framework and a calculator, not an instrument.** It measures nothing."
+     "quote": "**This is a framework and a calculator, not an instrument.** It measures nothing.",
+     "command": "evidence.decide-kill",
+     "note": "the verdict is arithmetic on the sheet's own numbers and measures nothing itself. It does not show the numbers in the sheet were counted rather than guessed"
     },
     "P2": {
      "status": "met",
@@ -224,7 +232,9 @@
      "status": "met",
      "repo": "evidence",
      "source": "adopt-decide.md",
-     "quote": "Nothing in a repository can see a team's hours, its loaded cost, or how many defects escaped last month."
+     "quote": "Nothing in a repository can see a team's hours, its loaded cost, or how many defects escaped last month.",
+     "command": "evidence.decide-missing",
+     "note": "the calculator cannot see a team's hours: it refuses and asks for the two inputs it lacks. It does not show it would catch an input that is present and wrong"
     },
     "P8": {
      "status": "met",
@@ -242,7 +252,9 @@
      "status": "met",
      "repo": "precedent",
      "source": "README.md",
-     "quote": "That makes this a regression harness, not a correctness oracle"
+     "quote": "That makes this a regression harness, not a correctness oracle",
+     "command": "precedent.demo",
+     "note": "the demo replays one frozen case and exits 1 before the fix, 0 after: a regression harness. It does not show the tool can judge an answer it has never seen, which is the half the cell disclaims"
     },
     "P2": {
      "status": "met",
@@ -278,7 +290,9 @@
      "status": "met",
      "repo": "precedent",
      "source": "README.md",
-     "quote": "A skip is never a pass"
+     "quote": "A skip is never a pass",
+     "command": "precedent.unchecked",
+     "note": "the suite that pins the skip behaviour passes: a skipped check is counted as not-run rather than as a pass. It does not show what happens to a skip in a set that also holds"
     },
     "P8": {
      "status": "met",
@@ -579,7 +593,8 @@
      "repo": "basis",
      "source": "SPEC.md",
      "quote": "**R5. A claim says what would prove it false.**",
-     "note": "the record separates measured from hypothesis, which is the same distinction P3 asks for"
+     "note": "the fixture is a claim with an empty falsifier and the reader refuses it, exit 2, naming the rule. It does not show that a vague falsifier would be refused, only an empty one",
+     "command": "basis.conformance-r5"
     },
     "P4": {
      "status": "met",
@@ -613,7 +628,9 @@
      "status": "met",
      "repo": "basis",
      "source": "README.md",
-     "quote": "python3 -m basis.cli read examples/claims.json"
+     "quote": "python3 -m basis.cli read examples/claims.json",
+     "command": "basis.read-example-set-loudly",
+     "note": "one command over a shipped set, no key and no network, and it fails loudly with exit 1 and the reason. It does not show that every set fails loudly: a set that holds exits 0, which is the point of the code"
     }
    }
   },

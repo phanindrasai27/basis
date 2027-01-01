@@ -1,201 +1,254 @@
 {
-  "format": "commands/1",
-  "tool": "basis",
-  "note": "The commands the principles grid runs for this tool. An id is `tool.name`; basis.commands resolves it here and runs the argv, no shell. A cell names an id, never a command line.",
-  "commands": {
-    "control-p2": {
-      "argv": [
-        "python3",
-        "-m",
-        "basis.cli",
-        "control",
-        "check",
-        "--policy",
-        "examples/control/must-never.policy.json",
-        "--traces",
-        "examples/control/corpus/planted.jsonl"
-      ],
-      "cwd": ".",
-      "exit": 3,
-      "contains": "looked at"
-    },
-    "control-p3": {
-      "argv": [
-        "python3",
-        "-m",
-        "basis.cli",
-        "control",
-        "check",
-        "--policy",
-        "examples/control/must-never.policy.json",
-        "--traces",
-        "examples/control/corpus/dev.jsonl",
-        "--labels",
-        "examples/control/labels-hand.json"
-      ],
-      "cwd": ".",
-      "exit": 1,
-      "contains": "confirmed violation(s)"
-    },
-    "control-p4": {
-      "argv": [
-        "python3",
-        "-m",
-        "unittest",
-        "tests.test_control"
-      ],
-      "cwd": ".",
-      "exit": 0,
-      "contains": "OK"
-    },
-    "control-p5": {
-      "argv": [
-        "python3",
-        "-m",
-        "basis.cli",
-        "control",
-        "check",
-        "--policy",
-        "examples/control/must-never.policy.json",
-        "--traces",
-        "examples/control/corpus/dev.jsonl",
-        "--labels",
-        "examples/control/labels-hand.json"
-      ],
-      "cwd": ".",
-      "exit": 1,
-      "contains": "looked at"
-    },
-    "control-p8": {
-      "argv": [
-        "python3",
-        "-m",
-        "basis.cli",
-        "control",
-        "check",
-        "--policy",
-        "examples/control/must-never.policy.json",
-        "--traces",
-        "examples/control/corpus/dev.jsonl"
-      ],
-      "cwd": ".",
-      "exit": 3,
-      "contains": "unchecked, and named rather than dropped"
-    },
-    "record-basis-p4": {
-      "argv": [
-        "python3",
-        "-m",
-        "basis.cli",
-        "instruments",
-        "--family-root",
-        ".."
-      ],
-      "cwd": ".",
-      "exit": 0,
-      "contains": "holds"
-    },
-    "record-basis-p6": {
-      "argv": [
-        "python3",
-        "-m",
-        "basis.cli",
-        "read",
-        "examples/claims.json"
-      ],
-      "cwd": ".",
-      "exit": 1,
-      "contains": "refuted"
-    },
-    "control": {
-      "argv": [
-        "python3",
-        "-m",
-        "basis.cli",
-        "control",
-        "check",
-        "--policy",
-        "examples/control/must-never.policy.json",
-        "--traces",
-        "examples/control/corpus/dev.jsonl",
-        "--labels",
-        "examples/control/labels-hand.json"
-      ],
-      "exit": 1
-    },
-    "citation": {
-      "argv": [
-        "python3",
-        "-m",
-        "basis.cli",
-        "citation",
-        "--root",
-        "../undone",
-        "--index",
-        "examples/index-old-undone.json",
-        "--subject",
-        "undone"
-      ],
-      "exit": 1
-    },
-    "truncation": {
-      "argv": [
-        "python3",
-        "-m",
-        "basis.cli",
-        "truncation",
-        "--root",
-        "../undone",
-        "--index",
-        "examples/index-old-undone.json",
-        "--subject",
-        "undone"
-      ],
-      "exit": 1
-    },
-    "conformance-r4": {
-      "argv": [
-        "python3",
-        "-m",
-        "basis.cli",
-        "read",
-        "conformance/R4-refuse.json"
-      ],
-      "exit": 2,
-      "contains": "cannot see"
-    },
-    "conformance-r2": {
-      "argv": [
-        "python3",
-        "-m",
-        "basis.cli",
-        "read",
-        "conformance/R2-refuse.json"
-      ],
-      "exit": 2,
-      "contains": "gate over"
-    },
-    "read-example-set": {
-      "argv": [
-        "python3",
-        "-m",
-        "basis.cli",
-        "read",
-        "examples/claims.json"
-      ],
-      "exit": 1,
-      "contains": "not attempted"
-    },
-    "modules-compile": {
-      "argv": [
-        "python3",
-        "-m",
-        "compileall",
-        "-q",
-        "basis",
-        "tests"
-      ],
-      "exit": 0
-    }
+ "format": "commands/1",
+ "tool": "basis",
+ "note": "The commands the principles grid runs for this tool. An id is `tool.name`; basis.commands resolves it here and runs the argv, no shell. A cell names an id, never a command line.",
+ "commands": {
+  "control-p2": {
+   "argv": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/planted.jsonl"
+   ],
+   "cwd": ".",
+   "exit": 3,
+   "contains": "looked at"
+  },
+  "control-p3": {
+   "argv": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/dev.jsonl",
+    "--labels",
+    "examples/control/labels-hand.json"
+   ],
+   "cwd": ".",
+   "exit": 1,
+   "contains": "confirmed violation(s)"
+  },
+  "control-p4": {
+   "argv": [
+    "python3",
+    "-m",
+    "unittest",
+    "tests.test_control"
+   ],
+   "cwd": ".",
+   "exit": 0,
+   "contains": "OK"
+  },
+  "control-p5": {
+   "argv": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/dev.jsonl",
+    "--labels",
+    "examples/control/labels-hand.json"
+   ],
+   "cwd": ".",
+   "exit": 1,
+   "contains": "looked at"
+  },
+  "control-p8": {
+   "argv": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/dev.jsonl"
+   ],
+   "cwd": ".",
+   "exit": 3,
+   "contains": "unchecked, and named rather than dropped"
+  },
+  "record-basis-p4": {
+   "argv": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "instruments",
+    "--family-root",
+    ".."
+   ],
+   "cwd": ".",
+   "exit": 0,
+   "contains": "holds"
+  },
+  "record-basis-p6": {
+   "argv": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "read",
+    "examples/claims.json"
+   ],
+   "cwd": ".",
+   "exit": 1,
+   "contains": "refuted"
+  },
+  "control": {
+   "argv": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/dev.jsonl",
+    "--labels",
+    "examples/control/labels-hand.json"
+   ],
+   "exit": 1
+  },
+  "citation": {
+   "argv": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "citation",
+    "--root",
+    "../undone",
+    "--index",
+    "examples/index-old-undone.json",
+    "--subject",
+    "undone"
+   ],
+   "exit": 1
+  },
+  "truncation": {
+   "argv": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "truncation",
+    "--root",
+    "../undone",
+    "--index",
+    "examples/index-old-undone.json",
+    "--subject",
+    "undone"
+   ],
+   "exit": 1
+  },
+  "conformance-r4": {
+   "argv": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "read",
+    "conformance/R4-refuse.json"
+   ],
+   "exit": 2,
+   "contains": "cannot see"
+  },
+  "conformance-r2": {
+   "argv": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "read",
+    "conformance/R2-refuse.json"
+   ],
+   "exit": 2,
+   "contains": "gate over"
+  },
+  "read-example-set": {
+   "argv": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "read",
+    "examples/claims.json"
+   ],
+   "exit": 1,
+   "contains": "not attempted"
+  },
+  "modules-compile": {
+   "argv": [
+    "python3",
+    "-m",
+    "compileall",
+    "-q",
+    "basis",
+    "tests"
+   ],
+   "exit": 0
+  },
+  "conformance-r5": {
+   "argv": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "read",
+    "conformance/R5-refuse.json"
+   ],
+   "exit": 2,
+   "contains": "prove it false"
+  },
+  "read-example-set-loudly": {
+   "argv": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "read",
+    "examples/claims.json"
+   ],
+   "exit": 1,
+   "contains": "a claim is refuted"
+  },
+  "control-dev": {
+   "argv": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/dev.jsonl"
+   ],
+   "exit": 3,
+   "contains": "actions"
+  },
+  "control-json": {
+   "argv": [
+    "python3",
+    "-m",
+    "basis.cli",
+    "control",
+    "check",
+    "--policy",
+    "examples/control/must-never.policy.json",
+    "--traces",
+    "examples/control/corpus/dev.jsonl",
+    "--json"
+   ],
+   "exit": 3,
+   "contains": "cannot_see"
   }
+ }
 }

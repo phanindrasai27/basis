@@ -29,8 +29,17 @@ class Unresolved(ValueError):
     """A command id that cannot be turned into a run: the claim has nothing behind it."""
 
 
+_RUNS = {}
+
+
 class Registry:
-    """The runner. One object, every tool, no shell."""
+    """The runner. One object, every tool, no shell.
+
+    A command runs at most once per process, whatever number of cells name it. Several cells share
+    one command on purpose - the same demo demonstrates two properties - and re-running it for each
+    cell made the grid slower the more honest it got, which is the wrong direction for the first
+    check a stranger runs.
+    """
 
     def __init__(self, family_root):
         self.root = Path(family_root)
@@ -70,6 +79,9 @@ class Registry:
 
     def run(self, command_id: str, timeout=None) -> tuple:
         """(output, exit code, entry). Raises Unresolved when the id cannot be run here."""
+        key = (str(self.root.resolve()), command_id)
+        if key in _RUNS:
+            return _RUNS[key]
         tool, entry = self.entry(command_id)
         cwd = self.root / tool / entry["cwd"]
         if not cwd.is_dir():
@@ -83,7 +95,9 @@ class Registry:
             raise Unresolved(f"{command_id} did not finish in {entry.get('timeout', timeout or 180)}s")
         except OSError as exc:
             raise Unresolved(f"{command_id} will not run: {exc}")
-        return (done.stdout or "") + (done.stderr or ""), done.returncode, entry
+        result = ((done.stdout or "") + (done.stderr or ""), done.returncode, entry)
+        _RUNS[key] = result
+        return result
 
     def check(self, command_id: str, timeout=None) -> list:
         """Every reason this id is not evidence, or an empty list. This is what a build runs."""
