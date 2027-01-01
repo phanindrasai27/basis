@@ -41,3 +41,23 @@ jobs:
           # 3 is the honest answer while 60 cells rest on a sentence, so it does not fail the
           # job; 1 does, because that is a command that stopped doing what it says.
           if [ "$code" = "1" ]; then exit 1; fi
+      - name: github-talker's own dependencies
+        # Its suite is `npm test`, which needs the install a person does before running it.
+        # Every other suite in the manifest runs on a bare checkout; this is environment, not a
+        # change to what the check asserts.
+        working-directory: github-talker
+        run: npm ci --no-audit --no-fund
+      - name: one command over the eleven
+        # The whole family in one invocation: the grid, the instruments page, and every
+        # repository's own test suite, ending in one verdict.
+        working-directory: basis
+        run: |
+          set +e
+          python3 -m basis.cli family --family-root ..
+          code=$?
+          set -e
+          # 0 holds, 1 something is false (a cell, a suite, or the instruments page), 3 nothing is
+          # false and something is unproven. 3 does not fail this job: most cells rest on a
+          # sentence and that is the honest state. 1 does.
+          if [ "$code" = "1" ]; then exit 1; fi
+          if [ "$code" != "0" ] && [ "$code" != "3" ]; then exit "$code"; fi
