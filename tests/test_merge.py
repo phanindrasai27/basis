@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from basis.record import InvalidClaim, merge, read  # noqa: E402
 
 BASE = dict(subject="s", verdict="supported", kind="measured", mode="gate",
-            basis="a command; exit 0", emitted_by="test",
+            command="test.thing", basis="test.thing; exit 0", emitted_by="test",
             coverage={"n": 1, "of": 1, "unit": "thing"},
             cannot_see=["something"], falsifier="something else")
 

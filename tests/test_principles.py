@@ -58,6 +58,15 @@ def repo_with(directory, name, files):
     return root
 
 
+def registry_with(directory, name, commands):
+    """The repo's claims/commands.json, which is the only place a met cell's id can resolve."""
+    root = Path(directory) / name
+    (root / "claims").mkdir(parents=True, exist_ok=True)
+    (root / "claims" / "commands.json").write_text(
+        json.dumps({"format": "commands/1", "tool": name, "commands": commands}))
+    return root
+
+
 class Validation(unittest.TestCase):
 
     def test_a_cell_with_an_unknown_status_is_a_problem(self):
@@ -89,24 +98,27 @@ class Evidence(unittest.TestCase):
 
     def test_a_met_cell_whose_command_passes_holds(self):
         repo_with(self.tmp.name, "r", {"ok.py": "print('fine')\n"})
+        registry_with(self.tmp.name, "r", {"ok": {"argv": [sys.executable, "ok.py"], "exit": 0}})
         g, results, unverifiable, problems, failed, state, stale = self.run_grid([
-            row("x", {"P1": {"status": "met", "repo": "r", "command": f"{sys.executable} ok.py"},
+            row("x", {"P1": {"status": "met", "repo": "r", "command": "r.ok"},
                       "P2": {"status": "missing", "why": "not built", "repo": "r", "absent": ["not-here"]}})])
         self.assertEqual(state, "holds", results)
 
     def test_a_met_cell_whose_command_fails_refutes_the_grid(self):
         repo_with(self.tmp.name, "r", {"bad.py": "raise SystemExit(4)\n"})
+        registry_with(self.tmp.name, "r", {"bad": {"argv": [sys.executable, "bad.py"], "exit": 0}})
         g, results, unverifiable, problems, failed, state, stale = self.run_grid([
-            row("x", {"P1": {"status": "met", "repo": "r", "command": f"{sys.executable} bad.py"},
+            row("x", {"P1": {"status": "met", "repo": "r", "command": "r.bad"},
                       "P2": {"status": "missing", "why": "not built", "repo": "r", "absent": ["not-here"]}})])
         self.assertEqual(state, "refuted")
-        self.assertTrue(any("exit 4, expected 0" in str(r[4]) for r in failed))
+        self.assertTrue(any("exits 4" in str(r[4]) for r in failed))
 
     def test_a_command_that_runs_but_does_not_say_the_thing_refutes_the_grid(self):
         repo_with(self.tmp.name, "r", {"ok.py": "print('fine')\n"})
+        registry_with(self.tmp.name, "r", {"ok": {"argv": [sys.executable, "ok.py"], "exit": 0,
+                                                "contains": "regressed"}})
         g, results, unverifiable, problems, failed, state, stale = self.run_grid([
-            row("x", {"P1": {"status": "met", "repo": "r", "command": f"{sys.executable} ok.py",
-                             "expect_text": "regressed"},
+            row("x", {"P1": {"status": "met", "repo": "r", "command": "r.ok"},
                       "P2": {"status": "missing", "why": "not built", "repo": "r", "absent": ["not-here"]}})])
         self.assertEqual(state, "refuted")
 
@@ -119,11 +131,15 @@ class Evidence(unittest.TestCase):
         self.assertTrue(any("quote is not in" in str(r[4]) for r in failed))
 
     def test_a_quote_that_wraps_across_lines_still_counts(self):
+        # The quote is still read, and finding it is no longer enough to make the cell met: a
+        # sentence that exists is a claimed cell, so the grid is incomplete rather than green.
         repo_with(self.tmp.name, "r", {"doc.md": "a claim states\nits limits\n"})
         g, results, unverifiable, problems, failed, state, stale = self.run_grid([
             row("x", {"P1": {"status": "met", "repo": "r", "source": "doc.md", "quote": "a claim states its limits"},
                       "P2": {"status": "missing", "why": "not built", "repo": "r", "absent": ["not-here"]}})])
-        self.assertEqual(state, "holds", results)
+        self.assertEqual(state, "incomplete", results)
+        self.assertFalse(failed)
+        self.assertTrue(any("counted claimed" in str(r[4]) for r in results))
 
     def test_a_claimed_cell_needs_its_quote_to_exist_too(self):
         repo_with(self.tmp.name, "r", {"doc.md": "nothing like it\n"})
@@ -159,24 +175,26 @@ class TheShippedGrid(unittest.TestCase):
         if missing:
             self.skipTest(f"needs sibling checkouts that are not here: {', '.join(missing)}")
 
-    def test_the_grid_in_this_repository_holds(self):
+    def test_the_grid_in_this_repository_is_incomplete_rather_than_green(self):
+        # The shipped grid carries cells that rest on a quote and nothing else. They are counted
+        # as claimed, so the run is incomplete: exit 3, never green, and never red either.
         path = ROOT / "docs" / "principles.json"
         family_root = FAMILY
         g, results, unverifiable, problems, failed, state, stale = principles.run(family_root, path=path)
         self.assertEqual(problems, [])
         self.assertEqual([(r[0], r[1], r[4]) for r in failed], [])
-        self.assertEqual(state, "holds")
+        self.assertEqual(state, "incomplete")
 
     def test_the_rendered_page_is_what_the_data_file_produces(self):
         g = principles.Grid(ROOT / "docs" / "principles.json")
         self.assertEqual((ROOT / "docs" / "principles.md").read_text(), g.render())
 
-    def test_the_command_exits_zero_on_holds(self):
+    def test_the_command_exits_three_while_cells_are_claimed(self):
         result = subprocess.run([sys.executable, "-m", "basis.cli", "principles",
                                  "--family-root", str(FAMILY)],
                                 cwd=str(ROOT), capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stdout[-2000:] + result.stderr[-2000:])
-        self.assertIn("holds", result.stdout)
+        self.assertEqual(result.returncode, 3, result.stdout[-2000:] + result.stderr[-2000:])
+        self.assertIn("incomplete", result.stdout)
 
 
 class TheJobsOwnRule(unittest.TestCase):
@@ -186,7 +204,7 @@ class TheJobsOwnRule(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             path = write(directory, grid([
-                row("x", {"P1": {"status": "met", "repo": "basis", "command": "true"},
+                row("x", {"P1": {"status": "met", "repo": "basis", "command": "basis.ok"},
                           "P2": {"status": "missing", "why": "not built", "repo": "basis",
                                  "absent": ["not-here"]}})]))
 
@@ -195,6 +213,8 @@ class TheJobsOwnRule(unittest.TestCase):
             self.assertTrue(any("no checkout of basis" in u for u in unverifiable))
 
             (root / "basis").mkdir()
+            registry_with(root, "basis", {"ok": {"argv": [sys.executable, "ok.py"], "exit": 0}})
+            (root / "basis" / "ok.py").write_text("print('fine')\n")
             g, results, unverifiable, problems, failed, state, stale = principles.run(root, path=path)
             self.assertEqual(state, "holds")
 
@@ -232,7 +252,8 @@ class Freshness(unittest.TestCase):
 
     def test_a_predicted_path_appearing_makes_the_cell_stale(self):
         repo_with(self.tmp.name, "r", {"ok.py": "print('fine')\n"})
-        rows = [row("x", {"P1": {"status": "met", "repo": "r", "command": f"{sys.executable} ok.py"},
+        registry_with(self.tmp.name, "r", {"ok": {"argv": [sys.executable, "ok.py"], "exit": 0}})
+        rows = [row("x", {"P1": {"status": "met", "repo": "r", "command": "r.ok"},
                           "P2": {"status": "missing", "why": "not built", "repo": "r",
                                  "absent": ["optimize.md"]}})]
         g, results, unverifiable, problems, failed, state, stale = self.run_grid(rows)

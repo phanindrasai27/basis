@@ -259,7 +259,9 @@ def run(family_root, path=None, markdown=None, write=False):
     failed = [r for r in results if r[3] is False]
     if write:
         out = Path(markdown or ROOT / "docs" / "principles.md")
-        out.write_text(grid.render(family_root))
+        # Rendered from the data file alone, so the page and the file cannot disagree and the
+        # check that compares them needs no sibling checkout to run.
+        out.write_text(grid.render())
     # Stale is incomplete, not refuted: a rung shipping is the grid being out of date, not wrong,
     # and the two deserve different exit codes so a red grid keeps meaning something.
     # A claimed cell makes the grid incomplete, not green: a quote is not a command, and a grid

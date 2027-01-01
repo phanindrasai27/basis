@@ -78,7 +78,17 @@ jobs:
             git clone --depth 1 "https://github.com/phanindrasai27/$repo" ".family/$repo"
           done
       - name: the grid holds against the current siblings
-        run: python -m basis.cli principles --family-root .family
+        run: |
+          # 0 holds, 1 a command or a quote failed, 3 incomplete: claimed cells remain, and a
+          # claimed cell is a sentence where evidence belongs. 3 is the honest state while those
+          # cells are still prose, so it does not fail this job; 1 does, because that is a command
+          # that stopped doing what its registry says. Anything else is a crash and fails too.
+          set +e
+          python -m basis.cli principles --family-root .family
+          code=$?
+          set -e
+          if [ "$code" = "1" ]; then exit 1; fi
+          if [ "$code" != "0" ] && [ "$code" != "3" ]; then exit "$code"; fi
       - name: the same run goes red when the basis checkout is removed
         run: |
           # The harder half of the fix. A job that is green for a reason nobody tested is no better

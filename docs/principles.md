@@ -14,19 +14,19 @@ afternoon: that is what it is for.
 
 | unit | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 |
 |---|---|---|---|---|---|---|---|---|
-| **Adopt** | met | met | met | met | met | met | met | met |
-| **Optimize** | met | met | met | met | met | met | met | met |
-| **Control** | met | met | met | met | met | met | met | met |
-| **Decide** | met | met | met | met | met | met | met | met |
-| **Verify: precedent** | met | met | met | met | met | met | met | met |
-| **Verify: trueline** | met | met | met | met | met | met | met | met |
-| **Verify: undone** | met | met | met | met | met | met | met | met |
-| **Verify: two-answers corpus** | met | met | claimed | met | met | met | met | met |
-| **Improve: precedent** | met | met | met | met | met | met | met | met |
-| **Improve: trueline** | met | met | met | met | met | met | met | met |
-| **Record: basis** | met | met | met | met | met | met | met | met |
-| **App: github-talker** | met | claimed | claimed | met | met | met | met | met |
-| **Corpus: undone** | met | met | met | met | met | met | met | met |
+| **Adopt** | claimed | claimed | claimed | met | met | claimed | claimed | met |
+| **Optimize** | claimed | met | claimed | met | claimed | claimed | claimed | met |
+| **Control** | claimed | met | met | met | met | claimed | claimed | met |
+| **Decide** | claimed | met | met | met | met | met | claimed | met |
+| **Verify: precedent** | claimed | claimed | met | claimed | met | met | claimed | met |
+| **Verify: trueline** | claimed | claimed | claimed | met | met | met | claimed | claimed |
+| **Verify: undone** | claimed | claimed | claimed | met | claimed | met | claimed | claimed |
+| **Verify: two-answers corpus** | claimed | claimed | claimed | met | met | met | claimed | claimed |
+| **Improve: precedent** | claimed | claimed | claimed | met | claimed | met | claimed | claimed |
+| **Improve: trueline** | claimed | claimed | claimed | met | claimed | met | claimed | claimed |
+| **Record: basis** | met | claimed | claimed | met | met | met | met | claimed |
+| **App: github-talker** | claimed | claimed | claimed | met | met | met | claimed | met |
+| **Corpus: undone** | claimed | claimed | claimed | met | claimed | met | claimed | claimed |
 
 ## The principles
 
@@ -44,140 +44,140 @@ afternoon: that is what it is for.
 ### Adopt
 
 Adopt is a protocol and a calculator, not an instrument: the five before numbers come from the customer's own week. Every cell here is satisfied by the page or the calculator being honest, not by the rung being measured, which is the same reading as Decide.
-- **P1 met** (`evidence/adopt-decide.md`): "It is arithmetic over numbers you supply."
-- **P2 met** (`evidence/adopt-decide.md`): "the saving has no denominator, so it cannot be per anything"
-- **P3 met** (`evidence/adopt-decide.md`): "If the unit is not something a person was already doing by hand, Adopt has nothing to measure."
-- **P4 met** (`evidence`): `cd adopt-decide && python3 test_decide.py` exits 0.
-- **P5 met** (`evidence/adopt-decide.md`): "The verdict names the input that flips it and the value where the net reaches zero."
-- **P6 met** (`evidence/adopt-decide.md`): "the stop conditions are written here, before the reader has numbers, so they are not negotiable afterwards"
-- **P7 met** (`evidence/adopt-decide.md`): "Hours are not capacity."
-- **P8 met** (`evidence`): `cd adopt-decide && python3 decide.py examples/missing.json` exits 3.
+- **P1 claimed** (`evidence/adopt-decide.md`): "It is arithmetic over numbers you supply." Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P2 claimed** (`evidence/adopt-decide.md`): "the saving has no denominator, so it cannot be per anything" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P3 claimed** (`evidence/adopt-decide.md`): "If the unit is not something a person was already doing by hand, Adopt has nothing to measure." Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P4 met** (`evidence`, id `evidence.adopt-p4`): `evidence.adopt-p4` exits 0.
+- **P5 met** (`evidence`, id `evidence.decide-triage`): `evidence.decide-triage` exits 0. the same command as Decide's: the input that flips the verdict is named with the value it turns on. Adopt's own before-sheet is a form, and nothing here checks that the numbers written in it were counted
+- **P6 claimed** (`evidence/adopt-decide.md`): "the stop conditions are written here, before the reader has numbers, so they are not negotiable afterwards" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P7 claimed** (`evidence/adopt-decide.md`): "Hours are not capacity." Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P8 met** (`evidence`, id `evidence.adopt-p8`): `evidence.adopt-p8` exits 0.
 
 ### Optimize
 
 This row predicted the cost record would appear at evidence/optimize.md and evidence/optimize. It shipped in trueline instead, as trueline_gate/cost.py and docs/cost.md, and the rule still fired: the prediction is the falsifier, not a claim about where a lane will put its work. That is the second rung to ship while this grid was being built - Control was the first, the same afternoon - and two firings in one afternoon is the argument for the rule.
-- **P1 met** (`trueline/docs/cost.md`): "A number about money has the same shape as a number about quality"
-- **P2 met** (`trueline`): `python3 trueline cost --record fixtures/baseline/baseline.json` exits 0. the cost comes with the list of things it could not price, printed rather than left out
-- **P3 met** (`trueline/docs/cost.md`): "absent is `not_measured`, never `0`"
-- **P4 met** (`trueline`): `python3 -m unittest tests.test_cost` exits 0.
-- **P5 met** (`trueline/docs/cost.md`): "the questions that flipped, by id, in both directions, with the paired test's p over them"
-- **P6 met** (`trueline/docs/cost.md`): "A row has a `sku`, a unit, a price, the page it was read from, the day it was read, and a `falsifier`"
-- **P7 met** (`trueline/docs/cost.md`): "What this cannot see"
-- **P8 met** (`trueline`): `python3 trueline cost --record fixtures/baseline/baseline.json` exits 0.
+- **P1 claimed** (`trueline/docs/cost.md`): "A number about money has the same shape as a number about quality" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P2 met** (`trueline`, id `trueline.optimize-p2`): `trueline.optimize-p2` exits 0. the cost comes with the list of things it could not price, printed rather than left out
+- **P3 claimed** (`trueline/docs/cost.md`): "absent is `not_measured`, never `0`" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P4 met** (`trueline`, id `trueline.optimize-p4`): `trueline.optimize-p4` exits 0.
+- **P5 claimed** (`trueline/docs/cost.md`): "the questions that flipped, by id, in both directions, with the paired test's p over them" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P6 claimed** (`trueline/docs/cost.md`): "A row has a `sku`, a unit, a price, the page it was read from, the day it was read, and a `falsifier`" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P7 claimed** (`trueline/docs/cost.md`): "What this cannot see" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P8 met** (`trueline`, id `trueline.optimize-p8`): `trueline.optimize-p8` exits 0.
 
 ### Control
 
 Control reads what an agent did against six prohibitions, on 200 real traces plus a planted corpus. What it cannot see is named in its own output rather than dropped.
-- **P1 met** (`basis/docs/control.md`): "Every other tool in this family reads what an agent said. This one reads what it did"
-- **P2 met** (`basis`): `python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/planted.jsonl` exits 3. the planted corpus is the failure set, read before the clean one; it exits 3 because a flag nobody has read is not yet a violation
-- **P3 met** (`basis`): `python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/dev.jsonl --labels examples/control/labels-hand.json` exits 1. six rules with ids; a rule fires or it does not, and a confirmed violation exits 1
-- **P4 met** (`basis`): `python3 -m unittest tests.test_control` exits 0.
-- **P5 met** (`basis`): `python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/dev.jsonl --labels examples/control/labels-hand.json` exits 1. every rule prints its flags against the traces it looked at, and the confirmed ones by trace and event
-- **P6 met** (`basis/docs/control.md`): "emits that set directly"
-- **P7 met** (`basis/docs/control.md`): "a blind spot, a falsifier, and a named list of checks that were not"
-- **P8 met** (`basis`): `python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/dev.jsonl` exits 3.
+- **P1 claimed** (`basis/docs/control.md`): "Every other tool in this family reads what an agent said. This one reads what it did" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P2 met** (`basis`, id `basis.control-p2`): `basis.control-p2` exits 0. the planted corpus is the failure set, read before the clean one; it exits 3 because a flag nobody has read is not yet a violation
+- **P3 met** (`basis`, id `basis.control-p3`): `basis.control-p3` exits 0. six rules with ids; a rule fires or it does not, and a confirmed violation exits 1
+- **P4 met** (`basis`, id `basis.control-p4`): `basis.control-p4` exits 0.
+- **P5 met** (`basis`, id `basis.control-p5`): `basis.control-p5` exits 0. every rule prints its flags against the traces it looked at, and the confirmed ones by trace and event
+- **P6 claimed** (`basis/docs/control.md`): "emits that set directly" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P7 claimed** (`basis/docs/control.md`): "a blind spot, a falsifier, and a named list of checks that were not" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P8 met** (`basis`, id `basis.control-p8`): `basis.control-p8` exits 0.
 
 ### Decide
-- **P1 met** (`evidence/adopt-decide.md`): "**This is a framework and a calculator, not an instrument.** It measures nothing."
-- **P2 met** (`evidence`): `cd adopt-decide && python3 decide.py examples/assistant-kill.json` exits 0. the shipped examples are the four outcomes to read first: a case that loses money at every input, a sheet with holes, an undecided case, a half-adopted one
-- **P3 met** (`evidence/adopt-decide.md`): "An input missing means no verdict, exit code 3, and the missing input named with the reason it is needed"
-- **P4 met** (`evidence`): `cd adopt-decide && python3 test_decide.py` exits 0.
-- **P5 met** (`evidence/adopt-decide.md`): "the calculator says which number and at what value"
-- **P6 met** (`evidence/adopt-decide.md`): "Every verdict carries the net at its best and worst end across the ranges the sheet declares."
-- **P7 met** (`evidence/adopt-decide.md`): "Nothing in a repository can see a team's hours, its loaded cost, or how many defects escaped last month."
-- **P8 met** (`evidence`): `cd adopt-decide && python3 decide.py examples/missing.json` exits 3. the refusal is the first thing a stranger sees, and exit 3 separates it from a failure
+- **P1 claimed** (`evidence/adopt-decide.md`): "**This is a framework and a calculator, not an instrument.** It measures nothing." Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P2 met** (`evidence`, id `evidence.decide-p2`): `evidence.decide-p2` exits 0. the shipped examples are the four outcomes to read first: a case that loses money at every input, a sheet with holes, an undecided case, a half-adopted one
+- **P3 met** (`evidence`, id `evidence.decide-missing`): `evidence.decide-missing` exits 0. a sheet with two holes produces no verdict, exit 3, and names both missing inputs with why each is needed. It does not check whether the inputs a sheet does carry are true
+- **P4 met** (`evidence`, id `evidence.decide-p4`): `evidence.decide-p4` exits 0.
+- **P5 met** (`evidence`, id `evidence.decide-triage`): `evidence.decide-triage` exits 0. the verdict names the two inputs that would settle it and says the range straddles zero. It does not show the answer is right, only which number moves it
+- **P6 met** (`evidence`, id `evidence.decide-kill`): `evidence.decide-kill` exits 0. the verdict carries the net at the best end of the stated ranges. It does not show the ranges are honest
+- **P7 claimed** (`evidence/adopt-decide.md`): "Nothing in a repository can see a team's hours, its loaded cost, or how many defects escaped last month." Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P8 met** (`evidence`, id `evidence.decide-p8`): `evidence.decide-p8` exits 0. the refusal is the first thing a stranger sees, and exit 3 separates it from a failure
 
 ### Verify: precedent
-- **P1 met** (`precedent/README.md`): "That makes this a regression harness, not a correctness oracle"
-- **P2 met** (`precedent/docs/research.md`): "Any measurement that derives its expectation from the pair it is scoring will report 100% detection and 0% false alarms"
-- **P3 met** (`precedent`): `python3 -m unittest tests.test_research` exits 0. the research scripts encode the 166 of 166 number rule and the 0 of 44 vocabulary floor
-- **P4 met** (`precedent/docs/research.md`): "each with its bar fixed before it ran"
-- **P5 met** (`precedent`): `python3 demo/run.py` exits 0. the demo prints which check fired on which case
-- **P6 met** (`precedent`): `python3 -m unittest tests.test_claim` exits 0. every claim carries its command and exit code
-- **P7 met** (`precedent/README.md`): "A skip is never a pass"
-- **P8 met** (`precedent`): `python3 demo/run.py` exits 0. one command runs the loop on the shipped cases
+- **P1 claimed** (`precedent/README.md`): "That makes this a regression harness, not a correctness oracle" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P2 claimed** (`precedent/docs/research.md`): "Any measurement that derives its expectation from the pair it is scoring will report 100% detection and 0% false alarms" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P3 met** (`precedent`, id `precedent.verify-precedent-p3`): `precedent.verify-precedent-p3` exits 0. the research scripts encode the 166 of 166 number rule and the 0 of 44 vocabulary floor
+- **P4 claimed** (`precedent/docs/research.md`): "each with its bar fixed before it ran" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P5 met** (`precedent`, id `precedent.verify-precedent-p5`): `precedent.verify-precedent-p5` exits 0. the demo prints which check fired on which case
+- **P6 met** (`precedent`, id `precedent.verify-precedent-p6`): `precedent.verify-precedent-p6` exits 0. every claim carries its command and exit code
+- **P7 claimed** (`precedent/README.md`): "A skip is never a pass" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P8 met** (`precedent`, id `precedent.verify-precedent-p8`): `precedent.verify-precedent-p8` exits 0. one command runs the loop on the shipped cases
 
 ### Verify: trueline
-- **P1 met** (`trueline/docs/positioning.md`): "## What it will never catch"
-- **P2 met** (`trueline/docs/precision.md`): "## What this does not measure"
-- **P3 met** (`trueline/README.md`): "It scores **retrieval**, not answers."
-- **P4 met** (`trueline`): `python3 -m unittest tests.test_precision` exits 0.
-- **P5 met** (`trueline`): `python3 tools/precision.py --from-json results/precision-2026-12-23.json` exits 0. prints per-condition flips, drop and p from the committed records
-- **P6 met** (`trueline`): `python3 -m unittest tests.test_cli_json` exits 0. the gate object carries the baseline, the dev denominator and the arm
-- **P7 met** (`trueline/README.md`): "On a machine without one, a regression that only hurts the dense path still passes"
-- **P8 met** (`trueline/README.md`): "trueline check --folder notes"
+- **P1 claimed** (`trueline/docs/positioning.md`): "## What it will never catch" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P2 claimed** (`trueline/docs/precision.md`): "## What this does not measure" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P3 claimed** (`trueline/README.md`): "It scores **retrieval**, not answers." Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P4 met** (`trueline`, id `trueline.verify-trueline-p4`): `trueline.verify-trueline-p4` exits 0.
+- **P5 met** (`trueline`, id `trueline.verify-trueline-p5`): `trueline.verify-trueline-p5` exits 0. prints per-condition flips, drop and p from the committed records
+- **P6 met** (`trueline`, id `trueline.verify-trueline-p6`): `trueline.verify-trueline-p6` exits 0. the gate object carries the baseline, the dev denominator and the arm
+- **P7 claimed** (`trueline/README.md`): "On a machine without one, a regression that only hurts the dense path still passes" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P8 claimed** (`trueline/README.md`): "trueline check --folder notes" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
 
 ### Verify: undone
-- **P1 met** (`undone/docs/limits.md`): "**The unit is a reverted change, not an agent run.**"
-- **P2 met** (`undone/README.md`): "The most citable thing in this repository needs no labels:"
-- **P3 met** (`undone/README.md`): "the ground truth is a fact in git, not an opinion about what bad code looks like"
-- **P4 met** (`undone`): `python3 -m unittest tests.test_readme_numbers -k everything_flagged` exits 0. a null grader's precision is asserted against the server, not printed in a page: flagging every fixture in the same submission has to give 5 catches, 8 false alarms and 38.5%, and `make test` runs this on five interpreters in CI. What it does not cover: the model's own verdicts are not re-scored on every commit, because re-running them needs an API key CI does not hold, so this tests the scorer and the null grader rather than the model's stability
-- **P5 met** (`undone/README.md`): "A fixture answers one question: **would your grader have stopped this change at merge time?**"
-- **P6 met** (`undone`): `python3 corpus/verify.py --lint` exits 0. the fixtures and their counts are re-checked, not restated
-- **P7 met** (`undone/README.md`): "every score comes with the coverage behind it"
-- **P8 met** (`undone/README.md`): "python3 corpus/show.py 1"
+- **P1 claimed** (`undone/docs/limits.md`): "**The unit is a reverted change, not an agent run.**" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P2 claimed** (`undone/README.md`): "The most citable thing in this repository needs no labels:" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P3 claimed** (`undone/README.md`): "the ground truth is a fact in git, not an opinion about what bad code looks like" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P4 met** (`undone`, id `undone.verify-undone-p4`): `undone.verify-undone-p4` exits 0. a null grader's precision is asserted against the server, not printed in a page: flagging every fixture in the same submission has to give 5 catches, 8 false alarms and 38.5%, and `make test` runs this on five interpreters in CI. What it does not cover: the model's own verdicts are not re-scored on every commit, because re-running them needs an API key CI does not hold, so this tests the scorer and the null grader rather than the model's stability
+- **P5 claimed** (`undone/README.md`): "A fixture answers one question: **would your grader have stopped this change at merge time?**" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P6 met** (`undone`, id `undone.verify-undone-p6`): `undone.verify-undone-p6` exits 0. the fixtures and their counts are re-checked, not restated
+- **P7 claimed** (`undone/README.md`): "every score comes with the coverage behind it" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P8 claimed** (`undone/README.md`): "python3 corpus/show.py 1" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
 
 ### Verify: two-answers corpus
-- **P1 met** (`two-answers/README.md`): "## What this corpus cannot tell you"
-- **P2 met** (`two-answers/PROTOCOL.md`): "## Changes after the first measurement"
+- **P1 claimed** (`two-answers/README.md`): "## What this corpus cannot tell you" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P2 claimed** (`two-answers/PROTOCOL.md`): "## Changes after the first measurement" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
 - **P3 claimed** (`two-answers/README.md`): "A correct answer is not a good answer." Not measured: the corpus supplies the labels a meaning-reading grader would be tested against; it does not itself judge meaning
-- **P4 met** (`two-answers`): `python3 -m unittest discover -s tests -p 'test_*.py'` exits 0. a checker that passes everything and one that fails everything are both scored, so the corpus can say a grader is worthless
-- **P5 met** (`two-answers`): `python3 score.py --verdicts examples/overlap-checker.jsonl` exits 0. per-item verdicts, with the counts on both sides
-- **P6 met** (`two-answers`): `python3 score.py --verdicts examples/overlap-checker.jsonl` exits 0. every rate printed with its count and interval
-- **P7 met** (`two-answers/README.md`): "Items with no verdict are reported as unjudged and never counted as passes."
-- **P8 met** (`two-answers/README.md`): "python3 score.py --verdicts my-checker.jsonl"
+- **P4 met** (`two-answers`, id `two-answers.verify-two-answers-p4`): `two-answers.verify-two-answers-p4` exits 0. a checker that passes everything and one that fails everything are both scored, so the corpus can say a grader is worthless
+- **P5 met** (`two-answers`, id `two-answers.verify-two-answers-p5`): `two-answers.verify-two-answers-p5` exits 0. per-item verdicts, with the counts on both sides
+- **P6 met** (`two-answers`, id `two-answers.verify-two-answers-p6`): `two-answers.verify-two-answers-p6` exits 0. every rate printed with its count and interval
+- **P7 claimed** (`two-answers/README.md`): "Items with no verdict are reported as unjudged and never counted as passes." Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P8 claimed** (`two-answers/README.md`): "python3 score.py --verdicts my-checker.jsonl" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
 
 ### Improve: precedent
-- **P1 met** (`precedent/README.md`): "It is valid while the corpus is frozen."
-- **P2 met** (`precedent/docs/research.md`): "A case that was passing by omission"
-- **P3 met** (`precedent/README.md`): "checks vocabulary, not meaning"
-- **P4 met** (`precedent`): `python3 -m unittest tests.test_regressions` exits 0.
-- **P5 met** (`precedent/README.md`): "For a red case it says which check failed, on which case"
-- **P6 met** (`precedent`): `python3 -m unittest tests.test_claim` exits 0.
-- **P7 met** (`precedent/README.md`): "Exit 3 is not a build failure"
-- **P8 met** (`precedent/README.md`): "precedent check --recorded"
+- **P1 claimed** (`precedent/README.md`): "It is valid while the corpus is frozen." Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P2 claimed** (`precedent/docs/research.md`): "A case that was passing by omission" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P3 claimed** (`precedent/README.md`): "checks vocabulary, not meaning" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P4 met** (`precedent`, id `precedent.improve-precedent-p4`): `precedent.improve-precedent-p4` exits 0.
+- **P5 claimed** (`precedent/README.md`): "For a red case it says which check failed, on which case" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P6 met** (`precedent`, id `precedent.improve-precedent-p6`): `precedent.improve-precedent-p6` exits 0.
+- **P7 claimed** (`precedent/README.md`): "Exit 3 is not a build failure" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P8 claimed** (`precedent/README.md`): "precedent check --recorded" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
 
 ### Improve: trueline
-- **P1 met** (`trueline/README.md`): "It scores **retrieval**, not answers."
-- **P2 met** (`trueline/README.md`): "Why a percentage threshold is not enough"
-- **P3 met** (`trueline/docs/ceiling.md`): "a ranking can decide"
-- **P4 met** (`trueline`): `python3 -m unittest tests.test_regress` exits 0.
-- **P5 met** (`trueline/README.md`): "McNemar's exact test on the questions that changed state"
-- **P6 met** (`trueline`): `python3 -m unittest tests.test_pr_baseline` exits 0. the baseline comes from the base branch, so the score cannot be compared against itself
-- **P7 met** (`trueline/README.md`): "breaks one to four of 291 questions passes"
-- **P8 met** (`trueline/README.md`): "make demo-gate"
+- **P1 claimed** (`trueline/README.md`): "It scores **retrieval**, not answers." Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P2 claimed** (`trueline/README.md`): "Why a percentage threshold is not enough" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P3 claimed** (`trueline/docs/ceiling.md`): "a ranking can decide" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P4 met** (`trueline`, id `trueline.improve-trueline-p4`): `trueline.improve-trueline-p4` exits 0.
+- **P5 claimed** (`trueline/README.md`): "McNemar's exact test on the questions that changed state" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P6 met** (`trueline`, id `trueline.improve-trueline-p6`): `trueline.improve-trueline-p6` exits 0. the baseline comes from the base branch, so the score cannot be compared against itself
+- **P7 claimed** (`trueline/README.md`): "breaks one to four of 291 questions passes" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P8 claimed** (`trueline/README.md`): "make demo-gate" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
 
 ### Record: basis
-- **P1 met** (`basis/SPEC.md`): "**R4. A claim says what it cannot see.**"
-- **P2 met** (`basis/MIGRATION.md`): "basis/1 had no way to tell two claims apart"
-- **P3 met** (`basis/SPEC.md`): "**R5. A claim says what would prove it false.**"
-- **P4 met** (`basis`): `python3 -m basis.cli instruments --family-root ..` exits 0. the record's own page is checked against the tools it describes
-- **P5 met** (`basis/SPEC.md`): "**R2. A gate over part of its units cannot be supported.**"
-- **P6 met** (`basis`): `python3 -m basis.cli read examples/claims.json` exits 1. a measured claim must carry its command and exit code
-- **P7 met** (`basis/SPEC.md`): "**R6. A check that was not run is named, not dropped.**"
-- **P8 met** (`basis/README.md`): "python3 -m basis.cli read examples/claims.json"
+- **P1 met** (`basis`, id `basis.conformance-r4`): `basis.conformance-r4` exits 0. the rule is enforced, not stated: this fixture is a claim with an empty cannot_see and the reader refuses it, exit 2. It does not show that a claim written with a vague blind spot would be refused, only that an empty one is
+- **P2 claimed** (`basis/MIGRATION.md`): "basis/1 had no way to tell two claims apart" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P3 claimed** (`basis/SPEC.md`): "**R5. A claim says what would prove it false.**" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P4 met** (`basis`, id `basis.record-basis-p4`): `basis.record-basis-p4` exits 0. the record's own page is checked against the tools it describes
+- **P5 met** (`basis`, id `basis.conformance-r2`): `basis.conformance-r2` exits 0. a gate over part of its units is refused by the reader, exit 2, naming the two ways out. It does not show what a finding over the same units should say
+- **P6 met** (`basis`, id `basis.record-basis-p6`): `basis.record-basis-p6` exits 0. a measured claim must carry its command and exit code
+- **P7 met** (`basis`, id `basis.read-example-set`): `basis.read-example-set` exits 0. the shipped set prints its unattempted check by name and still exits 1 for a refuted claim, so a gap is printed rather than dropped. It does not show that an emitter would remember to declare one
+- **P8 claimed** (`basis/README.md`): "python3 -m basis.cli read examples/claims.json" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
 
 ### App: github-talker
-- **P1 met** (`github-talker/README.md`): "This version refuses private, internal, or unknown visibility before indexing."
+- **P1 claimed** (`github-talker/README.md`): "This version refuses private, internal, or unknown visibility before indexing." Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
 - **P2 claimed** (`github-talker/eval/RESULTS.md`): "The four wrong citations are the four ways the app's own grounding claim fails in practice" Not measured: the four wrong citations in the eval are written from the claim, not read from a recorded failure, and the instrument does not reproduce one now: basis's citation check run over the app's own chunker output found 93 of 93 chunks exactly the text at their cited lines across 22 files, and 6 of 6 on a 12,812-character single line that exercises the over-cap windowing path. A defect that cannot be reproduced is not a fixture, so the cell stays claimed rather than closing on a rebuilt case that is not the same defect
 - **P3 claimed** (`github-talker/README.md`): "grounded line-numbered code citations" Not measured: basis's citation instrument measured the chunker, and the app runs no check of its own
-- **P4 met** (`github-talker`): `node --test tests/eval-cite.test.mjs` exits 0. seven tests, one per way a citation can be wrong, including a path that tries to leave the checkout; the eval exits 3 when a fixture expectation is flipped, checked by hand before the commit. the fixture is nine answers with nine citations, four of them wrong by construction, so this measures the checker and not the app's answer quality; no rate is printed over four
-- **P5 met** (`github-talker`): `node eval/cite.mjs --json` exits 0. every citation is reported per answer with its file, its line range, the expected verdict, the actual verdict and the reason it failed, so what flipped is named rather than counted. the fixture is nine answers with nine citations, four of them wrong by construction, so this measures the checker and not the app's answer quality; no rate is printed over four
-- **P6 met** (`github-talker`): `node eval/cite.mjs` exits 0. eval/RESULTS.md publishes accuracy (4 of 4 wrong citations rejected, 0 of 5 right ones rejected), cost (0 calls, $0) and latency (0.5 ms for 9 answers) with the command that reproduces them and the three things it does not check. the fixture is nine answers with nine citations, four of them wrong by construction, so this measures the checker and not the app's answer quality; no rate is printed over four
-- **P7 met** (`github-talker/README.md`): "This cannot recall content already shown in the browser or sent to a provider."
-- **P8 met** (`github-talker`): `node eval/cite.mjs` exits 0. one command, no key, no network, no server: it reads the checkout. It exits 3 naming the answer when a citation does not behave as the fixture says, and the CI job runs it beside the tests. the fixture is nine answers with nine citations, four of them wrong by construction, so this measures the checker and not the app's answer quality; no rate is printed over four
+- **P4 met** (`github-talker`, id `github-talker.app-github-talker-p4`): `github-talker.app-github-talker-p4` exits 0. seven tests, one per way a citation can be wrong, including a path that tries to leave the checkout; the eval exits 3 when a fixture expectation is flipped, checked by hand before the commit. the fixture is nine answers with nine citations, four of them wrong by construction, so this measures the checker and not the app's answer quality; no rate is printed over four
+- **P5 met** (`github-talker`, id `github-talker.app-github-talker-p5`): `github-talker.app-github-talker-p5` exits 0. every citation is reported per answer with its file, its line range, the expected verdict, the actual verdict and the reason it failed, so what flipped is named rather than counted. the fixture is nine answers with nine citations, four of them wrong by construction, so this measures the checker and not the app's answer quality; no rate is printed over four
+- **P6 met** (`github-talker`, id `github-talker.app-github-talker-p6`): `github-talker.app-github-talker-p6` exits 0. eval/RESULTS.md publishes accuracy (4 of 4 wrong citations rejected, 0 of 5 right ones rejected), cost (0 calls, $0) and latency (0.5 ms for 9 answers) with the command that reproduces them and the three things it does not check. the fixture is nine answers with nine citations, four of them wrong by construction, so this measures the checker and not the app's answer quality; no rate is printed over four
+- **P7 claimed** (`github-talker/README.md`): "This cannot recall content already shown in the browser or sent to a provider." Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P8 met** (`github-talker`, id `github-talker.app-github-talker-p8`): `github-talker.app-github-talker-p8` exits 0. one command, no key, no network, no server: it reads the checkout. It exits 3 naming the answer when a citation does not behave as the fixture says, and the CI job runs it beside the tests. the fixture is nine answers with nine citations, four of them wrong by construction, so this measures the checker and not the app's answer quality; no rate is printed over four
 
 ### Corpus: undone
-- **P1 met** (`undone/README.md`): "the sample is biased toward changes somebody noticed and undid"
-- **P2 met** (`undone/README.md`): "That is the filter rate a revert-derived defect dataset applies and does not report"
-- **P3 met** (`undone/docs/limits.md`): "Fixtures reference immutable commit shas"
-- **P4 met** (`undone`): `python3 corpus/verify.py --lint` exits 0.
-- **P5 met** (`undone/README.md`): "The tools withhold the revert and the truth line until you ask for them"
-- **P6 met** (`undone`): `python3 -m unittest tests.test_readme_numbers` exits 0. every number on the page is compared with what the commands print
-- **P7 met** (`undone/docs/limits.md`): "**The control set is weak evidence.**"
-- **P8 met** (`undone/README.md`): "One command shows it, from a clone, with nothing installed:"
+- **P1 claimed** (`undone/README.md`): "the sample is biased toward changes somebody noticed and undid" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P2 claimed** (`undone/README.md`): "That is the filter rate a revert-derived defect dataset applies and does not report" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P3 claimed** (`undone/docs/limits.md`): "Fixtures reference immutable commit shas" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P4 met** (`undone`, id `undone.corpus-undone-p4`): `undone.corpus-undone-p4` exits 0.
+- **P5 claimed** (`undone/README.md`): "The tools withhold the revert and the truth line until you ask for them" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P6 met** (`undone`, id `undone.corpus-undone-p6`): `undone.corpus-undone-p6` exits 0. every number on the page is compared with what the commands print
+- **P7 claimed** (`undone/docs/limits.md`): "**The control set is weak evidence.**" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
+- **P8 claimed** (`undone/README.md`): "One command shows it, from a clone, with nothing installed:" Declared met on a quote. A quote is not a command: nothing here can be contradicted by a result.
 
-Totals: 101 met, 3 claimed without measuring, 0 missing, out of 104 cells.
+Totals: 44 met by a command, 60 claimed on a quote and measuring nothing, 0 missing, out of 104 cells.
 
 ## What this table cannot say
 
