@@ -1,0 +1,47 @@
+{
+ "note": "Six chunks of this repository's own files, taken at the lines they name, so the citation instrument has something to run over in a checkout. It is a fixture, not a chunker's output: an index built from the same lines it checks cannot find a chunker's error, and the claim says so.",
+ "chunks": [
+  {
+   "id": "c1",
+   "filePath": "SPEC.md",
+   "startLine": 1,
+   "endLine": 3,
+   "content": "# The basis record, version 2\n\nThis document specifies a small JSON record for one claim, and a set of those records. It is"
+  },
+  {
+   "id": "c2",
+   "filePath": "SPEC.md",
+   "startLine": 60,
+   "endLine": 62,
+   "content": "the verdict is `unproven`; if a unit failed it is `refuted`. `mode: \"finding\"` reports a\nmeasured rate, so `n < of` is the result and the verdict is `supported` when that is what\nthe run produced. *Counter-example:* \"the case set covers 2 of 3 kinds\", supported."
+  },
+  {
+   "id": "c3",
+   "filePath": "SPEC.md",
+   "startLine": 100,
+   "endLine": 102,
+   "content": "| `id` | string, `[a-z0-9][a-z0-9._-]*` | yes | unique in the set |\n| `subject` | string | yes | what the claim is about |\n| `claim` | string | yes | the sentence, with its numbers |"
+  },
+  {
+   "id": "c4",
+   "filePath": "README.md",
+   "startLine": 1,
+   "endLine": 3,
+   "content": "# basis\n\nOne JSON record for one claim, and the rules that keep it honest."
+  },
+  {
+   "id": "c5",
+   "filePath": "README.md",
+   "startLine": 40,
+   "endLine": 42,
+   "content": "| `SPEC.md` | the specification: vocabulary, five rules for a claim, two for a set, the JSON, the answer, conformance, versioning |\n| `basis/record.py` | the reference implementation of the record and the reader |\n| `basis/units.py` | two claim shapes built from their parts, so a coverage number cannot be typed from the sample |"
+  },
+  {
+   "id": "c6",
+   "filePath": "README.md",
+   "startLine": 90,
+   "endLine": 92,
+   "content": "`basis` and `precedent` are one pair, and neither is much use alone.\n\n- **basis** is the record: a claim, the checks behind it, the coverage it has, the blind spot it"
+  }
+ ]
+}

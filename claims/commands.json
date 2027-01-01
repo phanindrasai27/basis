@@ -121,7 +121,8 @@
     "--labels",
     "examples/control/labels-hand.json"
    ],
-   "exit": 1
+   "exit": 1,
+   "contains": "confirmed violation(s)"
   },
   "citation": {
    "argv": [
@@ -130,13 +131,14 @@
     "basis.cli",
     "citation",
     "--root",
-    "../undone",
+    ".",
     "--index",
-    "examples/index-old-undone.json",
+    "examples/instruments/index.json",
     "--subject",
-    "undone"
+    "basis fixture"
    ],
-   "exit": 1
+   "exit": 0,
+   "contains": "are exactly the text at their cited lines"
   },
   "truncation": {
    "argv": [
@@ -145,13 +147,14 @@
     "basis.cli",
     "truncation",
     "--root",
-    "../undone",
+    ".",
     "--index",
-    "examples/index-old-undone.json",
+    "examples/instruments/index.json",
     "--subject",
-    "undone"
+    "basis fixture"
    ],
-   "exit": 1
+   "exit": 0,
+   "contains": "quote less than the range they name"
   },
   "conformance-r4": {
    "argv": [

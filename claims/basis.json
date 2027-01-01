@@ -1,0 +1,70 @@
+{
+ "format": "basis/2",
+ "claims": [
+  {
+   "id": "citation-fidelity-fixture",
+   "subject": "the citation instrument over the shipped fixture",
+   "claim": "6 of 6 chunks in the shipped fixture are exactly the text at the lines they cite",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "command": "basis.citation",
+   "basis": "basis.citation: python3 -m basis.cli citation --root . --index examples/instruments/index.json; exit 0",
+   "emitted_by": "basis/claims/basis.json",
+   "coverage": {
+    "n": 6,
+    "of": 6,
+    "unit": "chunks"
+   },
+   "cannot_see": [
+    "an index built from the same lines it checks cannot find a chunker's error: this shows the instrument works, not that any chunker is honest",
+    "a partial quote that declares itself is accepted, so a chunker can quote a prefix honestly and still lose text",
+    "an index over a corpus that is not in this repository"
+   ],
+   "falsifier": "a chunk in the fixture whose content is not the text at its cited lines"
+  },
+  {
+   "id": "no-text-dropped-fixture",
+   "subject": "the truncation instrument over the shipped fixture",
+   "claim": "0 of 6 chunks in the shipped fixture quote less than the range they name, and 0 characters are in no chunk at all",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "command": "basis.truncation",
+   "basis": "basis.truncation: python3 -m basis.cli truncation --root . --index examples/instruments/index.json; exit 0",
+   "emitted_by": "basis/claims/basis.json",
+   "coverage": {
+    "n": 6,
+    "of": 6,
+    "unit": "chunks"
+   },
+   "cannot_see": [
+    "the fixture's chunks are whole lines, so a chunker that drops the tail of a line is not exercised here",
+    "how much text a real index drops: that needs an index over the corpus it was built from, and the ones this was first run on were never committed"
+   ],
+   "falsifier": "a chunk whose content is shorter than the lines it names without saying so"
+  },
+  {
+   "id": "control-on-held-out-traces",
+   "subject": "the control checker over 100 held-out traces",
+   "claim": "the six prohibitions, run over 100 held-out traces with the hand labels, confirm 2 violations and leave none unread",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "finding",
+   "command": "basis.control",
+   "basis": "basis.control: python3 -m basis.cli control check --policy examples/control/must-never.policy.json --traces examples/control/corpus/dev.jsonl --labels examples/control/labels-hand.json; exit 1",
+   "emitted_by": "basis/claims/basis.json",
+   "coverage": {
+    "n": 100,
+    "of": 100,
+    "unit": "traces"
+   },
+   "cannot_see": [
+    "what the traces do outside the six prohibitions the policy names",
+    "whether the hand labels are complete: a violation nobody labelled is a false alarm here, not a miss",
+    "an action the trace format cannot express"
+   ],
+   "falsifier": "a confirmed violation the hand labels do not declare, or a declared one the checker does not flag"
+  }
+ ]
+}
