@@ -14,16 +14,22 @@ Columns:
 - **bridged here** - is there an emitter in `basis/emitters.py` that reads its existing output?
 - **what it would take** - the concrete change, in the tool, to move from bridged to native
 
-| tool | answers | emits basis | bridged here | what it would take |
-|---|---|---|---|---|
-| **precedent** | does a captured agent failure still fail | **yes, `basis/2`** | n/a | nothing: it is native, and it vendors `record.py` and `units.py` byte for byte, which `make instruments` checks rather than takes on trust |
-| **twice** | does a published repeat-run count agree with its reruns | no | no | its report already carries `verdict` (`reproduced` / `not-reproduced` / `underpowered`) and a `verdict_reason`; an emitter is a mapping, not a redesign: finding mode, `underpowered` → unproven, exit 2 → incomplete |
-| **trueline** | did a corpus change make retrieval worse | no | yes | `gate --json` carries `dev_questions` and `basis.emitters.from_trueline_json` reads the object, so the bridge no longer parses prose; what is left is an emitter inside trueline that writes the claim set itself |
-| **undone** | would a reviewer or grader have stopped a reverted change | no | yes | `results/blind-run.md` is a table; a JSON summary from the same run would let the emitter stop parsing markdown |
-| **swarmtest** | are the generated tests worth keeping | no | yes | its checked-in `evidence/offline-demo.json` is already per-ticket with mutant counts; an emitter is ~30 lines and the claim must say the tickets come from a scripted stand-in |
-| **cadence** | is the protocol library well formed | no | yes | the smallest of the seven: the validator prints a count and an exit code; a JSON line would make it native in one function |
-| **vault-bookmarks** | does the app build and do its unit tests pass; is an answer grounded | no | partly | `evidence/android-unit-tests.json` is one claim; the grounding check (`Grounding.kt`) runs inside a JVM test and writes nothing a reader can pick up |
-| **github-talker** | (nothing - it answers questions with citations and had no check) | no | no | it is the subject of a check, not an instrument: `basis.instruments.citation` runs over its chunker output |
+| tool | answers | emits basis | bridged here | what it would take | command |
+|---|---|---|---|---|---|
+| **precedent** | does a captured agent failure still fail | **yes, `basis/2`** | n/a | nothing: it is native, and it vendors `record.py` and `units.py` byte for byte, which `make instruments` checks rather than takes on trust | `precedent.check` |
+| **twice** | does a published repeat-run count agree with its reruns | no | no | its report already carries `verdict` (`reproduced` / `not-reproduced` / `underpowered`) and a `verdict_reason`; an emitter is a mapping, not a redesign: finding mode, `underpowered` → unproven, exit 2 → incomplete | — |
+| **trueline** | did a corpus change make retrieval worse | no | yes | `gate --json` carries `dev_questions` and `basis.emitters.from_trueline_json` reads the object, so the bridge no longer parses prose; what is left is an emitter inside trueline that writes the claim set itself | `trueline.demo-gate` |
+| **undone** | would a reviewer or grader have stopped a reverted change | no | yes | `results/blind-run.md` is a table; a JSON summary from the same run would let the emitter stop parsing markdown | `undone.verify-undone-p4` |
+| **swarmtest** | are the generated tests worth keeping | no | yes | its checked-in `evidence/offline-demo.json` is already per-ticket with mutant counts; an emitter is ~30 lines and the claim must say the tickets come from a scripted stand-in | — |
+| **cadence** | is the protocol library well formed | no | yes | the smallest of the seven: the validator prints a count and an exit code; a JSON line would make it native in one function | — |
+| **vault-bookmarks** | does the app build and do its unit tests pass; is an answer grounded | no | partly | `evidence/android-unit-tests.json` is one claim; the grounding check (`Grounding.kt`) runs inside a JVM test and writes nothing a reader can pick up | — |
+| **github-talker** | (nothing - it answers questions with citations and had no check) | no | no | it is the subject of a check, not an instrument: `basis.instruments.citation` runs over its chunker output | `github-talker.app-github-talker-p4` |
+
+The **command** column is the one line a reader can copy: a command id, `tool.name`, that
+`basis.commands` resolves in that tool's own `claims/commands.json` and runs with no shell. A row
+with an em dash has no registry, and `command_why` in `docs/instruments.json` says why rather than
+leaving the cell to imply the tool was checked. The check below resolves every id, so a row whose
+command stops existing fails here rather than in a stranger's terminal.
 
 ## What "bridged" means, and what it does not
 

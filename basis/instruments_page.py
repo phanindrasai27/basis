@@ -95,7 +95,7 @@ def check_markdown(manifest, markdown):
             continue
         cells = [cell.strip() for cell in row.strip().strip("|").split("|")]
         if len(cells) < 3:
-            problems.append(f"{name}: the row has {len(cells)} cells, not the table's five")
+            problems.append(f"{name}: the row has {len(cells)} cells, not the table's six")
             continue
         emits_cell = cells[2]
         stated = entry.get("emits")
@@ -108,6 +108,18 @@ def check_markdown(manifest, markdown):
         elif found:
             problems.append(
                 f"{name}: the manifest says it emits no record, the emits cell says {found[0]}")
+        stated_command = entry.get("command")
+        cell = cells[5].strip().strip("*` ") if len(cells) > 5 else ""
+        if "command" not in entry and "command_why" not in entry:
+            continue          # a manifest written before the command column: nothing to compare
+        if stated_command:
+            if cell != stated_command:
+                problems.append(f"{name}: the manifest names the command {stated_command}, the "
+                                f"page says {cell or 'nothing'}")
+        elif cell not in ("—", "-", ""):
+            problems.append(f"{name}: the manifest names no command, the page says {cell}")
+        elif not entry.get("command_why"):
+            problems.append(f"{name}: a row with no command has to say why it has none")
     known = {entry["tool"] for entry in manifest["tools"]}
     for name in rows:
         if name not in known:
@@ -170,6 +182,37 @@ def check_declarations(manifest, family_root):
     return problems, unverifiable, lines, checked
 
 
+def check_commands(manifest, family_root):
+    """Every command id the page prints has to resolve and run in the tool it names.
+
+    This is the column that makes the page a question-to-tool map rather than a reading list: a
+    stranger copies one line. A row with no id is allowed, but only with a reason, and the reason
+    is checked to exist rather than trusted to be true.
+    """
+    from .commands import Registry, Unresolved
+
+    problems, lines = [], []
+    registry = Registry(family_root)
+    for entry in manifest["tools"]:
+        name = entry["tool"]
+        command_id = entry.get("command")
+        if "command" not in entry and "command_why" not in entry:
+            continue          # a manifest written before the command column
+        if not command_id:
+            lines.append(f"  {name:<16} no command: {entry.get('command_why', '')[:70]}")
+            continue
+        try:
+            why = registry.check(command_id)
+        except Unresolved as exc:      # registry.check catches its own; this is belt and braces
+            why = [str(exc)]
+        if why:
+            problems.extend(f"{name}: {w}" for w in why)
+            lines.append(f"  {name:<16} {command_id}  FAIL: {why[0][:90]}")
+        else:
+            lines.append(f"  {name:<16} {command_id}  ok")
+    return problems, lines
+
+
 def run(family_root, manifest_path=None, markdown_path=None):
     manifest_path = Path(manifest_path or ROOT / "docs" / "instruments.json")
     markdown_path = Path(markdown_path or ROOT / "docs" / "instruments.md")
@@ -178,6 +221,9 @@ def run(family_root, manifest_path=None, markdown_path=None):
     problems = check_markdown(manifest, markdown)
     declared, unverifiable, lines, checked = check_declarations(manifest, family_root)
     problems += declared
+    command_problems, command_lines = check_commands(manifest, family_root)
+    problems += command_problems
+    lines += command_lines
     if problems:
         state = "refuted"
     elif unverifiable or checked == 0:
