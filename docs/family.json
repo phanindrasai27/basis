@@ -1,0 +1,17 @@
+{
+ "format": "family/1",
+ "note": "The eleven tools, and the command that runs each one's own tests. basis family runs the grid, the instruments check and every suite below in one invocation and prints one verdict. A row with no test command names why in tests_why; a row cannot be silent about being unchecked.",
+ "tools": [
+  {"tool": "basis", "tests": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]},
+  {"tool": "precedent", "tests": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]},
+  {"tool": "trueline", "tests": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]},
+  {"tool": "undone", "tests": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]},
+  {"tool": "two-answers", "tests": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]},
+  {"tool": "swarmtest", "tests": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]},
+  {"tool": "evidence", "tests": ["python3", "-m", "unittest", "discover", "-s", "adopt-decide", "-p", "test_*.py"]},
+  {"tool": "github-talker", "tests": ["npm", "test"]},
+  {"tool": "forward-deployed-engineer", "tests": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]},
+  {"tool": "cadence", "tests": null, "tests_why": "needs a JDK and the Android SDK; this command does not build an app"},
+  {"tool": "vault-bookmarks", "tests": null, "tests_why": "needs a JDK and the Android SDK; this command does not build an app"}
+ ]
+}

@@ -139,9 +139,38 @@ def cmd_principles(a) -> int:
     return {"holds": 0, "refuted": 1, "incomplete": 3}[state]
 
 
+def cmd_family(a) -> int:
+    """One command over the eleven: the grid, the instruments page and every repository's tests."""
+    from . import family
+
+    def progress(result):
+        if a.json:
+            return
+        code = "" if result["exit"] is None else f"exit {result['exit']}"
+        print(f"  suite {result['tool']:<26}{result['state']:<10}{code:<10}{result['last'][:80]}",
+              flush=True)
+
+    summary = family.run(a.family_root, a.manifest, progress=progress)
+    if a.json:
+        print(json.dumps(summary, indent=1))
+        return summary["exit"]
+    for line in family.render(summary):
+        print(line)
+    print()
+    print(f"  exit {summary['exit']}: " + {
+        0: "every cell has a command behind it and every suite passes",
+        1: "something is false: a cell, a suite, or the instruments page",
+        3: "nothing is false, and something is unproven"}[summary["exit"]])
+    return summary["exit"]
+
+
 def cmd_read(a) -> int:
     paths = a.claims if isinstance(a.claims, list) else [a.claims]
-    claims, not_attempted = record.merge(paths)
+    registry = None
+    if getattr(a, "family_root", None):
+        from .commands import Registry
+        registry = Registry(a.family_root)
+    claims, not_attempted = record.merge(paths, registry)
     summary = record.read(claims, not_attempted)
     summary["files"] = paths
     if a.json:
@@ -306,6 +335,14 @@ def main(argv=None) -> int:
     i.add_argument("--json", action="store_true")
     i.set_defaults(fn=cmd_instruments)
 
+    f = sub.add_parser("family",
+                       help="one command over the eleven: the grid, the instruments check and every suite")
+    f.add_argument("--family-root", default=None,
+                   help="directory holding the sibling checkouts (default: the repo's parent)")
+    f.add_argument("--manifest", default=None)
+    f.add_argument("--json", action="store_true")
+    f.set_defaults(fn=cmd_family)
+
     p_ = sub.add_parser("principles",
                         help="check the eight principles grid: every met cell names a command or a quote")
     p_.add_argument("--family-root", default=None,
@@ -317,6 +354,9 @@ def main(argv=None) -> int:
     r = sub.add_parser("read", help="read a set of claims as one answer")
     r.add_argument("claims", nargs="+",
                    help="one or more basis/2 claim sets, read as one answer")
+    r.add_argument("--family-root", default=None,
+                   help="resolve every command id in the tool checkouts under this directory and "
+                        "refuse a claim whose id does not resolve")
     r.add_argument("--json", action="store_true")
     r.set_defaults(fn=cmd_read)
 
