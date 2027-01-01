@@ -1,0 +1,43 @@
+name: family
+
+# The eleven tools are separate repositories, so this is the only place the grid can be run
+# across all of them. It is the job that turns "every claim names the command that prints it"
+# from a rule into a check: a cell whose id stops resolving, or whose command stops printing
+# what its registry says, goes red here.
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  grid:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: basis
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: the eleven checkouts
+        run: |
+          for repo in precedent trueline undone swarmtest github-talker cadence \
+                      vault-bookmarks evidence two-answers forward-deployed-engineer twice; do
+            git clone --depth 1 "https://github.com/phanindrasai27/$repo.git" "$repo"
+          done
+      - name: the grid, every command resolved and run
+        working-directory: basis
+        run: |
+          set +e
+          python3 -m basis.cli principles --family-root ..
+          code=$?
+          # 0 holds, 1 a command or a quote failed, 3 incomplete: claimed cells remain.
+          # 3 is the honest answer while 60 cells rest on a sentence, so it does not fail the
+          # job; 1 does, because that is a command that stopped doing what it says.
+          if [ "$code" = "1" ]; then exit 1; fi
