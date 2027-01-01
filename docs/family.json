@@ -135,6 +135,19 @@
       "tool": "vault-bookmarks",
       "tests": null,
       "tests_why": "needs a JDK and the Android SDK; this command does not build an app"
+    },
+    {
+      "tool": "assay",
+      "tests": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_*.py"
+      ]
     }
   ]
 }

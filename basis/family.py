@@ -103,6 +103,31 @@ def run_suite(family_root: Path, tool: dict) -> dict:
     return out
 
 
+def claim_states(family_root: Path, manifest: dict) -> list:
+    """Every claim set a tool publishes, answered by its own verdicts.
+
+    A tool that ships a claim set is making statements about itself, and the family's verdict has
+    to account for them: an unproven claim in one of them is the family being incomplete, not the
+    tool failing and not a green. Nothing here runs the claim set's commands - the grid does that
+    for the cells - so this reads the verdicts the tool itself recorded and answers with them.
+    """
+    rows = []
+    for tool in manifest["tools"]:
+        path = family_root / tool["tool"] / "claims" / "basis.json"
+        if not path.is_file():
+            continue
+        try:
+            claims, skipped = record.load(path)
+        except record.InvalidClaim as exc:
+            rows.append({"tool": tool["tool"], "state": "refuted", "claims": 0, "counts": {},
+                         "why": [str(exc)]})
+            continue
+        summary = record.read(claims, skipped)
+        rows.append({"tool": tool["tool"], "state": summary["state"], "claims": len(claims),
+                     "counts": summary["counts"], "why": summary.get("why_incomplete") or []})
+    return rows
+
+
 def run(family_root, manifest=None, progress=None) -> dict:
     family_root = Path(family_root)
     manifest = load_manifest(manifest)
@@ -111,6 +136,7 @@ def run(family_root, manifest=None, progress=None) -> dict:
     instruments = instruments_page.run(family_root)
     # The suites are independent checkouts, so they run side by side: one command a stranger types
     # should not take ten minutes because nine repositories are queued behind the slowest one.
+    sets = claim_states(family_root, manifest)
     suites = []
     with ThreadPoolExecutor(max_workers=4) as pool:
         futures = [pool.submit(run_suite, family_root, tool) for tool in manifest["tools"]]
@@ -132,9 +158,11 @@ def run(family_root, manifest=None, progress=None) -> dict:
     # fail CI, which is how a green tick gets manufactured. The exit code is about the job; the
     # per-row state ("setup failed", with the setup's own exit code) is about whose fault it is.
     # Do not "fix" this by moving it to 3 without giving the job its own way to go red.
-    if failed_cells or broken_suites or broken_setups or instruments.state == "refuted":
+    refuted_sets = [s for s in sets if s["state"] == "refuted"]
+    incomplete_sets = [s for s in sets if s["state"] == "incomplete"]
+    if failed_cells or broken_suites or broken_setups or refuted_sets or instruments.state == "refuted":
         state, code = "refuted", record.EXIT_REFUTED
-    elif counts["claimed"] or grid_state == "incomplete" or missing:
+    elif counts["claimed"] or grid_state == "incomplete" or missing or incomplete_sets:
         state, code = "incomplete", record.EXIT_UNPROVEN
     else:
         state, code = "holds", record.EXIT_SUPPORTED
@@ -146,6 +174,7 @@ def run(family_root, manifest=None, progress=None) -> dict:
         "grid": {"state": grid_state, "counts": counts, "cells": sum(counts.values()),
                  "failed": failed_cells, "unverifiable": unverifiable, "skipped": grid.skipped()},
         "instruments": {"state": instruments.state, "reasons": instruments.reasons},
+        "claim_sets": sets,
         "suites": suites,
         "tools": len(manifest["tools"]),
     }
@@ -164,6 +193,10 @@ def sentence(summary) -> str:
                        f"{g['claimed']} rest on a sentence, so it does not hold yet"),
         "refuted": "is refuted: something in it is false",
     }[summary["state"]]
+    sets = summary.get("claim_sets") or []
+    if sets:
+        named = "; ".join(f"{s['tool']} {s['claims']} claims -> {s['state']}" for s in sets)
+        verdict += f" (claim sets: {named})"
     setup_failed = [s["tool"] for s in suites if s["state"] == "setup failed"]
     if setup_failed:
         verdict += (f"; {len(setup_failed)} suite(s) never ran because their declared setup "
@@ -182,6 +215,11 @@ def render(summary) -> list:
         lines.append(f"  not attempted {item['repo']:<26}{item['where']}")
     for f in g["failed"]:
         lines.append(f"  FAIL          {f}")
+    for s in summary.get("claim_sets") or []:
+        c = s["counts"]
+        lines.append(f"  claim set     {s['tool']:<26}{s['claims']:>3} claims, "
+                     f"{c.get('supported', 0)} supported, {c.get('unproven', 0)} unproven, "
+                     f"{c.get('refuted', 0)} refuted  ->  {s['state']}")
     lines.append(f"  instruments   {summary['instruments']['state']}")
     for reason in summary["instruments"]["reasons"]:
         lines.append(f"                {reason}")

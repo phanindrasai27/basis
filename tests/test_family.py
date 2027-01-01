@@ -72,3 +72,37 @@ class Setup(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ClaimSets(unittest.TestCase):
+    """A tool that ships a claim set makes statements about itself; the family answers with them."""
+
+    def family(self, claims):
+        root = Path(tempfile.mkdtemp())
+        (root / "demo" / "claims").mkdir(parents=True)
+        (root / "demo" / "claims" / "basis.json").write_text(json.dumps(
+            {"format": "basis/2", "claims": claims}))
+        return root, {"tools": [{"tool": "demo", "tests": ["true"]}]}
+
+    def claim(self, **kw):
+        base = dict(id="c1", subject="s", claim="c", verdict="supported", kind="artifact",
+                    mode="finding", basis="an artifact", emitted_by="test",
+                    coverage={"n": 1, "of": 1, "unit": "thing"},
+                    cannot_see=["something"], falsifier="something else")
+        base.update(kw)
+        return base
+
+    def test_an_unproven_claim_makes_the_set_incomplete_not_refuted(self):
+        root, manifest = self.family([self.claim(verdict="unproven")])
+        rows = family.claim_states(root, manifest)
+        self.assertEqual(rows[0]["state"], "incomplete")
+
+    def test_a_refuted_claim_makes_the_set_refuted(self):
+        root, manifest = self.family([self.claim(verdict="refuted")])
+        rows = family.claim_states(root, manifest)
+        self.assertEqual(rows[0]["state"], "refuted")
+
+    def test_a_supported_set_holds(self):
+        root, manifest = self.family([self.claim(kind="measured", command="demo.test",
+                                                 basis="demo.test; exit 0")])
+        self.assertEqual(family.claim_states(root, manifest)[0]["state"], "holds")
