@@ -103,6 +103,48 @@ def run_suite(family_root: Path, tool: dict) -> dict:
     return out
 
 
+def orphan_declarations(family_root: Path, manifest: dict) -> list:
+    """Declared command ids that nothing consumes.
+
+    A declaration no cell and no claim names is the inverse of a claim with no command behind it,
+    and just as quiet: the family can stay green while a declared command is broken. So an id in a
+    registry has to be named by a grid cell or by a claim in a published set, or it is an orphan
+    and the family says so. The answer to an id that cannot run on a bare clone is to stop
+    declaring it, not to leave it in the registry where nothing exercises it.
+    """
+    consumed = set()
+    declared_grid = json.loads((ROOT / "docs" / "principles.json").read_text(encoding="utf-8"))
+    for row in declared_grid["rows"]:
+        for cell in row["cells"].values():
+            if cell.get("command"):
+                consumed.add(cell["command"])
+    # A consumer is a grid cell or any claim set a tool publishes: claims/basis.json and the
+    # example sets under examples/, which are published too. A claim set nobody ships is not a
+    # consumer, which is why the emitters' runtime ids count for nothing here.
+    for tool in manifest["tools"]:
+        repo = family_root / tool["tool"]
+        for path in [repo / "claims" / "basis.json", *sorted(repo.glob("examples/*.json"))]:
+            if not path.is_file():
+                continue
+            try:
+                claims, _ = record.load(path)
+            except (record.InvalidClaim, TypeError, ValueError):
+                continue
+            consumed.update(c.command for c in claims if c.command)
+    orphans = []
+    for tool in manifest["tools"]:
+        registry = family_root / tool["tool"] / "claims" / "commands.json"
+        if not registry.is_file():
+            continue
+        doc = json.loads(registry.read_text(encoding="utf-8"))
+        name = doc.get("tool") or tool["tool"]
+        for key in sorted(doc.get("commands") or {}):
+            command_id = f"{name}.{key}"
+            if command_id not in consumed:
+                orphans.append(command_id)
+    return orphans
+
+
 def claim_states(family_root: Path, manifest: dict) -> list:
     """Every claim set a tool publishes, answered by its own verdicts.
 
@@ -137,6 +179,7 @@ def run(family_root, manifest=None, progress=None) -> dict:
     # The suites are independent checkouts, so they run side by side: one command a stranger types
     # should not take ten minutes because nine repositories are queued behind the slowest one.
     sets = claim_states(family_root, manifest)
+    orphans = orphan_declarations(family_root, manifest)
     suites = []
     with ThreadPoolExecutor(max_workers=4) as pool:
         futures = [pool.submit(run_suite, family_root, tool) for tool in manifest["tools"]]
@@ -162,7 +205,7 @@ def run(family_root, manifest=None, progress=None) -> dict:
     incomplete_sets = [s for s in sets if s["state"] == "incomplete"]
     if failed_cells or broken_suites or broken_setups or refuted_sets or instruments.state == "refuted":
         state, code = "refuted", record.EXIT_REFUTED
-    elif counts["claimed"] or grid_state == "incomplete" or missing or incomplete_sets:
+    elif counts["claimed"] or grid_state == "incomplete" or missing or incomplete_sets or orphans:
         state, code = "incomplete", record.EXIT_UNPROVEN
     else:
         state, code = "holds", record.EXIT_SUPPORTED
@@ -175,6 +218,7 @@ def run(family_root, manifest=None, progress=None) -> dict:
                  "failed": failed_cells, "unverifiable": unverifiable, "skipped": grid.skipped()},
         "instruments": {"state": instruments.state, "reasons": instruments.reasons},
         "claim_sets": sets,
+        "orphan_declarations": orphans,
         "suites": suites,
         "tools": len(manifest["tools"]),
     }
@@ -193,6 +237,9 @@ def sentence(summary) -> str:
                        f"{g['claimed']} rest on a sentence, so it does not hold yet"),
         "refuted": "is refuted: something in it is false",
     }[summary["state"]]
+    if summary.get("orphan_declarations"):
+        verdict += ("; declared and named by nothing: "
+                    + ", ".join(summary["orphan_declarations"]))
     sets = summary.get("claim_sets") or []
     if sets:
         named = "; ".join(f"{s['tool']} {s['claims']} claims -> {s['state']}" for s in sets)
@@ -215,6 +262,8 @@ def render(summary) -> list:
         lines.append(f"  not attempted {item['repo']:<26}{item['where']}")
     for f in g["failed"]:
         lines.append(f"  FAIL          {f}")
+    for command_id in summary.get("orphan_declarations") or []:
+        lines.append(f"  orphan id     {command_id}  declared, and no cell or claim names it")
     for s in summary.get("claim_sets") or []:
         c = s["counts"]
         lines.append(f"  claim set     {s['tool']:<26}{s['claims']:>3} claims, "

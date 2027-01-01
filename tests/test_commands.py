@@ -74,6 +74,14 @@ class AFamily(unittest.TestCase):
         claims, _ = record.load(path, registry=self.registry)
         self.assertEqual(claims[0].command, "demo.passes")
 
+    def test_an_argv_that_is_not_a_list_is_refused(self):
+        tool = self.root / "demo" / "claims"
+        doc = json.loads((tool / "commands.json").read_text())
+        doc["commands"]["shellish"] = {"argv": "python3 -m unittest", "exit": 0}
+        (tool / "commands.json").write_text(json.dumps(doc))
+        with self.assertRaisesRegex(Unresolved, "not an argv"):
+            self.registry.entry("demo.shellish")
+
     def test_a_tool_with_no_registry_cannot_resolve_anything(self):
         path = self.write(basis="other.passes; exit 0", command="other.passes")
         with self.assertRaisesRegex(record.InvalidClaim, "no claims/commands.json"):
