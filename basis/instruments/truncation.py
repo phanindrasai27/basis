@@ -83,7 +83,8 @@ def claim_from(result: dict, subject: str, basis: str, claim_id: str = "no-text-
                   f"in {bad} chunk(s) are in no chunk at all)"
                   if bad else "the index carries every character it cites"),
         "verdict": "supported" if bad == 0 else "refuted",
-        "kind": "measured", "basis": basis, "emitted_by": "basis truncation",
+        "kind": "measured", "basis": f"basis.truncation: {basis}",
+        "command": "basis.truncation", "emitted_by": "basis truncation",
         "coverage": {"n": result["exact"], "of": result["chunks"], "unit": "chunks"},
         "cannot_see": [
             "whether the dropped text was worth indexing: a minified bundle and a data file "

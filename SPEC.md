@@ -63,10 +63,14 @@ the run produced. *Counter-example:* "the case set covers 2 of 3 kinds", support
 The two legitimate fixes are to narrow the claim to what was measured (and make the coverage
 match it), or to mark it unproven. If `n < of` is the result itself, it is a finding.
 
-**R3. A measured claim names its command and its exit code.**
-`kind: "measured"` requires `basis` to contain the command and the exit code (`exit 0`,
-`exit_code=1`). A sentence describing what someone ran is not evidence. *Counter-example:*
-"I ran the tests and they passed."
+**R3. A measured claim names a command id that resolves, and its exit code.**
+`kind: "measured"` requires `command`, a command id `tool.name`, and `basis` has to contain that
+id and the exit code (`exit 0`, `exit_code=1`). The id resolves in the tool's own
+`claims/commands.json`, which holds the argv and the exit code the command is expected to produce;
+`basis.commands.Registry` is the one runner. A sentence describing what someone ran is not
+evidence, and neither is a sentence that mentions an exit code. *Counter-examples:* "I ran the
+tests and they passed"; and a `basis` of "python3 -m unittest; exit 0" with no `command`, which is
+refused for having no id at all.
 
 **R4. A claim says what it cannot see.**
 `cannot_see` is a non-empty list. Every instrument has a blind spot; the one that claims none
@@ -104,8 +108,13 @@ One claim is one JSON object.
 | `cannot_see` | list of non-empty strings | yes | R4 |
 | `falsifier` | non-empty string | yes | R5 |
 | `emitted_by` | string | yes | the emitter's name |
-| `evidence` | object | no | free-form detail |
-| `emitted_at` | ISO 8601 string | no | filled in by the implementation |
+| `command` | string, `tool.name` | when `kind` is `measured` | R3: resolves in the tool's `claims/commands.json` |
+| `evidence` | object | no | free-form detail; never a command |
+
+`emitted_at` was removed in this revision: no rule read it, and a field that nothing checks is a
+place to write something plausible. `command` was added because the old R3 could be satisfied by a
+sentence: the check was a regular expression for the word "exit" and a digit, and nothing could
+tell a claim with a command behind it from a claim that mentioned one.
 
 There is no default for `mode`. A default would silently classify every existing claim as one
 or the other, which is the error the field exists to prevent.

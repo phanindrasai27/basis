@@ -38,38 +38,47 @@ class Cell:
         self.principle = principle
         self.data = data
 
+    @staticmethod
+    def registry(family_root):
+        """One runner for every tool's ids. A cell names an id; the id resolves in the tool's own
+        claims/commands.json, where the argv and the expected exit code live. A cell that names a
+        command line instead of an id is refused by the runner, not by a reviewer."""
+        from .commands import Registry
+        return Registry(family_root)
+
     @property
     def status(self):
         return self.data.get("status")
 
+    def effective(self):
+        """The status this cell earns, not the one it declares.
+
+        A `met` cell with no command is not met. A quote proves one thing: that the sentence is in
+        the file it cites. A grep proves that too, and proves nothing about whether the sentence is
+        true. This is the branch that used to return True on finding its quote, and it was 64 of the
+        101 met cells: most of the evidence in this family could not be contradicted by a result.
+        The quote is still checked, so a claimed cell cannot be invented either, but the cell is
+        counted as claimed, which is what it is.
+        """
+        if self.status == "met" and not self.data.get("command"):
+            return "claimed"
+        return self.status
+
     def check(self, family_root: Path):
         """(ok, detail). A missing checkout is not a failure: it is an unverifiable cell."""
-        if self.status == "met":
-            if self.data.get("command"):
-                repo = family_root / self.data["repo"]
-                if not repo.is_dir():
-                    return "unverifiable", f"no checkout of {self.data['repo']} at {repo}"
-                try:
-                    result = subprocess.run(self.data["command"], shell=True, cwd=str(repo),
-                                            capture_output=True, text=True, timeout=180)
-                except subprocess.TimeoutExpired:
-                    return False, "the command did not finish in 180s"
-                expected = self.data.get("expect_exit", 0)
-                if result.returncode != expected:
-                    return False, (f"exit {result.returncode}, expected {expected}: "
-                                   f"{(result.stderr or result.stdout).strip().splitlines()[:1]}")
-                needle = self.data.get("expect_text")
-                if needle and needle not in (result.stdout + result.stderr):
-                    return False, f"the output does not contain {needle!r}"
-                return True, f"exit {expected}" + (f", output contains {needle!r}" if needle else "")
-            quote = self.data.get("quote")
-            source = family_root / self.data["repo"] / self.data["source"]
-            if not source.is_file():
-                return "unverifiable", f"{self.data['source']} is not in the checkout"
-            if not _contains(source.read_text(encoding="utf-8", errors="replace"), quote):
-                return False, f"the quote is not in {self.data['source']}"
-            return True, f"quote found in {self.data['source']}"
-        if self.status == "claimed":
+        status = self.effective()
+        if status == "met":
+            repo = family_root / self.data["repo"]
+            if not repo.is_dir():
+                return "unverifiable", f"no checkout of {self.data['repo']} at {repo}"
+            why = self.registry(family_root).check(self.data["command"])
+            if why:
+                return False, why[0]
+            entry = self.registry(family_root).entry(self.data["command"])[1]
+            needle = entry.get("contains")
+            return True, (f"{self.data['command']} exits {entry['exit']}"
+                          + (f", output contains {needle!r}" if needle else ""))
+        if status == "claimed":
             quote, source = self.data.get("quote"), self.data.get("source")
             if not quote or not source:
                 return False, "a claimed cell needs a quote and its source"
@@ -78,6 +87,11 @@ class Cell:
                 return "unverifiable", f"{source} is not in the checkout"
             if not _contains(path.read_text(encoding="utf-8", errors="replace"), quote):
                 return False, f"the quote is not in {source}"
+            declared = self.status
+            if declared == "met":
+                return True, (f"declared met, counted claimed: a quote is not a command "
+                              f"({source} has the sentence)")
+            return True, f"claimed in {source}: {self.data.get('why_unmeasured', '')[:70]}"
             return True, f"claimed in {source}: {self.data.get('why_unmeasured', '')[:70]}"
         if self.status == "missing":
             if not self.data.get("why"):
@@ -97,6 +111,7 @@ class Grid:
         raw = json.loads(Path(path).read_text(encoding="utf-8"))
         self.principles = raw["principles"]
         self.rows = raw["rows"]
+        self.raw = raw
 
     def validate(self):
         problems = []
@@ -124,22 +139,33 @@ class Grid:
                 ok, detail = cell.check(family_root)
                 if ok == "unverifiable":
                     unverifiable.append(f"{row['id']}/{key}: {detail}")
-                    results.append((row["id"], key, cell.status, None, detail))
+                    results.append((row["id"], key, cell.effective(), None, detail))
                 elif ok == "stale":
                     stale.append(f"{row['id']}/{key}: {detail}")
-                    results.append((row["id"], key, cell.status, None, detail))
+                    results.append((row["id"], key, cell.effective(), None, detail))
                 else:
-                    results.append((row["id"], key, cell.status, ok is True, detail))
+                    results.append((row["id"], key, cell.effective(), ok is True, detail))
         return results, unverifiable, stale
 
+    def skipped(self):
+        """The repositories this grid does not cover, with the reason each one gives itself.
+
+        R6 of the record: a check that was not run is named, not dropped. Five tools in this
+        family have no cells, and inventing a command for one of them to make the table look
+        whole is the exact defect the grid exists to catch.
+        """
+        return self.raw.get("not_attempted") or []
+
     def counts(self):
+        """Counted by what each cell earns, not by what it declares: a `met` cell with no command
+        behind it is a claimed cell, and the total has to say so."""
         out = {s: 0 for s in STATUSES}
         for row in self.rows:
-            for cell in row["cells"].values():
-                out[cell["status"]] += 1
+            for key, data in row["cells"].items():
+                out[Cell(row["id"], key, data).effective()] += 1
         return out
 
-    def render(self) -> str:
+    def render(self, family_root=None) -> str:
         keys = list(self.principles)
         lines = ["# The eight principles, checked", "",
                  "Generated by `python3 -m basis.cli principles --write`. Every `met` cell names a",
@@ -156,7 +182,7 @@ class Grid:
                  "|---|" + "---|" * len(keys)]
         mark = {"met": "met", "claimed": "claimed", "missing": "missing"}
         for row in self.rows:
-            cells = [mark[row["cells"][k]["status"]] for k in keys]
+            cells = [mark[Cell(row["id"], k, row["cells"][k]).effective()] for k in keys]
             lines.append(f"| **{row['label']}** | " + " | ".join(cells) + " |")
         lines += ["", "## The principles", ""]
         for key, text in self.principles.items():
@@ -169,13 +195,27 @@ class Grid:
                 lines.append(row["note"])
             for key in keys:
                 cell = row["cells"][key]
-                if cell["status"] == "met" and cell.get("command"):
-                    lines.append(f"- **{key} met** (`{cell['repo']}`): `{cell['command']}` "
-                                 f"exits {cell.get('expect_exit', 0)}. {cell.get('note', '')}".strip())
-                elif cell["status"] == "met":
+                effective = Cell(row["id"], key, cell).effective()
+                if effective == "claimed" and cell["status"] == "met":
+                    lines.append(f"- **{key} claimed** (`{cell['repo']}/{cell['source']}`): "
+                                 f"\"{cell['quote']}\" Declared met on a quote. A quote is not a "
+                                 f"command: nothing here can be contradicted by a result.")
+                    continue
+                if effective == "met" and cell.get("command"):
+                    command, exits = cell["command"], 0
+                    if family_root is not None:
+                        try:
+                            _, entry = Cell(row["id"], key, cell).registry(family_root).entry(command)
+                            command = " ".join(entry["argv"])
+                            exits = entry["exit"]
+                        except Exception:
+                            pass
+                    lines.append(f"- **{key} met** (`{cell['repo']}`, id `{cell['command']}`): "
+                                 f"`{command}` exits {exits}. {cell.get('note', '')}".strip())
+                elif effective == "met":
                     lines.append(f"- **{key} met** (`{cell['repo']}/{cell['source']}`): "
                                  f"\"{cell['quote']}\"")
-                elif cell["status"] == "claimed":
+                elif effective == "claimed":
                     lines.append(f"- **{key} claimed** (`{cell['repo']}/{cell['source']}`): "
                                  f"\"{cell['quote']}\" Not measured: {cell.get('why_unmeasured', '')}")
                 else:
@@ -185,8 +225,9 @@ class Grid:
                                     if where else ""))
             lines.append("")
         counts = self.counts()
-        lines += [f"Totals: {counts['met']} met, {counts['claimed']} claimed without measuring, "
-                  f"{counts['missing']} missing, out of {sum(counts.values())} cells.", "",
+        lines += [f"Totals: {counts['met']} met by a command, {counts['claimed']} claimed on a "
+                  f"quote and measuring nothing, {counts['missing']} missing, out of "
+                  f"{sum(counts.values())} cells.", "",
                   "## What this table cannot say", "",
                   "Most of these cells are met, and that is what you get when the units are the tools that "
                   "were built to satisfy these principles: a grid of the family's own instruments will "
@@ -218,10 +259,13 @@ def run(family_root, path=None, markdown=None, write=False):
     failed = [r for r in results if r[3] is False]
     if write:
         out = Path(markdown or ROOT / "docs" / "principles.md")
-        out.write_text(grid.render())
+        out.write_text(grid.render(family_root))
     # Stale is incomplete, not refuted: a rung shipping is the grid being out of date, not wrong,
     # and the two deserve different exit codes so a red grid keeps meaning something.
+    # A claimed cell makes the grid incomplete, not green: a quote is not a command, and a grid
+    # that counted the two the same was the defect this run exists to remove.
+    counts = grid.counts()
     state = ("refuted" if problems or failed
-             else "incomplete" if unverifiable or stale or grid.counts()["met"] == 0
+             else "incomplete" if unverifiable or stale or counts["met"] == 0 or counts["claimed"]
              else "holds")
     return grid, results, unverifiable, problems, failed, state, stale

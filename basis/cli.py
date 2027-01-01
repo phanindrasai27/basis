@@ -128,8 +128,10 @@ def cmd_principles(a) -> int:
         print(f"  GRID  {problem}")
     for stale_cell in stale:
         print(f"  STALE  {stale_cell}")
-    print(f"principles  {counts['met']} met, {counts['claimed']} claimed without measuring, "
-          f"{counts['missing']} missing, {sum(counts.values())} cells  ->  {state}")
+    print(f"principles  {counts['met']} met by a command, {counts['claimed']} claimed on a quote "
+          f"and measuring nothing, {counts['missing']} missing, {sum(counts.values())} cells  ->  {state}")
+    for item in grid.skipped():
+        print(f"  not attempted  {item['repo']}  ({item['where']})")
     for reason in unverifiable:
         print(f"  unchecked  {reason}")
     if a.write:

@@ -6,9 +6,9 @@
    "subject": "github-talker chunker @ 723514e over undone",
    "claim": "every quoted chunk is the text at the lines it cites (10 of 600 are not)",
    "verdict": "refuted",
-   "kind": "measured",
+   "kind": "artifact",
    "mode": "gate",
-   "basis": "basis citation --index index-old-undone.json at 723514efa3359f1f3c833b1008a2657b1d62b896; exit 1",
+   "basis": "examples/transcript.txt (checked in), the run of 27 December 2026: basis citation --index index-old-undone.json at 723514efa3359f1f3c833b1008a2657b1d62b896; exit 1. The index that run read was not committed, so the claim rests on the transcript and cannot be re-run from this repository",
    "emitted_by": "basis citation",
    "coverage": {
     "n": 590,
@@ -121,17 +121,16 @@
       "range_chars": 4897
      }
     ]
-   },
-   "emitted_at": "2026-12-27T07:55:50+00:00"
+   }
   },
   {
    "id": "citation-after",
    "subject": "github-talker chunker @ c3b9e0d over undone",
    "claim": "every quoted chunk is the text at the lines it cites (2 of 461 are not)",
    "verdict": "refuted",
-   "kind": "measured",
+   "kind": "artifact",
    "mode": "gate",
-   "basis": "basis citation --index index-new-undone.json at c3b9e0d2bce795ac5c2099c74689e1dc8795cd58; exit 1",
+   "basis": "examples/transcript.txt (checked in), the run of 27 December 2026: basis citation --index index-new-undone.json at c3b9e0d2bce795ac5c2099c74689e1dc8795cd58; exit 1. The index that run read was not committed, so the claim rests on the transcript and cannot be re-run from this repository",
    "emitted_by": "basis citation",
    "coverage": {
     "n": 459,
@@ -172,17 +171,16 @@
       "range_chars": 4805
      }
     ]
-   },
-   "emitted_at": "2026-12-27T07:55:50+00:00"
+   }
   },
   {
    "id": "citation-control-swarmtest",
    "subject": "github-talker chunker @ c3b9e0d over swarmtest",
    "claim": "every quoted chunk is the text at the lines it cites",
    "verdict": "supported",
-   "kind": "measured",
+   "kind": "artifact",
    "mode": "gate",
-   "basis": "basis citation --index index-new-swarmtest.json at c3b9e0d2bce795ac5c2099c74689e1dc8795cd58; exit 0",
+   "basis": "examples/transcript.txt (checked in), the run of 27 December 2026: basis citation --index index-new-swarmtest.json at c3b9e0d2bce795ac5c2099c74689e1dc8795cd58; exit 0. The index that run read was not committed, so the claim rests on the transcript and cannot be re-run from this repository",
    "emitted_by": "basis citation",
    "coverage": {
     "n": 92,
@@ -201,17 +199,16 @@
     "other": 0,
     "by_file": {},
     "failures": []
-   },
-   "emitted_at": "2026-12-27T07:55:50+00:00"
+   }
   },
   {
    "id": "citation-control-github-talker",
    "subject": "github-talker chunker @ c3b9e0d over github-talker",
    "claim": "every quoted chunk is the text at the lines it cites",
    "verdict": "supported",
-   "kind": "measured",
+   "kind": "artifact",
    "mode": "gate",
-   "basis": "basis citation --index index-new-github-talker.json at c3b9e0d2bce795ac5c2099c74689e1dc8795cd58; exit 0",
+   "basis": "examples/transcript.txt (checked in), the run of 27 December 2026: basis citation --index index-new-github-talker.json at c3b9e0d2bce795ac5c2099c74689e1dc8795cd58; exit 0. The index that run read was not committed, so the claim rests on the transcript and cannot be re-run from this repository",
    "emitted_by": "basis citation",
    "coverage": {
     "n": 106,
@@ -230,17 +227,16 @@
     "other": 0,
     "by_file": {},
     "failures": []
-   },
-   "emitted_at": "2026-12-27T07:55:50+00:00"
+   }
   },
   {
    "id": "no-text-dropped-undone",
    "subject": "github-talker chunker @ c3b9e0d over undone",
    "claim": "the index carries every character it cites (1910 characters in 2 chunk(s) are in no chunk at all)",
    "verdict": "refuted",
-   "kind": "measured",
+   "kind": "artifact",
    "mode": "gate",
-   "basis": "basis truncation over undone (c3b9e0d); exit 1",
+   "basis": "examples/transcript.txt (checked in), the run of 27 December 2026: basis truncation over undone (c3b9e0d); exit 1. The index that run read was not committed, so the claim rests on the transcript and cannot be re-run from this repository",
    "emitted_by": "basis truncation",
    "coverage": {
     "n": 459,
@@ -273,17 +269,16 @@
       "indexed_share": 0.9948356580916068
      }
     ]
-   },
-   "emitted_at": "2026-12-27T07:55:50+00:00"
+   }
   },
   {
    "id": "no-text-dropped-cadence",
    "subject": "github-talker chunker @ c3b9e0d over cadence",
    "claim": "the index carries every character it cites (100232 characters in 1 chunk(s) are in no chunk at all)",
    "verdict": "refuted",
-   "kind": "measured",
+   "kind": "artifact",
    "mode": "gate",
-   "basis": "basis truncation over cadence (c3b9e0d); exit 1",
+   "basis": "examples/transcript.txt (checked in), the run of 27 December 2026: basis truncation over cadence (c3b9e0d); exit 1. The index that run read was not committed, so the claim rests on the transcript and cannot be re-run from this repository",
    "emitted_by": "basis truncation",
    "coverage": {
     "n": 622,
@@ -308,8 +303,7 @@
       "indexed_share": 0.029060474848159018
      }
     ]
-   },
-   "emitted_at": "2026-12-27T07:55:50+00:00"
+   }
   },
   {
    "id": "project-suite-passes",
@@ -318,7 +312,7 @@
    "verdict": "supported",
    "kind": "measured",
    "mode": "gate",
-   "basis": "npm test in github-talker @ 261fdb2; exit 0",
+   "basis": "github-talker.test: npm test in github-talker @ 261fdb2; exit 0",
    "emitted_by": "demo/run.py",
    "coverage": {
     "n": 27,
@@ -333,7 +327,7 @@
    "evidence": {
     "exit_code": 0
    },
-   "emitted_at": "2026-12-27T07:55:51+00:00"
+   "command": "github-talker.test"
   },
   {
    "id": "retrieval-regression",
@@ -342,7 +336,7 @@
    "verdict": "refuted",
    "kind": "measured",
    "mode": "gate",
-   "basis": "make demo-gate in trueline (runs `trueline gate --folder demo/corpus-v2`); the gate exited 1",
+   "basis": "trueline.demo-gate: make demo-gate in trueline (runs `trueline gate --folder demo/corpus-v2`); the gate exited 1",
    "emitted_by": "basis.emitters.from_trueline",
    "coverage": {
     "n": 40,
@@ -360,16 +354,16 @@
     "paired_p": "0.016",
     "first_cause": null
    },
-   "emitted_at": "2026-12-27T07:55:52+00:00"
+   "command": "trueline.demo-gate"
   },
   {
    "id": "protocol-library-well-formed",
    "subject": "cadence protocols/",
    "claim": "the protocol library is well formed (23 protocols, 0 warnings)",
    "verdict": "supported",
-   "kind": "measured",
+   "kind": "artifact",
    "mode": "gate",
-   "basis": "python3 protocols/validate.py; exit 0",
+   "basis": "examples/transcript.txt (checked in), the run of 27 December 2026: python3 protocols/validate.py; exit 0. The index that run read was not committed, so the claim rests on the transcript and cannot be re-run from this repository",
    "emitted_by": "basis.emitters.from_cadence",
    "coverage": {
     "n": 23,
@@ -385,8 +379,7 @@
    "evidence": {
     "exit_code": 0,
     "warnings": 0
-   },
-   "emitted_at": "2026-12-27T07:55:52+00:00"
+   }
   },
   {
    "id": "kept-tests-kill-a-mutation",
@@ -421,8 +414,7 @@
       "mutants": 3
      }
     ]
-   },
-   "emitted_at": "2026-12-27T07:55:52+00:00"
+   }
   },
   {
    "id": "reviewer-catches-reverts",
@@ -446,8 +438,7 @@
    "falsifier": "a reverted change the reviewer judged clean and the controls caught instead",
    "evidence": {
     "catch_rate": "21/64"
-   },
-   "emitted_at": "2026-12-27T07:55:52+00:00"
+   }
   },
   {
    "id": "android-unit-tests",
@@ -471,8 +462,7 @@
    "evidence": {
     "commit": "627f511b3bc84fc73afdb1d7b23c46414737c738",
     "suites": 27
-   },
-   "emitted_at": "2026-12-27T07:55:52+00:00"
+   }
   }
  ],
  "not_attempted": [

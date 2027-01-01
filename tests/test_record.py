@@ -8,7 +8,7 @@ from basis.record import Claim, InvalidClaim, read  # noqa: E402
 
 BASE = dict(
     id="x", subject="s", claim="c", verdict="supported", kind="measured", mode="gate",
-    basis="a command; exit 0", emitted_by="test",
+    basis="basis.test; exit 0", command="basis.test", emitted_by="test",
     coverage={"n": 1, "of": 1, "unit": "thing"},
     cannot_see=["something"], falsifier="something else",
 )
@@ -30,8 +30,12 @@ class Rules(unittest.TestCase):
                          "unproven")
 
     def test_measured_needs_a_command_and_an_exit_code(self):
-        with self.assertRaisesRegex(InvalidClaim, "exit code"):
-            self.make(basis="I ran the tests and they passed")
+        with self.assertRaisesRegex(InvalidClaim, "command id"):
+            self.make(basis="I ran the tests and they passed", command="")
+
+    def test_a_command_id_has_to_be_named_in_the_basis(self):
+        with self.assertRaisesRegex(InvalidClaim, "drift"):
+            self.make(command="other.tool")
 
     def test_a_claim_must_say_what_it_cannot_see(self):
         with self.assertRaisesRegex(InvalidClaim, "cannot see"):
@@ -218,7 +222,8 @@ class AccidentalGreen(unittest.TestCase):
 
     def gate(self, units):
         from basis.units import gate
-        return gate("cases-pass", "the case set", units, "cases", basis="precedent check; exit 0",
+        return gate("cases-pass", "the case set", units, "cases",
+                    basis="precedent.check; exit 0", command="precedent.check",
                     cannot_see=["x"], falsifier="y", emitted_by="test")
 
     def test_a_unit_counted_without_evidence_is_refused(self):

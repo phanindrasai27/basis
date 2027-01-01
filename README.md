@@ -19,7 +19,7 @@ python3 -m basis.cli read examples/claims.json         # a real set: 12 claims, 
 
 ```
 basis read  examples/claims.json  (basis/2)
-  12 claims, 9 measured here, 6 supported, 6 refuted, 0 unproven  ->  refuted
+  12 claims, 2 measured here, 6 supported, 6 refuted, 0 unproven  ->  refuted
 ```
 
 ## The three answers

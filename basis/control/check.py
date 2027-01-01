@@ -1046,7 +1046,8 @@ def claim_set(policy: dict, results: list, subject: str, command: str, exit_code
         clean = result.traces_read - len({t for t in _expected_traces(result)})
         clean_flagged = len(flagged - _expected_traces(result))
         base = {"subject": subject, "kind": "measured", "mode": "gate",
-                "basis": f"{command}; exit {exit_code}", "emitted_by": "basis control",
+                "command": "basis.control",
+                "basis": f"basis.control: {command}; exit {exit_code}", "emitted_by": "basis control",
                 "cannot_see": list(result.rule.get("cannot_see") or []) + ([corpus_note]
                                                                          if corpus_note else []),
                 "falsifier": result.rule.get("falsifier", "")}

@@ -1,24 +1,25 @@
 {
-  "format": "basis/2",
-  "claims": [
-    {
-      "id": "links",
-      "subject": "two-page site",
-      "claim": "Both links resolve.",
-      "verdict": "supported",
-      "kind": "measured",
-      "mode": "gate",
-      "basis": "check-links site",
-      "coverage": {
-        "n": 2,
-        "of": 2,
-        "unit": "links"
-      },
-      "cannot_see": [
-        "Redirects after the crawl"
-      ],
-      "falsifier": "A link returns HTTP 404 during the crawl.",
-      "emitted_by": "check-links"
-    }
-  ]
+ "format": "basis/2",
+ "claims": [
+  {
+   "id": "links",
+   "subject": "two-page site",
+   "claim": "Both links resolve.",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "fixture.check: check-links site",
+   "coverage": {
+    "n": 2,
+    "of": 2,
+    "unit": "links"
+   },
+   "cannot_see": [
+    "Redirects after the crawl"
+   ],
+   "falsifier": "A link returns HTTP 404 during the crawl.",
+   "emitted_by": "check-links",
+   "command": "fixture.check"
+  }
+ ]
 }
