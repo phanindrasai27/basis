@@ -92,6 +92,39 @@ class AFamily(unittest.TestCase):
         with self.assertRaisesRegex(record.InvalidClaim, "command id"):
             record.load(path)
 
+    def test_an_entry_may_declare_a_setup_that_runs_first(self):
+        tool = self.root / "demo" / "claims"
+        doc = json.loads((tool / "commands.json").read_text())
+        doc["commands"]["installed"] = {
+            "argv": [sys.executable, "-c", "print('tests ran')"],
+            "setup": [sys.executable, "-c", "print('prepared')"],
+            "exit": 0, "contains": "tests ran"}
+        (tool / "commands.json").write_text(json.dumps(doc))
+        self.assertEqual(self.registry.check("demo.installed"), [])
+
+    def test_a_setup_that_fails_says_the_command_never_ran(self):
+        tool = self.root / "demo" / "claims"
+        doc = json.loads((tool / "commands.json").read_text())
+        doc["commands"]["unprepared"] = {
+            "argv": [sys.executable, "-c", "print('tests ran')"],
+            "setup": [sys.executable, "-c", "raise SystemExit(3)"],
+            "exit": 0, "contains": "tests ran"}
+        (tool / "commands.json").write_text(json.dumps(doc))
+        why = self.registry.check("demo.unprepared")
+        self.assertEqual(len(why), 1)
+        self.assertIn("setup exits 3", why[0])
+        self.assertIn("never ran", why[0])
+        self.assertEqual(self.registry.measure("demo.unprepared")["state"], "setup failed")
+
+    def test_a_setup_that_is_not_a_list_is_refused(self):
+        tool = self.root / "demo" / "claims"
+        doc = json.loads((tool / "commands.json").read_text())
+        doc["commands"]["shellish-setup"] = {"argv": [sys.executable, "-c", "print(1)"],
+                                             "setup": "npm ci", "exit": 0}
+        (tool / "commands.json").write_text(json.dumps(doc))
+        with self.assertRaisesRegex(Unresolved, "setup is not a list"):
+            self.registry.entry("demo.shellish-setup")
+
 
 if __name__ == "__main__":
     unittest.main()
