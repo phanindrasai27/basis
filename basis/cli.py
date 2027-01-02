@@ -7,8 +7,32 @@ import shlex
 import sys
 from pathlib import Path
 
-from . import cost, record
+from . import contract, cost, record
 from .instruments import citation
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def cmd_contract(a) -> int:
+    """Walk every repository in the family and refuse a claim with no command behind it.
+
+    This is the entry point the family did not have: one command, one exit code, and a count of
+    the claims that are still sentences. It reads the same manifest `basis family` reads, so a
+    repository that joins the family joins this check in the same commit.
+    """
+    root = Path(a.family_root) if a.family_root else ROOT.parent
+    summary = contract.check(root, run=a.run)
+    if a.json:
+        print(json.dumps(summary, indent=1))
+        return summary["exit"]
+    for line in contract.render(summary):
+        print(line)
+    print()
+    print(f"  exit {summary['exit']}: " + (
+        "every repository publishes a claim set and every claim names a command that resolves"
+        if summary["exit"] == 0 else
+        "a claim rests on a sentence, or a repository publishes no claim set"))
+    return summary["exit"]
 
 
 def cmd_citation(a) -> int:
@@ -447,6 +471,17 @@ def main(argv=None) -> int:
     f.add_argument("--manifest", default=None)
     f.add_argument("--json", action="store_true")
     f.set_defaults(fn=cmd_family)
+
+    ct = sub.add_parser("contract",
+                        help="walk every repository in the family and refuse a claim with no "
+                             "command behind it")
+    ct.add_argument("--family-root", default=None,
+                    help="directory holding the sibling checkouts (default: the repo's parent)")
+    ct.add_argument("--run", action="store_true",
+                    help="run each named command as well as resolving it, so a claim whose command "
+                         "does not do what its registry says is refused too")
+    ct.add_argument("--json", action="store_true")
+    ct.set_defaults(fn=cmd_contract)
 
     p_ = sub.add_parser("principles",
                         help="check the eight principles grid: every met cell names a command or a quote")
