@@ -70,6 +70,88 @@ class Setup(unittest.TestCase):
         self.assertIn("demo", line)
 
 
+class Declarations(unittest.TestCase):
+    """Naming is not exercising.
+
+    A claim set is read for the verdicts it records and never run, so an id a claim set names and
+    no grid cell does is exactly as unexercised as an id nothing names. That distinction is the
+    whole of this class: the check that reported zero orphans over a broken entry counted the two
+    the same.
+    """
+
+    def family(self, commands, cells=(), claim_commands=()):
+        root = Path(tempfile.mkdtemp())
+        tool = root / "demo" / "claims"
+        tool.mkdir(parents=True)
+        (tool / "commands.json").write_text(json.dumps({
+            "format": "commands/1", "tool": "demo", "commands": commands}))
+        if claim_commands:
+            (tool / "basis.json").write_text(json.dumps({"format": "basis/2", "claims": [
+                {"id": f"c{i}", "subject": "s", "claim": "c", "verdict": "supported",
+                 "kind": "measured", "mode": "gate", "command": command_id,
+                 "basis": f"{command_id}; exit 0", "emitted_by": "test",
+                 "coverage": {"n": 1, "of": 1, "unit": "thing"},
+                 "cannot_see": ["something"], "falsifier": "something else"}
+                for i, command_id in enumerate(claim_commands)]}))
+        grid = root / "docs" / "principles.json"
+        grid.parent.mkdir()
+        grid.write_text(json.dumps({"principles": {"P1": "one"}, "rows": [
+            {"id": "demo", "label": "demo", "cells": {
+                "P1": dict({"status": "met", "repo": "demo"}, **({"command": c} if c else {}))}}
+            for c in (cells or [None])]}))
+        manifest = {"tools": [{"tool": "demo", "tests": ["true"]}]}
+        return root, manifest, grid
+
+    def passing(self):
+        return {"passes": {"argv": [sys.executable, "-c", "print('all 3 of 3')"], "exit": 0}}
+
+    def test_an_id_a_claim_set_names_and_no_cell_does_is_an_orphan(self):
+        root, manifest, grid = self.family(self.passing(), claim_commands=["demo.passes"])
+        self.assertEqual(family.orphan_declarations(root, manifest, grid), ["demo.passes"])
+
+    def test_an_id_a_cell_names_is_not_an_orphan(self):
+        root, manifest, grid = self.family(self.passing(), cells=["demo.passes"],
+                                           claim_commands=["demo.passes"])
+        self.assertEqual(family.orphan_declarations(root, manifest, grid), [])
+
+    def test_the_family_runs_an_unclaimed_id_and_says_so(self):
+        root, manifest, grid = self.family(self.passing(), claim_commands=["demo.passes"])
+        out = family.exercise_declarations(root, manifest, grid)
+        self.assertEqual(out["ran"], ["demo.passes"])
+        self.assertEqual(out["unclaimed"], ["demo.passes"])
+        self.assertEqual(out["failed"], [])
+
+    def test_an_an_id_no_cell_names_that_exits_wrong_is_a_failure(self):
+        root, manifest, grid = self.family(
+            {"passes": {"argv": [sys.executable, "-c", "raise SystemExit(1)"], "exit": 0}})
+        out = family.exercise_declarations(root, manifest, grid)
+        self.assertEqual(out["unclaimed"], [])
+        self.assertTrue(out["failed"])
+        self.assertIn("exits 1", out["failed"][0])
+
+    def test_an_id_naming_a_tool_the_family_does_not_hold_is_reported_not_run(self):
+        """A registry that names another tool's id declares something this family cannot run.
+
+        That is a fact about the run, not about the entry, so it is reported rather than failed:
+        calling it a failure would blame a command that was never executed.
+        """
+        root, manifest, grid = self.family(self.passing())
+        doc = json.loads((root / "demo" / "claims" / "commands.json").read_text())
+        doc["tool"] = "ghost"
+        (root / "demo" / "claims" / "commands.json").write_text(json.dumps(doc))
+        out = family.exercise_declarations(root, manifest, grid)
+        self.assertEqual(out["failed"], [])
+        self.assertEqual(out["ran"], [])
+        self.assertEqual(len(out["unrun"]), 1)
+        self.assertIn("ghost.passes", out["unrun"][0])
+
+    def test_a_declared_failure_makes_the_family_refuted(self):
+        root, manifest, grid = self.family(
+            {"passes": {"argv": [sys.executable, "-c", "raise SystemExit(1)"], "exit": 0}})
+        declarations = family.exercise_declarations(root, manifest, grid)
+        self.assertTrue(declarations["failed"])
+
+
 if __name__ == "__main__":
     unittest.main()
 
