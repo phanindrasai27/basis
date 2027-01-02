@@ -122,6 +122,19 @@ tell a claim with a command behind it from a claim that mentioned one.
 There is no default for `mode`. A default would silently classify every existing claim as one
 or the other, which is the error the field exists to prevent.
 
+**`kind` says how a claim was established, and one distinction inside it is worth stating plainly.**
+A claim about the repository's own behaviour - this command exits 0, this suite runs 24 tests, this
+file has 122 rows - is an **artifact**: it is true of a tree, and the tree is the evidence. A claim
+about the world outside the repository - 2 of 71 projects run their own documentation, this corpus
+contains 68 reverted changes - is a **finding**: it is true of a sample, and the sample is the
+evidence. Both belong in a claim set; `kind` exists to tell a reader which they are looking at, not
+to exclude one. A claim that will not classify as either is usually two claims wearing one
+sentence, and the fix is to split it rather than to pick a side.
+
+`mode` is a different axis from that one, and the two are easy to confuse. `kind` says how the
+claim was established; `mode` says what its coverage means once it was. `docs/research/finding-or-gate.md`
+works the second question through the eight instruments in this family.
+
 ## 5. The set
 
 ```json
