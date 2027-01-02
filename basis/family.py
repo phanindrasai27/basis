@@ -103,35 +103,26 @@ def run_suite(family_root: Path, tool: dict) -> dict:
     return out
 
 
-def orphan_declarations(family_root: Path, manifest: dict) -> list:
-    """Declared command ids that nothing consumes.
+def grid_consumed(grid_path=None) -> set:
+    """The ids a grid cell names, which is the same thing as the ids the grid runs.
 
-    A declaration no cell and no claim names is the inverse of a claim with no command behind it,
-    and just as quiet: the family can stay green while a declared command is broken. So an id in a
-    registry has to be named by a grid cell or by a claim in a published set, or it is an orphan
-    and the family says so. The answer to an id that cannot run on a bare clone is to stop
-    declaring it, not to leave it in the registry where nothing exercises it.
+    Only a cell resolves an id and runs its argv. A claim set is a record of verdicts that is read
+    and never executed, so it is not a consumer: an id a claim set names and no cell does is
+    exactly as unexercised as an id nothing names at all, and counting the two the same is how
+    this check came to report zero orphans over a broken entry.
     """
+    path = Path(grid_path or (ROOT / "docs" / "principles.json"))
     consumed = set()
-    declared_grid = json.loads((ROOT / "docs" / "principles.json").read_text(encoding="utf-8"))
-    for row in declared_grid["rows"]:
+    for row in json.loads(path.read_text(encoding="utf-8"))["rows"]:
         for cell in row["cells"].values():
             if cell.get("command"):
                 consumed.add(cell["command"])
-    # A consumer is a grid cell or any claim set a tool publishes: claims/basis.json and the
-    # example sets under examples/, which are published too. A claim set nobody ships is not a
-    # consumer, which is why the emitters' runtime ids count for nothing here.
-    for tool in manifest["tools"]:
-        repo = family_root / tool["tool"]
-        for path in [repo / "claims" / "basis.json", *sorted(repo.glob("examples/*.json"))]:
-            if not path.is_file():
-                continue
-            try:
-                claims, _ = record.load(path)
-            except (record.InvalidClaim, TypeError, ValueError):
-                continue
-            consumed.update(c.command for c in claims if c.command)
-    orphans = []
+    return consumed
+
+
+def declared_commands(family_root: Path, manifest: dict) -> list:
+    """Every id every registry in the family declares, in manifest order."""
+    out = []
     for tool in manifest["tools"]:
         registry = family_root / tool["tool"] / "claims" / "commands.json"
         if not registry.is_file():
@@ -139,10 +130,58 @@ def orphan_declarations(family_root: Path, manifest: dict) -> list:
         doc = json.loads(registry.read_text(encoding="utf-8"))
         name = doc.get("tool") or tool["tool"]
         for key in sorted(doc.get("commands") or {}):
-            command_id = f"{name}.{key}"
-            if command_id not in consumed:
-                orphans.append(command_id)
-    return orphans
+            out.append(f"{name}.{key}")
+    return out
+
+
+def orphan_declarations(family_root: Path, manifest: dict, grid_path=None) -> list:
+    """Declared command ids that no grid cell runs.
+
+    A declaration no cell names is the inverse of a claim with no command behind it, and just as
+    quiet: the family can stay green while a declared command is broken. So an id in a registry
+    has to be named by a grid cell, or it is an orphan and the family says so. A claim set does not
+    count: it is read for its verdicts and never run, so it proves nothing about whether the entry
+    works. The answer to an id that cannot run on a bare clone is to declare its setup or stop
+    declaring it, not to leave it in the registry where nothing exercises it.
+    """
+    consumed = grid_consumed(grid_path)
+    return [command_id for command_id in declared_commands(family_root, manifest)
+            if command_id not in consumed]
+
+
+def exercise_declarations(family_root: Path, manifest: dict, grid_path=None) -> dict:
+    """Run every declared id once, whether or not a cell names it.
+
+    The grid runs the ids its cells name and nothing else, so an entry no cell asks for is a
+    declaration nothing has ever executed: it can go stale in the same commit that changes the CLI
+    it describes and no run says so. This is the run that closes that, and it is deliberately the
+    same runner the cells use, so "named" and "exercised" stop being two different things.
+
+    An id whose tool has no checkout is reported as not run rather than failed: the family not
+    holding that repository is a fact about this run, not about the entry. Everything else is
+    measured: a mismatch is a failure, an id no cell names is `unclaimed`, and a setup that did
+    not run is `setup failed` rather than a failing command.
+    """
+    from .commands import Registry
+    runner = Registry(family_root)
+    consumed = grid_consumed(grid_path)
+    out = {"ran": [], "unclaimed": [], "failed": [], "setup_failed": [], "unrun": []}
+    for command_id in declared_commands(family_root, manifest):
+        tool = command_id.split(".", 1)[0]
+        if not (family_root / tool).is_dir():
+            out["unrun"].append(f"{command_id}: no checkout of {tool} at {family_root / tool}")
+            continue
+        result = runner.measure(command_id)
+        if result["state"] == "setup failed":
+            out["setup_failed"].extend(result["why"])
+            continue
+        if result["state"] == "failed":
+            out["failed"].extend(result["why"])
+            continue
+        out["ran"].append(command_id)
+        if command_id not in consumed:
+            out["unclaimed"].append(command_id)
+    return out
 
 
 def claim_states(family_root: Path, manifest: dict) -> list:
@@ -180,6 +219,7 @@ def run(family_root, manifest=None, progress=None) -> dict:
     # should not take ten minutes because nine repositories are queued behind the slowest one.
     sets = claim_states(family_root, manifest)
     orphans = orphan_declarations(family_root, manifest)
+    declarations = exercise_declarations(family_root, manifest)
     suites = []
     with ThreadPoolExecutor(max_workers=4) as pool:
         futures = [pool.submit(run_suite, family_root, tool) for tool in manifest["tools"]]
@@ -203,9 +243,11 @@ def run(family_root, manifest=None, progress=None) -> dict:
     # Do not "fix" this by moving it to 3 without giving the job its own way to go red.
     refuted_sets = [s for s in sets if s["state"] == "refuted"]
     incomplete_sets = [s for s in sets if s["state"] == "incomplete"]
-    if failed_cells or broken_suites or broken_setups or refuted_sets or instruments.state == "refuted":
+    if (failed_cells or broken_suites or broken_setups or refuted_sets or declarations["failed"]
+            or declarations["setup_failed"] or instruments.state == "refuted"):
         state, code = "refuted", record.EXIT_REFUTED
-    elif counts["claimed"] or grid_state == "incomplete" or missing or incomplete_sets or orphans:
+    elif (counts["claimed"] or grid_state == "incomplete" or missing or incomplete_sets or orphans
+          or declarations["unclaimed"] or declarations["unrun"]):
         state, code = "incomplete", record.EXIT_UNPROVEN
     else:
         state, code = "holds", record.EXIT_SUPPORTED
@@ -219,6 +261,7 @@ def run(family_root, manifest=None, progress=None) -> dict:
         "instruments": {"state": instruments.state, "reasons": instruments.reasons},
         "claim_sets": sets,
         "orphan_declarations": orphans,
+        "declarations": declarations,
         "suites": suites,
         "tools": len(manifest["tools"]),
     }
@@ -238,8 +281,12 @@ def sentence(summary) -> str:
         "refuted": "is refuted: something in it is false",
     }[summary["state"]]
     if summary.get("orphan_declarations"):
-        verdict += ("; declared and named by nothing: "
+        verdict += ("; declared and run by no grid cell: "
                     + ", ".join(summary["orphan_declarations"]))
+    declarations = summary.get("declarations") or {}
+    if declarations.get("failed") or declarations.get("setup_failed"):
+        broken = declarations.get("failed", []) + declarations.get("setup_failed", [])
+        verdict += f"; {len(broken)} declared command(s) do not do what their registry says"
     sets = summary.get("claim_sets") or []
     if sets:
         named = "; ".join(f"{s['tool']} {s['claims']} claims -> {s['state']}" for s in sets)
@@ -263,7 +310,13 @@ def render(summary) -> list:
     for f in g["failed"]:
         lines.append(f"  FAIL          {f}")
     for command_id in summary.get("orphan_declarations") or []:
-        lines.append(f"  orphan id     {command_id}  declared, and no cell or claim names it")
+        lines.append(f"  unclaimed id  {command_id}  declared, and no grid cell runs it")
+    for why in (summary.get("declarations") or {}).get("failed") or []:
+        lines.append(f"  FAIL          {why}")
+    for why in (summary.get("declarations") or {}).get("setup_failed") or []:
+        lines.append(f"  FAIL          {why}")
+    for why in (summary.get("declarations") or {}).get("unrun") or []:
+        lines.append(f"  not run       {why}")
     for s in summary.get("claim_sets") or []:
         c = s["counts"]
         lines.append(f"  claim set     {s['tool']:<26}{s['claims']:>3} claims, "
