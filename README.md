@@ -40,7 +40,7 @@ gap, which is the whole problem.
 | `SPEC.md` | the specification: vocabulary, five rules for a claim, two for a set, the JSON, the answer, conformance, versioning |
 | `basis/record.py` | the reference implementation of the record and the reader |
 | `basis/units.py` | two claim shapes built from their parts, so a coverage number cannot be typed from the sample |
-| `basis/cli.py` | `basis read`, plus two reference instruments |
+| `basis/cli.py` | `basis read`, `basis check` (well-formedness without a verdict), plus two reference instruments |
 | `basis/instruments/` | `citation` (a quote is the text at the lines it cites) and `truncation` (how much text an index drops), as worked instruments |
 | `basis/emitters.py` | five reference emitters that read other tools' existing output |
 | `ledger.py`, `numbers.json` | the ledger: every number it declares names the command that prints it, and `python3 ledger.py .` re-runs those and compares; the rest are listed and not checked |

@@ -261,6 +261,47 @@ def cmd_read(a) -> int:
     return summary["exit"]
 
 
+def cmd_check(a) -> int:
+    """Say whether a set is well formed, and never what it means.
+
+    `basis read` answers "is this work proven?" and its exit code carries the verdict. This verb
+    answers a narrower question an emitter in another language can ask on its own: is this
+    document well formed? It validates every claim and the set, names the rule each failure
+    broke, and exits 0 or 2. It computes no state, so a well-formed set of refuted claims is
+    valid here and refuted there, which is the whole point of keeping the two verbs apart.
+    """
+    paths = a.claims if isinstance(a.claims, list) else [a.claims]
+    problems, claims, seen = [], [], {}
+    for path in paths:
+        try:
+            loaded, _ = record.load(path)
+        except record.InvalidClaim as exc:
+            problems.append(str(exc))
+            continue
+        except (OSError, ValueError) as exc:
+            problems.append(f"{path}: {exc}")
+            continue
+        for c in loaded:
+            if c.id in seen:
+                problems.append(
+                    f"{path} and {seen[c.id]} both carry the claim id {c.id!r}. One id is one "
+                    f"claim, and two verdicts under it cannot be merged; give one of them a "
+                    f"different id.")
+            else:
+                seen[c.id] = path
+            claims.append(c)
+    if a.json:
+        print(json.dumps({"valid": not problems, "claims": len(claims),
+                          "files": paths, "problems": problems}, indent=1))
+    elif problems:
+        for problem in problems:
+            print(f"refused: {problem}", file=sys.stderr)
+    else:
+        shown = paths[0] if len(paths) == 1 else f"{len(paths)} files"
+        print(f"basis check  {shown}  {len(claims)} claims, every rule met")
+    return record.EXIT_MISUSE if problems else record.EXIT_SUPPORTED
+
+
 def cmd_control(a) -> int:
     """Read a corpus of action traces against a policy, and answer in the record's codes."""
     from .control import check as C
@@ -414,6 +455,12 @@ def main(argv=None) -> int:
     p_.add_argument("--write", action="store_true", help="regenerate docs/principles.md")
     p_.add_argument("--json", action="store_true")
     p_.set_defaults(fn=cmd_principles)
+
+    ck = sub.add_parser("check", help="validate a set of claims without answering it")
+    ck.add_argument("claims", nargs="+",
+                    help="one or more basis/2 claim sets, validated and not read")
+    ck.add_argument("--json", action="store_true")
+    ck.set_defaults(fn=cmd_check)
 
     r = sub.add_parser("read", help="read a set of claims as one answer")
     r.add_argument("claims", nargs="+",
