@@ -42,7 +42,10 @@
     "the fixture's chunks are whole lines, so a chunker that drops the tail of a line is not exercised here",
     "how much text a real index drops: that needs an index over the corpus it was built from, and the ones this was first run on were never committed"
    ],
-   "falsifier": "a chunk whose content is shorter than the lines it names without saying so"
+   "falsifier": "a chunk whose content is shorter than the lines it names without saying so",
+   "evidence": {
+    "printed": "0 of 6 chunks"
+   }
   },
   {
    "id": "control-on-held-out-traces",
