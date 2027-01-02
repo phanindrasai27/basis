@@ -67,7 +67,10 @@ match it), or to mark it unproven. If `n < of` is the result itself, it is a fin
 `kind: "measured"` requires `command`, a command id `tool.name`, and `basis` has to contain that
 id and the exit code (`exit 0`, `exit_code=1`). The id resolves in the tool's own
 `claims/commands.json`, which holds the argv and the exit code the command is expected to produce;
-`basis.commands.Registry` is the one runner. A sentence describing what someone ran is not
+`basis.commands.Registry` is the one runner. An entry may also declare a `setup` argv that runs
+before the argv, for a command that cannot pass on a fresh clone until something is installed; a
+setup that does not run is reported as `setup failed` and the command is recorded as never run,
+which is a different fact from the command failing. A sentence describing what someone ran is not
 evidence, and neither is a sentence that mentions an exit code. *Counter-examples:* "I ran the
 tests and they passed"; and a `basis` of "python3 -m unittest; exit 0" with no `command`, which is
 refused for having no id at all.
