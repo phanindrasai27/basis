@@ -128,13 +128,19 @@
     },
     {
       "tool": "cadence",
-      "tests": null,
-      "tests_why": "needs a JDK and the Android SDK; this command does not build an app"
+      "tests": [
+        "./gradlew",
+        ":app:testDebugUnitTest"
+      ],
+      "timeout": 1800
     },
     {
       "tool": "vault-bookmarks",
-      "tests": null,
-      "tests_why": "needs a JDK and the Android SDK; this command does not build an app"
+      "tests": [
+        "./gradlew",
+        ":app:testDebugUnitTest"
+      ],
+      "timeout": 1800
     },
     {
       "tool": "assay",
