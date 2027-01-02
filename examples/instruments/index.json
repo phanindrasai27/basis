@@ -18,8 +18,8 @@
   {
    "id": "c3",
    "filePath": "SPEC.md",
-   "startLine": 100,
-   "endLine": 102,
+   "startLine": 103,
+   "endLine": 105,
    "content": "| `id` | string, `[a-z0-9][a-z0-9._-]*` | yes | unique in the set |\n| `subject` | string | yes | what the claim is about |\n| `claim` | string | yes | the sentence, with its numbers |"
   },
   {
